@@ -1,10 +1,10 @@
 // Mystery-dungeon style floors: random rooms & corridors, turn-based 8-way movement and moves.
 import { G, VW, VH, TILE, img, ready, drawSeen, input, ui, COL, say, openMenu, toast, fadeTo, clamp, randInt, choice, shuffle, touchUI, held } from './core.js';
 import { playBgm, sfx, cry, jingle } from './audio.js';
-import { S, DEX, Mon, useMove, expGain, typeMult, addItem, ITEMS, STATUS_NAME, STAT_NAME, TYPE_COLORS, recruit, ROSTER_MAX, LEGENDS, PSEUDO, mode, save, moveDesc, moveReach, dexMark, PHYS_REACH, LINE_REACH, BASIC_REACH, isArea, HEAL_MOVE, statOf, roomLeft, clearRunMark, holdRun, dropRun } from './game.js';
+import { S, DEX, Mon, useMove, expGain, typeMult, addItem, ITEMS, STATUS_NAME, STAT_NAME, TYPE_COLORS, recruit, ROSTER_MAX, LEGENDS, PSEUDO, mode, save, moveDesc, moveReach, dexMark, PHYS_REACH, LINE_REACH, BASIC_REACH, isArea, HEAL_MOVE, statOf, roomLeft } from './game.js';
 import { QITEMS, TELE_TUT, ERAS, KOREA_LAST } from './content.js';
 import { SP_SIG, SP_BGM } from './content_k.js';
-import { era, mainStep, activeSides, noteKill, lines, gainExpFor, shareExp, itemMenu, partyMenu, questMenu, settingsMenu, quitItem, wanderBoss, foeLevels, crewLevel, challenge, atStake, endChallenge, overText, lairDone, spyTick, midWaiting } from './quests.js';
+import { era, mainStep, activeSides, noteKill, lines, gainExpFor, shareExp, itemMenu, partyMenu, questMenu, settingsMenu, quitItem, wanderBoss, foeLevels, crewLevel, lairDone, spyTick, midWaiting } from './quests.js';
 import { drawMon, monHead, Town, PEARL, objInView } from './town.js';
 import { tr, iga } from './i18n.js';
 import { openPokedex } from './pokedex.js';
@@ -150,9 +150,6 @@ export class Dungeon {
     this.main = ['dungeon', 'battle'].includes(mainStep()?.do) && mainStep().d === dId; // a 'battle' step is a run started in town
     if (def.water) this.boardCrew(o.crew); // first: the foes' levels go by the crew, a returning legend's as well
     this.wander = wanderBoss(dId); // a legend missed in an earlier era, waiting on the last floor (where no other boss waits)
-    // a challenge run left unfinished counts as a wipe (quests.js checkRun); the Boss Tower comes after the ending
-    // (and the run is this window's while it lasts: game.js holdRun)
-    if (atStake() && !def.tower) { S.inRun = dId; save(); holdRun(); }
     // a run of stages starts at the first one still to beat (the finale's guardians stay beaten)
     this.floor = this.startFloor = o.floor || 1 + Math.max(0, (def.stages || []).findIndex((st) => !(st.flag && S.flags[st.flag])));
     this.msgs = [];
@@ -989,7 +986,7 @@ export class Dungeon {
       else if (this.def.battle && !this.ents.some((f) => f.team === 'foe' && f.alive)) this.step(() => this.cleared(), 0.4);
       else if (!e.summoned && !e.noJoin && (LEGENDS.has(e.mon.sp) || Math.random() < (e.shiny ? 0.7 : RECRUIT_RATE))) this.step(() => this.offerRecruit(e.mon), 0.1);
     } else if (e.army) this.step(() => this.msg(tr(`아군 ${e.mon.name}이(가) 쓰러졌다…`, `Allied ${e.mon.name} is down...`), COL.red), 0.2);
-    else if (!this.ents.some((a) => a.team === 'ally' && a.alive && !a.army)) this.step(() => this.failed(), 0.5); // the whole team is down
+    else if (!this.ents.some((a) => a.team === 'ally' && a.alive && !a.army)) this.step(() => (this.ents.some((a) => a.team === 'ally' && a.alive && !a.army) ? this.takeOver() : this.failed()), 0.5); // the whole team is down, unless a recruit joined before this step came up (1.42: up to 1.41 the run was lost with it standing there)
     else if (e.isPlayer) this.step(() => this.takeOver(), 0.3);
     else this.step(() => this.msg(tr(`${e.mon.name}이(가) 쓰러졌다… 남은 동료와 함께 나아가자.`, `${e.mon.name} is down... Press on with the rest of the team.`), COL.red), 0.2);
   }
@@ -1841,7 +1838,6 @@ export class Dungeon {
     if (roomLeft() <= 0) return Promise.resolve(); // no room on the team or in the roster (at sea, counting the crew's recruits)
     if (LEGENDS.has(mon.sp) && S.flags['got_' + mon.sp]) return Promise.resolve(); // a legend joins once, wherever it came first (1.27)
     const name = DEX.species[mon.sp].name;
-    if (challenge() && LEGENDS.has(mon.sp)) return new Promise((res) => say([{ who: 'narr', text: tr(`챌린지에서는 전설의 포켓몬을 동료로 맞을 수 없다. ${name}은(는) 조용히 모습을 감췄다.`, `Legendary Pokémon can't join a challenge. ${name} quietly vanished.`) }], res));
     return new Promise((res) => say([{ who: mon.sp, shiny: mon.shiny, name, text: text || tr(`쓰러졌던 ${name}이(가) 일어나 동료가 되고 싶은 듯 이쪽을 바라보고 있다!`, `${name} got back up and is looking at you. It seems to want to join you!`), choices: tr(['동료로 맞이한다', '보내 준다'], ['Welcome it aboard', 'Let it go']), cancel: false, onChoice: (i) => { // X mashed through battle text must not wave a recruit away
       if (i) return;
       const { m, where } = recruit(mon);
@@ -1865,9 +1861,6 @@ export class Dungeon {
   failed() {
     if (this.done) return;
     this.done = true;
-    // a challenge's wipe ends the journey there and then (quests.js atStake); the Boss Tower (open once Arceus is
-    // met) never does
-    if (!this.def.tower && atStake()) { endChallenge(); return this.result(tr('모두 쓰러지고 말았다…', 'The whole team fainted...'), false, [overText()]); }
     const lost = Math.floor(S.money * (0.1 + curve() * 0.2)); // early defeats cost little
     S.money -= lost;
     S.party.forEach((m) => { m.hp = Math.max(1, Math.floor(m.maxhp / 2)); m.status = null; });
@@ -1887,9 +1880,6 @@ export class Dungeon {
     this.result(tr('탈출 부적의 힘으로 마을로 돌아왔다.', 'The Escape Charm carried you back to town.'), false);
   }
   result(title, ok, extra = []) {
-    // (a challenge that did not end here: its run's mark comes off the stored save now, not at the town's autosave)
-    if (S.inRun && !S.over) clearRunMark();
-    S.inRun = null; dropRun();
     NET.cmds = {}; // (the run is over: net.js command keeps nothing more for it)
     for (const m of [...S.party, ...(S.homeParty || [])]) { m.field = 0; m.primal = false; m.form = ''; m.typeOverride = null; }
     // a cleared dungeon gets everyone who fell back on their feet (before restoreCrew, so a naval crew's fallen too)
@@ -1903,11 +1893,10 @@ export class Dungeon {
     this.restoreCrew();
     const items = Object.entries(this.found.items).map(([id, n]) => `${(ITEMS[id] || QITEMS[id]).name}×${n}`).join(', ');
     for (const m of new Set([...crew, ...S.party])) m.restorePP(); // leaving a dungeon, however it ends, refills every move's PP
-    const pp = S.over ? '' : town ? tr('싸움이 끝나고 숨을 고르니 기술의 PP와 상태 이상이 모두 회복되었다.', 'Catching your breath after the fight, every move\'s PP is restored and status problems are cured.')
+    const pp = town ? tr('싸움이 끝나고 숨을 고르니 기술의 PP와 상태 이상이 모두 회복되었다.', 'Catching your breath after the fight, every move\'s PP is restored and status problems are cured.')
       : tr('던전을 나오니 기술의 PP와 상태 이상이 모두 회복되었다.', 'Back outside, every move\'s PP is restored and status problems are cured.');
     const coins = tr(`얻은 엽전 ${this.found.money}냥`, `Coins earned: ${this.found.money} nyang`) + (items ? ' · ' + items : '');
     say([{ who: 'narr', text: [title, coins, pp].filter(Boolean).join('\n') }, ...extra.map((text) => ({ who: 'narr', text }))], () => {
-      if (S.over) return G.goTitle(); // a challenge that ended: its journey is over (failed)
       S.party.forEach((m) => { m.stages = {}; if (m.hp <= 0) m.hp = 1; });
       if (!town) S.night = !S.night;
       if (ok) jingle('fanfa4');

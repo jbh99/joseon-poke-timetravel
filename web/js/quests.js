@@ -1,6 +1,6 @@
 // Main / side quest state machine and shared menus (party, items, quest log, board, evolution).
 import { G, VW, VH, ui, COL, say, openMenu, toast, input, img, clamp, prefs, askText, fadeTo, shuffle } from './core.js';
-import { S, DEX, Mon, ITEMS, addItem, takeItem, countItem, itemDef, TYPE_COLORS, STATUS_NAME, ROSTER_MAX, recruit, LEGENDS, mode, MODE_NAMES, save, moveDesc, movePower, MAX_LV, teamPP, dropRun } from './game.js';
+import { S, DEX, Mon, ITEMS, addItem, takeItem, countItem, itemDef, TYPE_COLORS, STATUS_NAME, ROSTER_MAX, recruit, LEGENDS, mode, MODE_NAMES, save, moveDesc, movePower, MAX_LV, teamPP } from './game.js';
 import { ERAS, QITEMS, FACTIONS, FACTION_TALK, FACTION_PICK, CELEBI, KOREA_LAST, isWorld } from './content.js';
 import { jingle, sfx, cry, setMuted, setVolume, volume } from './audio.js';
 import { tr, LANG } from './i18n.js';
@@ -15,13 +15,13 @@ export const koreaDone = (o = S) => cleared(o, KOREA_LAST, o.koreaAt); // Arceus
 export const worldDone = (o = S) => cleared(o, ERAS.length - 1, o.worldAt); // Kyurem, the world line's 1945
 // the ending opens once both lines are seen through, Arceus in 1979 and Kyurem in 1945 (1.13; until 1.12 Arceus alone
 // opened it), at the Time Gate at the end of either line (town.js gateTalk). It is the story's end for everything else
-// too: the title's ★ and a challenge's stake. A journey that opened the ending with Arceus alone before 1.13 needs
+// too: the title's ★. A journey that opened the ending with Arceus alone before 1.13 needs
 // Kyurem as well (1.15; 1.13 and 1.14 let it keep its ending)
 export const endingOpen = (o = S) => koreaDone(o) && worldDone(o);
 // ---------------------------------------------------------------- foe levels and difficulty
 // A dungeon's foe levels as [lowest, highest, scaled]. Before 1200, and while the team's best is at most Lv 20, the band
 // is the designed one; from then on it runs 5 to 7 levels above the team's strongest Pokémon, never below the design
-// (1.10: Normal, Hard and Challenge alike). Easy takes two levels off both ends.
+// (1.10: Normal and Hard alike). Easy takes two levels off both ends.
 // A naval battle goes by its crew instead (1.18; until 1.17 by the team ashore, however green the sailors): the best level
 // of the Water types that set out, plus the difficulty's mode().naval, for every foe and boss. While it is being fought
 // that level stays as it was on boarding (S.crewLv); before it, `crew` asks about a crew in the making, and without one
@@ -37,24 +37,6 @@ export function foeLevels(d, crew) {
   if (scaled) { lo = Math.max(lo, top + 5); hi = Math.max(hi, top + 7); }
   const k = mode().lv;
   return [Math.max(2, lo + k), Math.max(2, hi + k), scaled];
-}
-export const challenge = () => S.mode === 'challenge';
-// A challenge stakes the whole journey until its story is seen through (★): the first wipe, or a run left in the
-// middle of a dungeon, ends it for good, and the next challenge starts from the beginning (1.10). Its save stays
-// behind marked over (game.js journey), so neither this device nor its cloud copy brings the journey back.
-export const atStake = () => challenge() && !endingOpen();
-// (its end goes to the cloud at once, like a run's that ended well: game.js clearRunMark)
-export function endChallenge() { S.over = true; S.inRun = null; if (save()) G.onSaved?.(true); dropRun(); }
-export const overText = () => tr('챌린지 실패… 이 여행은 여기서 끝났다. 챌린지는 처음부터 다시 시작해야 한다.', 'Challenge failed... This journey is over: a challenge starts again from the very beginning.');
-// continuing a challenge save that was left in the middle of a dungeon counts as that run's wipe: true when it ended
-// the journey (the title comes back once the player has read why)
-export function checkRun() {
-  const left = S.inRun;
-  S.inRun = null;
-  if (!left || !atStake()) return false;
-  endChallenge();
-  say([{ who: 'narr', text: tr('던전 도중에 여행을 멈춘 것은 전멸로 처리된다.', 'Stopping in the middle of a dungeon counts as a wipe.') }, { who: 'narr', text: overText() }], () => G.goTitle());
-  return true;
 }
 const RUN = ['dungeon', 'battle']; // steps that are a dungeon run (a 'battle' is started by talking to its NPC in town)
 const ahead = (dId) => era().main.some((s, i) => i >= S.step && RUN.includes(s.do) && s.d === dId); // its story run is still to come
@@ -85,7 +67,6 @@ const stillAhead = (i) => {
   return !!k && i <= KOREA_LAST && (i > k.era || (i === k.era && k.step < ERAS[i].main.length));
 };
 function wanderPlan() {
-  if (challenge()) return {}; // legends never join a challenge, so none come back either
   if (S.wander?.era === S.era) return S.wander.at;
   const e = era(), missed = [], seen = new Set();
   for (let i = 0; i < S.era; i++) if (!stillAhead(i)) for (const d of Object.values(ERAS[i].dungeons)) for (const b of legendBosses(d)) {
@@ -151,7 +132,8 @@ export async function advanceMain() {
     S.eraClear = true;
     jingle('fanfa5');
     await say([{ who: 251, name: tr('세레비', 'Celebi'), text: tr(`시간의 꽃잎이 빛나고 있어! ${era().year}년의 꽃잎을 되찾았어. 광장의 "시간의 문"이 열렸을 거야!`, `The petal is shining! We got back the petal of ${era().year}. The Time Gate in the square should be open now!`) }]);
-    G.gainAll?.(Math.round(80 * (S.era + 1) ** 1.6), tr('꽃잎의 힘', 'Power of the petal'));
+    // (waited for: the save that follows a cleared dungeon's news, main.js, was written before this Exp. up to 1.41)
+    await G.gainAll?.(Math.round(80 * (S.era + 1) ** 1.6), tr('꽃잎의 힘', 'Power of the petal'));
   } else if (st.final) toast(tr('★ 최종 퀘스트: ', '★ Final quest: ') + st.log, COL.red); // a line's last battle (content: final)
   else toast(tr('새 목표: ', 'New goal: ') + st.log, COL.blue);
 }
@@ -305,12 +287,6 @@ export async function spyRaid(town) {
   S.money -= lost;
   for (const m of [...S.party, ...S.roster]) { m.hp = 1; m.status = null; }
   S.spy = null; // the hunt starts over: a new disguise, back to 1921
-  if (atStake()) { // the raid is a wipe, which ends a challenge
-    endChallenge();
-    await say([{ who: 'narr', text: overText() }]);
-    spyRaid.busy = false;
-    return G.goTitle();
-  }
   await say([{ who: 'narr', text: tr(`…정신을 차려 보니 기지 구석이었다. 엽전 ${lost}냥을 잃었다. 밀정 찾기를 처음부터 다시 시작한다.`, `...You came to in a corner of the base, ${lost} nyang poorer. The spy hunt starts over from the beginning.`) }]);
   spyRaid.busy = false;
   save();
@@ -419,7 +395,7 @@ async function pickQuest(q) {
     for (const [id, n] of Object.entries(q.reward.items || {})) addItem(id, n);
     jingle('fanfa4');
     await say([{ who: 441, name: CRIER(), text: tr(`의뢰 완료! 보상으로 ${pay(q)}냥${q.reward.items ? '과 도구' : ''}를 받았다.`, `Request complete! You received ${pay(q)} nyang${q.reward.items ? ' and items' : ''}.`) }]);
-    G.gainAll?.(q.reward.exp || 0, tr('의뢰 보상', 'Request reward'));
+    await G.gainAll?.(q.reward.exp || 0, tr('의뢰 보상', 'Request reward'));
   } else if (st === 'active') say([{ who: 441, name: CRIER(), text: tr(`진행 상황: ${sideProgress(q)}. ${q.d ? dungeonName(q.d) + '(으)로 가 보시오.' : ''}`, `Progress: ${sideProgress(q)}. ${q.d ? 'Head to ' + dungeonName(q.d) + '.' : ''}`) }]);
   else say([{ who: 441, name: CRIER(), text: tr('이미 끝난 의뢰라오. 고맙소!', 'That request is already done. Thank you!') }]);
 }
@@ -752,7 +728,12 @@ function crewRows(picked, top, again, changed) {
   ];
 }
 export function crewMenu(what, go, picked = null, sel = 0) {
-  if (![...S.party, ...S.roster].some(isWater)) return go([]); // nobody to pick: the navy lends a crew
+  // nobody to pick: the navy lends a crew. Asked first, as every other way into a dungeon is (1.42: up to 1.41 the
+  // battle started at the very press that picked it on the map)
+  if (![...S.party, ...S.roster].some(isWater)) {
+    return say([{ who: 'narr', text: tr(`${what([])}에 나설까? 물 타입 동료가 없어서 수군이 빌려주는 포켓몬이 배에 탄다.`, `Set out for ${what([])}? With no Water type of your own, the navy lends you a crew.`),
+      choices: tr(['출발!', '그만두기'], ['Set out!', 'Not now']), onChoice: (i) => { if (i === 0) go([]); } }]);
+  }
   if (!picked) picked = S.party.filter(isWater).slice(0, 3);
   const again = (row) => crewMenu(what, go, picked, row);
   const none = () => { toast(tr('배에 태울 포켓몬을 한 마리 이상 골라야 한다.', 'Pick at least one Pokémon to go aboard.'), COL.red); again(0); };
@@ -811,9 +792,8 @@ export function settingsMenu(sel = 0) {
     // the volume: ◀ ▶ turn it by 10 (core.js Menu adj), a press or a tap takes it up by 10 and from 100 back to 0
     { label: tr('소리 크기 ◀ ▶', 'Volume ◀ ▶'), right: () => `${volume()}%`, adj: (d) => setVolume(volume() + d * 10), fn: () => { setVolume(volume() >= 100 ? 0 : volume() + 10); again(1)(); } },
     { label: tr('게임 속도', 'Game speed'), right: tr(`${G.speed}배`, `${G.speed}x`), fn: () => { G.setSpeed?.(G.speed % 3 + 1); again(2)(); } },
-    // Easy / Normal / Hard can be switched any time; a challenge stays a challenge
+    // Easy / Normal / Hard can be switched any time
     { label: tr('난이도', 'Difficulty'), right: MODE_NAMES()[S.mode] || MODE_NAMES().normal, fn: () => {
-      if (challenge()) { toast(tr('챌린지는 난이도를 바꿀 수 없다.', 'A challenge can\'t change difficulty.'), COL.red); return again(3)(); }
       const order = ['easy', 'normal', 'hard'];
       S.mode = order[(order.indexOf(S.mode) + 1) % 3]; again(3)();
     } },
@@ -821,16 +801,13 @@ export function settingsMenu(sel = 0) {
   ], { title: tr('설정', 'Settings'), sel, x: 150, y: 50, w: 190 });
 }
 // quit to the title screen: towns save first; a dungeon run is not saved (the game continues from the last town visit).
-// A challenge's run (S.inRun) left this way is a wipe, so the journey ends there and then.
 export function quitItem(inDungeon, before) {
-  const staked = () => inDungeon && !!S.inRun;
   return { label: tr('게임 종료', 'Quit game'), fn: () => say([{ who: 'narr',
-    text: staked() ? tr('챌린지 도중에 던전에서 게임을 끝내면 전멸로 처리되어 이 여행이 끝난다(챌린지는 처음부터 다시). 1층이라면 "던전에서 나가기"를 쓰자. 그래도 끝낼까?', 'Quitting a challenge in the middle of a dungeon counts as a wipe and ends this journey (a challenge starts again from the beginning). On floor 1, use "Leave the dungeon" instead. Quit anyway?')
-      : inDungeon ? tr('게임을 끝내고 타이틀로 돌아갈까? 던전 안에서 한 일은 저장되지 않고, 마지막으로 마을에 들렀을 때부터 이어진다.', 'Quit to the title screen? What you did in this dungeon is not saved; you will continue from your last visit to town.')
+    text: inDungeon ? tr('게임을 끝내고 타이틀로 돌아갈까? 던전 안에서 한 일은 저장되지 않고, 마지막으로 마을에 들렀을 때부터 이어진다.', 'Quit to the title screen? What you did in this dungeon is not saved; you will continue from your last visit to town.')
       : tr('기록을 남기고 타이틀로 돌아갈까?', 'Save and return to the title screen?'),
     choices: tr(['끝낸다', '계속한다'], ['Quit', 'Keep playing']), onChoice: (i) => {
       if (i) return;
-      const leave = () => { if (staked()) endChallenge(); G.goTitle?.(); };
+      const leave = () => G.goTitle?.();
       if (before?.() !== false) return leave();
       if (G.clash) return; // another window's save stands in its place: the question about it comes up now (main.js askClash)
       // the record could not be written (no room left, a private window): leaving now would lose everything since the last one

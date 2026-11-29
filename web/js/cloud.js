@@ -33,7 +33,7 @@ const $ = (id) => document.getElementById(id);
 // of the session when it ends. Work still waiting on Google when the player signs out belongs to a session that is over:
 // its requests are cut, and whatever answer still arrives changes nothing on this device (live). Up to 1.28 a save on its
 // way down replaced this device's after the sign-out and wrote the link again.
-const st = { token: null, exp: 0, email: null, files: undefined, kept: {}, keptBad: new Set(), keptLate: false, choice: null, pending: false, busy: false, again: false, tell: null, msg: '', session: 0, op: 0, cut: new AbortController() };
+const st = { token: null, exp: 0, email: null, files: undefined, kept: {}, keptBad: new Set(), keptLate: false, choice: null, pending: false, busy: false, again: false, msg: '', session: 0, op: 0, cut: new AbortController() };
 const stale = () => st.op !== st.session;
 const live = (v) => { if (stale()) throw new Error('signed out'); return v; };
 
@@ -294,8 +294,10 @@ async function sync(auto, held = null) {
       if (!cloud) { if (local) { await push(slot); sent++; } continue; }
       // the journey the player just put aside for a new one that has no save yet: its cloud copy is no news from another
       // device. Nor is it once the player has deleted that journey from the Past journeys (1.29): it would come back as
-      // the save to continue
-      if (!local && (keptSaves().some((k) => k.slot === slot && String(k.o.savedAt || 0) === cloud.savedAt) || dropped.some((d) => heldBack(d, slot)))) continue;
+      // the save to continue. Nor is it when the cloud's copy is the very save this device last sent or took (1.42): the
+      // journey was put aside with a later save of it not up yet, and up to 1.41 the next sync took that older copy
+      // back into the emptied place (the page loading anew in the new journey's opening, Continue one save behind)
+      if (!local && (keptSaves().some((k) => k.slot === slot && String(k.o.savedAt || 0) === cloud.savedAt) || dropped.some((d) => heldBack(d, slot)) || (!!w && cloud.savedAt === w))) continue;
       if (local && String(local.savedAt) === cloud.savedAt) {
         // saved at the same instant on both sides and yet two saves, as their marks tell (meta rev; 1.31: up to 1.30 the
         // time alone made them one, "up to date", and the play of one side never went up): the player chooses
@@ -368,38 +370,20 @@ async function run(fn) {
 // a save made while the cloud was busy goes up once it is free (up to 1.18 it waited for the next save, or never went)
 function syncAgain() { if (st.again) { st.again = false; setTimeout(autoSync, 500); } }
 // a sync nobody asked for (start, coming back, after a save): quiet unless the player has to choose
-// the end of a run (st.tell: its journey, and the time of the save that ended it) is in the cloud: the cloud's copy of
-// that journey is the save here, or an upload of this device's made at that save or after it (1.41: the town's arrival
-// save, written while the run's end was still going up, made the copy and the save here differ, and up to 1.40 the
-// word was then never said, the next sync carrying the newer save in silence)
-const runEndUp = (t) => {
-  const c = st.files?.[t.slot]?.appProperties, l = linked();
-  return sameSave(readSave(t.slot), c) || (!!c && +c.savedAt >= t.at && !!l?.mine?.[t.slot] && l.synced?.[t.slot] === c.savedAt);
-};
 async function autoSync() {
   if (!st.email) return;
   if (st.busy) { st.again = true; return; }
   st.busy = true; st.op = st.session; render(); // (an open panel shows it is at work: its save and load buttons wait)
-  // (tell: a dungeon run just ended and its word went up at once, G.onSaved(true): the player hears how that went, since
-  // another device continuing the journey before it is up would still find the run going on)
-  // st.tell names that journey (runEndUp). Its word counts as told once the cloud holds this device's save of it, whichever sync
-  // carried it there (1.40: a sync already on its way when the run ended sent it, the run's own sync then found nothing
-  // left to send, and the player heard nothing: an outside report's five runs out of five).
   // A question still standing (asked) keeps its own journey waiting for the answer; the other journeys' saves go up all
   // the same (1.40: up to 1.39 nothing at all was sent meanwhile, and a save of another difficulty made then stayed on
   // this device until that difficulty was saved again).
-  const told = st.tell, asked = st.choice?.slot || null;
+  const asked = st.choice?.slot || null;
   try {
     await getToken(false);
     await sync(true, asked);
-    const t = st.tell;
-    if (t && st.choice?.slot !== t.slot && runEndUp(t)) {
-      st.tell = null;
-      toast(tr('던전 결과를 클라우드에 올렸어요', "The run's result is in the cloud"), COL.blue, 3);
-    }
   } catch (e) {
-    if (!stale()) { st.pending = true; if (told) toast(tr('던전 결과를 클라우드에 올리지 못했어요 · 연결을 확인해 주세요', "Couldn't send the run's result to the cloud · check the connection"), COL.red, 5); }
-  } finally { st.busy = false; if (told) st.tell = null; render(); }
+    if (!stale()) st.pending = true;
+  } finally { st.busy = false; render(); }
   syncAgain();
   if (st.choice && st.choice.slot !== asked) { openPanel(); toast(st.choice.newer ? tr('다른 기기에서 더 진행한 세이브가 있어요', 'Another device went further') : tr('이 기기와 클라우드의 세이브가 달라요', 'This device and the cloud differ'), COL.blue, 4); }
 }
@@ -465,7 +449,7 @@ const download = () => run(async () => {
 function signOut() {
   const kept = linked()?.kept;
   st.session++; st.cut.abort(); st.cut = new AbortController();
-  Object.assign(st, { token: null, exp: 0, email: null, files: undefined, kept: {}, keptBad: new Set(), keptLate: false, choice: null, pending: false, again: false, tell: null, msg: tr('로그아웃했어요.', 'Signed out.') });
+  Object.assign(st, { token: null, exp: 0, email: null, files: undefined, kept: {}, keptBad: new Set(), keptLate: false, choice: null, pending: false, again: false, msg: tr('로그아웃했어요.', 'Signed out.') });
   setLink(kept?.length ? { kept } : null); render();
 }
 function render() {
@@ -523,20 +507,17 @@ export function initCloud() {
   panel.querySelector('[data-close]').addEventListener('click', close);
   onLang(render);
   // every save goes up a moment later, unless the player still has to choose or another device moved on meanwhile.
-  // now: the end of a challenge's dungeon run (game.js clearRunMark, quests.js endChallenge) goes up at once and says so
-  // (autoSync, tell): until it is up, another device continuing the journey finds the run still going on, which is its
-  // wipe (1.39; in 1.38 it waited the same 2.5 s as any save, and a tab closed sooner never sent it). A save still
+  // (2.5 s; the Challenge mode's run ends went up at once and said so, 1.39 to 1.41: gone with the mode). A save still
   // waiting when the page is put away (a tab left, the app sent to the background) goes up then, not when it comes back.
   let timer = null;
   const flush = () => { if (timer == null) return; clearTimeout(timer); timer = null; autoSync(); };
-  G.onSaved = (now) => {
+  G.onSaved = () => {
     if (!st.email) return;
     // (a question standing about the journey just saved: nothing of it goes up until the answer. A save of another
     // journey goes up as ever, the question staying: autoSync)
     if (st.choice?.slot === S.slot) return heldSave();
     clearTimeout(timer);
-    if (now) st.tell = { slot: S.slot, at: +readSave(S.slot)?.savedAt || Infinity }; // (a save that cannot be read: told only by the save itself being up)
-    timer = setTimeout(() => { timer = null; autoSync(); }, now ? 0 : 2500);
+    timer = setTimeout(() => { timer = null; autoSync(); }, 2500);
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
   addEventListener('pagehide', flush);

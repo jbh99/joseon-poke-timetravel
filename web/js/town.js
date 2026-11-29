@@ -6,7 +6,7 @@ import { ERAS, QITEMS, CELEBI, KOREA_LAST, isWorld, WORLD_FROM } from './content
 import { tr } from './i18n.js';
 import { openPokedex } from './pokedex.js';
 import { hasPmdSprite, pmdFailed, drawPmd, pmdDir, pmdTop, topRow, tileSet, paintTerrain, iconPath } from './pmd.js';
-import { questMenu, partyMenu, rosterMenu, itemMenu, trackerText, onTalk, boardMenu, eraComplete, mainStep, settingsMenu, quitItem, sideState, spySuspects, spyDue, spyRaid, shownYear, giveMons, forgetMenu, moveInfo, endingOpen, formationMenu } from './quests.js';
+import { questMenu, partyMenu, rosterMenu, itemMenu, trackerText, onTalk, boardMenu, eraComplete, mainStep, settingsMenu, quitItem, sideState, spySuspects, spyActive, spyDue, spyRaid, shownYear, giveMons, forgetMenu, moveInfo, endingOpen, formationMenu } from './quests.js';
 
 // occupied towns (1905-1944) have constables on patrol (Town.patrols); the independence army's base and the
 // Provisional Government in Chongqing (police: false) are out of their reach
@@ -470,6 +470,7 @@ export class Town {
     this.npcs = [];
     (main ? era.npcs : t.npcs || []).forEach((n) => this.addNpc(n));
     if (main) spySuspects().forEach((n) => this.addNpc(n));
+    this.lateNpc = (n) => this.addNpc(n); // one who comes while the town stands (update: the spy hunt's suspects)
     const r = this.roles();
     this.addNpc(r.inn, r.innName);
     this.addNpc(r.shop, r.shopName);
@@ -671,6 +672,7 @@ export class Town {
     if (people) {
       (main ? era.npcs : t.npcs || []).forEach((n) => this.addNpc(n, null, nextSpot()));
       if (main) spySuspects().forEach((n) => this.addNpc(n, null, nextSpot()));
+      this.lateNpc = (n) => this.addNpc(n, null, nextSpot());
       const r = this.roles();
       this.addNpc(r.inn, r.innName, innAt);
       this.addNpc(r.shop, r.shopName, shopAt);
@@ -814,6 +816,7 @@ export class Town {
       const pc = doors.find((d) => /^pc_/.test(d.model) && walk(d.x, d.y)), at = (d, dx) => (d && walk(d.x + dx, d.y) ? [d.x + dx, d.y] : null);
       (main ? era.npcs : t.npcs || []).forEach((n) => put(n, null, nextSpot()));
       if (main) spySuspects().forEach((n) => put(n, null, nextSpot()));
+      this.lateNpc = (n) => put(n, null, nextSpot());
       const r = this.roles();
       put(r.inn, r.innName, spot(pc && [pc.x, pc.y]));
       put(r.shop, r.shopName, spot(at(pc, 2), at(pc, -2)));
@@ -961,6 +964,9 @@ export class Town {
   }
   update(dt) {
     if (G.overlays.length) { this.tapDir = null; return; }
+    // the spy hunt's suspects take their places as the hunt begins, the team standing in the base (1.42: up to 1.41 they
+    // were placed only when a town was built, so nobody was there to weigh until the team had been away and back)
+    if (this.lateNpc && this.kind === 1 && !this.battle && spyActive() && !this.npcs.some((n) => n.role === 'suspect' || n.role === 'caught')) spySuspects().forEach((n) => this.lateNpc(n));
     // a tap or click on the goal (under the place's name) folds it to its title beside that name, and opens it again (kept for next time; 1.28)
     if (this.goalBox && input.tap(...this.goalBox)) { setPref('goalFold', !prefs.goalFold); sfx('cursor'); }
     // arrows: the one pressed last leads while it is held (holding ← and pressing ↑ turns up; up to 1.13 left beat

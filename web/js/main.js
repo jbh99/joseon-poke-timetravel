@@ -1,7 +1,7 @@
 // Boot and main loop.
 import { G, VW, VH, APP, touchUI, initCanvas, initTouch, padMoves, pollGamepads, input, ui, setScene, fade, fadeTo, holdFade, prepImages, prepped, updateFade, drawToasts, relangToasts, loadJSON, loadImages, loadFonts, toast, COL, prefs, repause, say } from './core.js';
 import { initAudio, unlockAudio, pauseAudio, playBgm, stopBgm, setMuted, setVolume, volume, audioState } from './audio.js';
-import { initData, initSaves, S, save, load, newGame, saves, Mon, readSave, saveOver, outdated, dropRun } from './game.js';
+import { initData, initSaves, S, save, load, newGame, saves, Mon, readSave, saveOver, outdated } from './game.js';
 import { ERAS, STARTERS, CELEBI, QITEMS, CELEBI_INTRO, TELE_TUT, EN_EXTRA, FACTIONS, FACTION_TALK, FACTION_PICK, KOREA_LAST } from './content.js';
 import { SIG, SP_SIG } from './content_k.js';
 import { initReport } from './report.js';
@@ -80,7 +80,7 @@ G.toKorea = () => fadeTo(() => {
   G.goTown();
 }, '#fff', 1.2);
 // (G.clash: the journey left for the title is no longer this window's to ask about)
-G.goTitle = () => fadeTo(() => { stopBgm(0.3); G.overlays.length = 0; G.policeBack = null; G.clash = null; dropRun(); setScene(new Title()); }); // a fight in town left for the title has no town to go back to
+G.goTitle = () => fadeTo(() => { stopBgm(0.3); G.overlays.length = 0; G.policeBack = null; G.clash = null; setScene(new Title()); }); // a fight in town left for the title has no town to go back to
 G.onFirstInput = () => unlockAudio(); // a gamepad button is no page gesture, but it sets the sound up (audio.js)
 G.kao = portraitImage;
 // Another window saved this journey since this one read it (game.js save, which wrote nothing): the player says which play
@@ -96,8 +96,8 @@ function askClash() {
   G.clash = null;
   if (slot !== S.slot || !outdated()) return;
   const there = readSave(slot), ended = !!there?.over && (there.jid || '') === (S.jid || '');
-  // (a challenge lost in the other window is over for this one too: nothing here may bring it back)
-  if (ended) return say([{ who: 'narr', text: tr('다른 창(탭)에서 이 챌린지 여행이 끝났어요. 타이틀로 돌아갑니다.', 'This challenge journey ended in another window (tab). Back to the title.') }], () => G.goTitle());
+  // (a journey marked over, which is a Challenge lost on a version up to 1.41: nothing here may bring it back)
+  if (ended) return say([{ who: 'narr', text: tr('이 여행은 끝난 것으로 기록되어 있어요. 타이틀로 돌아갑니다.', 'This journey is recorded as ended. Back to the title.') }], () => G.goTitle());
   // (three rows of the dialogue box at most, in either language: a longer question would turn the page before its choices)
   say([{ who: 'narr', text: tr('다른 창(탭)에서 이 여행을 더 새로 기록했어요. 그 기록으로 이어 하면 이 창에서만 한 진행은 사라지고, 이 창의 진행으로 기록하면 그 기록은 타이틀의 "지난 여행"에 보관돼요.',
     'Another window (tab) saved this journey more recently. "That save" continues from it and drops what only this window did; "This window" keeps this play and puts that save under Past journeys.'),

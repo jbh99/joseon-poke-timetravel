@@ -1,9 +1,9 @@
 // Title, starter selection, era transition cards, world map and ending.
 import { G, VW, VH, TILE, img, ready, input, ui, COL, say, openMenu, toast, fadeTo, setScene, clamp, loadJSON, prefs, setPref, touchUI, prepImages } from './core.js';
 import { playBgm, sfx, cry, jingle, preloadBgm } from './audio.js';
-import { S, DEX, newGame, journey, saves, load, save, TYPE_COLORS, MODE_NAMES, LEGENDS, mode, keptSaves, keepJourney, restoreKept, deleteKept, claim, runElsewhere, runFromElsewhere } from './game.js';
+import { S, DEX, newGame, journey, saves, load, save, TYPE_COLORS, MODE_NAMES, LEGENDS, mode, keptSaves, keepJourney, restoreKept, deleteKept, claim } from './game.js';
 import { ERAS, STARTERS, CELEBI, CELEBI_INTRO } from './content.js';
-import { era, mainStep, activeSides, lines, eraComplete, liftLevels, chooseFaction, talkTown, questMenu, rosterMenu, settingsMenu, legendsAt, wanderAt, foeLevels, checkRun, lairDone, endingOpen, sortieMenu, formationMenu, yearOf, shownYear } from './quests.js';
+import { era, mainStep, activeSides, lines, eraComplete, liftLevels, chooseFaction, talkTown, questMenu, rosterMenu, settingsMenu, legendsAt, wanderAt, foeLevels, lairDone, endingOpen, sortieMenu, formationMenu, yearOf, shownYear } from './quests.js';
 import { drawMon, BLD, townPictures } from './town.js';
 import { tileSet, paintTerrain, iconPath } from './pmd.js';
 import { openPokedex } from './pokedex.js';
@@ -67,7 +67,7 @@ export class Title {
   }
   pickSave(list) {
     const N = MODE_NAMES();
-    openMenu(list.map(({ slot, o }) => ({ label: slot === 'challenge' && o.flags?.challengeLost ? tr('챌린지(실패)', 'Challenge (lost)') : N[slot], right: this.when(o), fn: () => this.resume(slot) })),
+    openMenu(list.map(({ slot, o }) => ({ label: N[slot], right: this.when(o), fn: () => this.resume(slot) })),
       { title: tr('어느 기록으로 이어 할까?', 'Continue which journey?'), x: VW / 2 - 105, y: 150, w: 210, onCancel: () => { this.started = false; } });
   }
   // the journeys put aside, the one put aside last on top: picked, it takes its difficulty's place again (the journey
@@ -93,27 +93,9 @@ export class Title {
       { title: tr('지난 여행 · 이어 하거나 지워요', 'Past journeys · play or delete'), x: VW / 2 - 115, y: 132, w: 230, onCancel: () => { this.started = false; } });
   }
   resume(slot) {
-    // the town plays a step left waiting (resumeSteps); a challenge left in the middle of a dungeon ends instead (checkRun)
-    // (a challenge whose dungeon run is going on in another window right now is that window's: game.js holdRun, 1.39)
-    runElsewhere(slot).then((busy) => {
-      if (G.scene !== this) return;
-      if (busy) {
-        this.started = false;
-        return say([{ who: 'narr', text: tr('이 챌린지 여행은 지금 다른 창(탭)에서 던전을 진행하고 있어요. 그 창에서 계속해 주세요. 그 창을 닫은 뒤에 이어 하면 던전 도중에 멈춘 것으로 처리돼요.',
-          'This challenge journey is in the middle of a dungeon in another window (tab) right now. Go on there. Continuing after that window is closed counts as stopping in the middle of the dungeon.') }]);
-      }
-      const go = () => {
-        if (load(slot, ERAS.length)) fadeTo(() => { liftLevels(); if (!checkRun()) G.goTown(); });
-        else { this.started = false; toast(tr('기록을 불러오지 못했다. 새로 시작해 주세요.', 'Could not load the save. Please start a new game.'), COL.red); }
-      };
-      // a run this device did not start (game.js runFromElsewhere, 1.40): the device that played it may hold its end,
-      // not yet in the cloud, so the player is asked before the journey ends for it (the cursor starts on going back,
-      // and X goes back too)
-      if (!runFromElsewhere(slot)) return go();
-      say([{ who: 'narr', text: tr('이 챌린지 여행은 다른 기기에서 던전에 들어간 채 저장된 기록이에요. 그 기기에서 던전을 이미 마쳤다면 결과가 아직 클라우드에 올라오지 않은 거예요. 그 기기에서 게임을 다시 열어 결과를 올린 뒤 여기서 새 기록을 받아 주세요. 지금 이어 하면 던전 도중에 멈춘 것으로 처리되어 여행이 끝나요.',
-        'This challenge journey was saved inside a dungeon on another device. If that run is already over there, its result has not reached the cloud yet: open the game on that device to send it, then take the new save here. Continuing now counts as stopping in the middle of the dungeon, and the journey ends.'),
-        choices: tr(['그래도 이어 하기', '돌아가기'], ['Continue anyway', 'Go back']), sel: 1, onChoice: (i) => { if (i === 0) go(); else this.started = false; } }]);
-    });
+    // the town plays a step left waiting (resumeSteps)
+    if (load(slot, ERAS.length)) fadeTo(() => { liftLevels(); G.goTown(); });
+    else { this.started = false; toast(tr('기록을 불러오지 못했다. 새로 시작해 주세요.', 'Could not load the save. Please start a new game.'), COL.red); }
   }
   // the language row shows the language in use; rebuild the menu so every label follows a switch
   relang() {
@@ -128,12 +110,10 @@ export class Title {
       easy: '적 레벨 −2, 적이 주는 피해 −25%, 보스 체력 −20%. 이야기를 편하게 즐기고 싶다면.',
       normal: '기본 난이도. 1200년부터 던전이 우리 팀의 성장에 맞춰 강해진다(가장 강한 포켓몬보다 5~7레벨 위). 해전의 적은 출전 파티보다 3레벨 위.',
       hard: '보통과 같은 레벨에, 보스를 포함한 모든 적 포켓몬의 체력과 능력치 +25%. 해전의 적은 출전 파티보다 5레벨 위.',
-      challenge: prefs.ended ? '보통의 강함으로, 한 번도 전멸하지 않고 엔딩까지 가야 한다. 전멸하면 기록이 끝나고 처음부터 다시. 전설의 포켓몬은 동료가 되지 않는다.' : '어느 난이도로든 엔딩을 한 번 보면 열린다.',
     }, {
       easy: 'Foes −2 levels, foes deal 25% less damage, bosses have 20% less HP. For enjoying the story.',
       normal: 'The standard game. From 1200 on, dungeons grow with your team (5-7 levels above your strongest). Naval foes: 3 above your crew.',
       hard: 'Levels as in Normal, but every foe, bosses included, has 25% more HP and stats. Naval foes: 5 above your crew.',
-      challenge: prefs.ended ? 'Normal strength, but reach the ending without a single wipe: a wipe ends the journey and you start over. Legendary Pokémon never join.' : 'Opens once you have seen an ending at any difficulty.',
     });
     // a new journey of a difficulty that has one puts that one aside (Past journeys on the title, 1.20; up to 1.19 it
     // was replaced), so a finished journey, or one half-way, can be started over and still be played again
@@ -143,8 +123,8 @@ export class Title {
       if (journey(m)) say([{ who: 'narr', text: tr(`새로 시작하면 지금 ${N[m]} 여행(${this.when(journey(m))})은 "지난 여행"으로 보관돼요. 타이틀의 지난 여행에서 언제든 다시 이어 할 수 있어요. 새로 시작할까요?`, `Starting over puts your ${N[m]} journey (${this.when(journey(m))}) aside under "Past journeys" on the title, to be played again any time. Start over?`), choices: tr(['새로 시작', '취소'], ['Start over', 'Cancel']), onChoice: (i) => { if (i === 0) fresh(); else this.started = false; } }]);
       else go();
     };
-    openMenu(['easy', 'normal', 'hard', 'challenge'].map((m) => ({ label: N[m], desc: desc[m], right: m === 'challenge' && !prefs.ended ? tr('엔딩 후', 'After an ending') : journey(m) ? tr('기록 있음', 'Saved') : '',
-      disabled: m === 'challenge' && !prefs.ended, fn: () => pick(m) })), { title: tr('난이도 · 기록은 난이도마다 따로', 'Difficulty · one save each'), desc: true, sel: 1, x: VW / 2 - 120, y: 130, w: 240, onCancel: () => { this.started = false; } });
+    openMenu(['easy', 'normal', 'hard'].map((m) => ({ label: N[m], desc: desc[m], right: journey(m) ? tr('기록 있음', 'Saved') : '',
+      fn: () => pick(m) })), { title: tr('난이도 · 기록은 난이도마다 따로', 'Difficulty · one save each'), desc: true, sel: 1, x: VW / 2 - 120, y: 130, w: 240, onCancel: () => { this.started = false; } });
   }
   draw(c) {
     drawBackdrop(c, 41, 3, 1.04 + Math.sin(this.t * 0.15) * 0.02);
@@ -555,7 +535,6 @@ const hofX = (i) => VW / 2 + (i - (S.party.length - 1) / 2) * (S.party.length > 
 export class Ending {
   enter() {
     setPref('ended', true);
-    if (S.mode === 'challenge') setPref('challengeClear', true);
     playBgm('ending', 1.5);
     tileSet(41); tileSet(33);
     this.t = 0; this.phase = 0;
@@ -595,7 +574,7 @@ export class Ending {
     } else {
       ui.text(tr('명예의 전당', 'Hall of Fame'), VW / 2, 24, { align: 'center', bold: true, color: '#ffe9a8', shadow: '#000' });
       ui.text(tr('612 → 1980, 세계 1860 → 1945 시간여행 완주!', 'Journey from 612 to 1980 and the world from 1860 to 1945 complete!'), VW / 2, 42, { align: 'center', color: '#fff', shadow: '#000' });
-      ui.text(S.mode === 'challenge' ? tr('챌린지 달성! 한 번도 전멸하지 않고 완주했다', 'Challenge complete! Not a single wipe all the way') : tr(`난이도: ${MODE_NAMES()[S.mode] || MODE_NAMES().normal}`, `Difficulty: ${MODE_NAMES()[S.mode] || MODE_NAMES().normal}`), VW / 2, 56, { align: 'center', size: 9, color: S.mode === 'challenge' ? '#ffe27a' : '#ddd', shadow: '#000' });
+      ui.text(tr(`난이도: ${MODE_NAMES()[S.mode] || MODE_NAMES().normal}`, `Difficulty: ${MODE_NAMES()[S.mode] || MODE_NAMES().normal}`), VW / 2, 56, { align: 'center', size: 9, color: '#ddd', shadow: '#000' });
       S.party.forEach((m, i) => { ui.text(`${m.name}  Lv.${m.lv}`, hofX(i), 176, { align: 'center', bold: true, color: '#fff', shadow: '#000' }); });
       const pt = Math.floor(S.playtime / 60);
       ui.text(tr(`플레이 시간 ${Math.floor(pt / 60)}시간 ${pt % 60}분`, `Play time ${Math.floor(pt / 60)}h ${pt % 60}m`), VW / 2, 210, { align: 'center', size: 9, color: '#fff', shadow: '#000' });

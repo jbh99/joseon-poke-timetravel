@@ -8,7 +8,6 @@ import { K, T, CELEBI, SIG, SIG_AT1, SIG_AT2 } from './content_k.js';
 import { S } from './game.js';
 import { tr } from './i18n.js';
 
-const challenge = () => S.mode === 'challenge';
 // the 1920 spy hunt's quest-log line: the in-era year runs on until 1930 (quests.js spy*)
 export const spyLog = () => tr(`기지에 숨은 밀정을 찾자 · 지금 ${S.spy?.year || 1921}년 (1930년이 되기 전에!)`, `Find the spy hiding in the base · now ${S.spy?.year || 1921} (before 1930!)`); // legendary Pokémon never join a challenge, so their side lines stay closed
 
@@ -304,7 +303,7 @@ export const MODERN_QITEMS = {
 // ---------------------------------------------------------------- after 1945: the Regi line and the Eon pair
 // Registeel stands in town; once it joins, Regirock and Regice appear on the world map (boss on floor 2); with all
 // three in the team, Snowpoint Temple opens (Pearl's real temple: its entrance floor, then the deepest hall).
-// These legends can be fought again until they join, never move on to later eras, and stay closed in a challenge.
+// These legends can be fought again until they join and never move on to later eras.
 const got = (sp) => !!S.flags['got_' + sp];
 const REGI = (sp, name, moves, tele, extra = {}) => ({ sp, lv: 60, lvMin: 54, lvUp: 4, hp: 1.9, atk: 0.85, cap: 0.34, bgm: 'ba_secret2', moves, tele, retry: true, noWander: true, ...extra });
 const REGISTEEL = REGI(379, K('레지스틸', 'Registeel'), [442, 309, 334, 89], { name: K('러스트캐논', 'Flash Cannon'), every: 3, dmg: 0.34, pats: ['lattice', 'rings', 'rows', 'cols'], type: 8 }, {
@@ -345,10 +344,10 @@ const POSTWAR_NODES = [
   { id: 'snowtemple', name: K('선단신전', 'Snowpoint Temple'), lon: 129.55, lat: 40.85, d: 'snowtemple', when: () => got(377) && got(378) && got(379) },
 ];
 const POSTWAR_NPCS = [
-  { id: 'registeel', sp: 379, name: K('점자가 새겨진 강철 거인', 'Steel Giant Carved with Braille'), x: 33, y: 9, role: 'regi', d: 'registeel', when: () => !got(379) && !challenge() },
+  { id: 'registeel', sp: 379, name: K('점자가 새겨진 강철 거인', 'Steel Giant Carved with Braille'), x: 33, y: 9, role: 'regi', d: 'registeel', when: () => !got(379) },
   // two NPCs, one choice: whichever you talk to, only one of the pair can come along
-  { id: 'latias', sp: 380, name: K('라티아스', 'Latias'), x: 5, y: 9, role: 'lati', when: () => !S.flags.lati && !challenge() },
-  { id: 'latios', sp: 381, name: K('라티오스', 'Latios'), x: 7, y: 9, role: 'lati', when: () => !S.flags.lati && !challenge() },
+  { id: 'latias', sp: 380, name: K('라티아스', 'Latias'), x: 5, y: 9, role: 'lati', when: () => !S.flags.lati },
+  { id: 'latios', sp: 381, name: K('라티오스', 'Latios'), x: 7, y: 9, role: 'lati', when: () => !S.flags.lati },
 ];
 // eras from 1945 on: their dungeons, map nodes and main-town people gain the post-war side line
 export function addPostWar(eras) {
@@ -364,7 +363,7 @@ export function addPostWar(eras) {
 // floor 2: Rayquaza, come down to calm the land and the sea. Since 1.25 Deoxys, which has been chasing it, comes down in the
 // same place the moment Rayquaza falls (b.next, dungeon.js nextKeeper: the team gets everything back first); up to 1.24 it
 // waited at a place of its own, Duwon. Both can be fought again until they join: with Rayquaza in the team, Deoxys waits on
-// the top floor by itself. They never move on to later eras, and in a challenge the place doesn't open. A red meteorite then
+// the top floor by itself. They never move on to later eras. A red meteorite then
 // stands in town, where Deoxys changes Forme (town.js meteorTalk, game.js FORMES).
 // Rayquaza (1.25): three forms and every stat 35% over 1.24's. Its own moves; Mega Rayquaza (no sprite exists for it: aura +
 // name, as for Mewtwo); and last nothing but its great moves one after the other, every other one Dragon Ascent's walls of
@@ -429,7 +428,7 @@ const SKY_NODES = [
 const METEOR = { id: 'meteor', sp: 386, name: K('붉은 운석', 'Red Meteorite'), x: 30, y: 9, role: 'meteor', when: () => got(386) };
 // eras from 1950 on; seoulWon() tells whether 1950's battle for Seoul is behind the team (content.js)
 export function addSkyLine(eras, seoulWon) {
-  SKY_NODES[0].when = () => !challenge() && seoulWon();
+  SKY_NODES[0].when = () => seoulWon();
   for (const e of eras) {
     Object.assign(e.dungeons, SKY);
     for (const nodes of e.nodesS ? [e.nodesS, e.nodesN] : [e.nodes]) nodes.push(...SKY_NODES);

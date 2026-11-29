@@ -101,7 +101,7 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 
 ## 게임 진행
 
-1. **새로운 여행**에서 난이도(쉬움 · 보통 · 어려움, 엔딩 후 챌린지)를 정하고 주인공과 파트너를 고릅니다 (모부기·불꽃숭이·팽도리). 시간을 건너온 탓에 둘 다 **이로치**입니다.
+1. **새로운 여행**에서 난이도(쉬움 · 보통 · 어려움)를 정하고 주인공과 파트너를 고릅니다 (모부기·불꽃숭이·팽도리). 시간을 건너온 탓에 둘 다 **이로치**입니다.
 2. **마을**: 머리 위에 **!** 표시가 있는 포켓몬이 메인 퀘스트 상대입니다.
    - **주막**: 회복 · 기록 · 동료 명부
    - **장터**: 도구 사고팔기 (사기 목록 맨 위에서 10개씩 사기, 팔기 목록에서 1개씩 · 10개씩 · 전부, 가진 도구 모두 팔기)
@@ -146,7 +146,7 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 
 - **들어가기**: 1945년 이후 한국 시대의 시간의 문에서 **「세계로」**를 고릅니다. 시대 퀘스트를 끝내지 않아도 됩니다(1.26). 처음 들어가면 1860년부터 시작합니다.
 - **한국과 오가기**: 세계 시대의 시간의 문에서는 퀘스트를 끝내지 않아도 언제든 **「한국으로 돌아가기」**를 고를 수 있습니다. 한국 이야기와 세계 이야기는 각자 멈춘 곳을 기억해서, 다시 넘어가면 떠났던 시대부터 이어집니다. 새 여행을 시작하면 세계 모드도 1860년부터 다시 시작합니다(1.11에서는 게임을 끄지 않고 새 여행을 시작하면 앞 여행의 위치를 물려받아, 세계 모드가 1915년부터 열리거나 새 챌린지가 전멸해도 끝나지 않았습니다).
-- **난이도**: 처음부터 적이 내 팀에서 가장 높은 레벨보다 5~7 레벨 높고, 초반 배려가 없습니다. 어려움(+25%)과 챌린지(전멸하면 여행이 끝남) 규칙도 그대로입니다.
+- **난이도**: 처음부터 적이 내 팀에서 가장 높은 레벨보다 5~7 레벨 높고, 초반 배려가 없습니다. 어려움(+25%) 규칙도 그대로입니다.
 - **마을**: 그 시대의 도시를 「포켓몬스터 블랙」의 실제 마을 11곳 가운데 하나로 그렸습니다. 롬의 지도 · 건물 · 이동 데이터를 그대로 읽어서 걸을 수 있는 곳이 원작과 같습니다. 1.12부터 마을 밖(다른 도로의 구역, 걸어서 닿을 수 없는 빈터)은 어둡게 그려서 갈 수 있는 곳이 한눈에 보입니다. 1.13부터 마을의 포켓몬은 서로 **두 칸 이상** 떨어져 서고, 서 있거나 돌아다니는 자리 옆으로 길이 **두 칸 폭**은 남도록 비켜 섭니다(1.12까지는 자리가 모자라면 시간의 문 둘레에 몰려 서서, 좁은 바닷가 마을에서는 길을 막기도 했습니다). 어느 마을에서든 사람이 길을 끊거나 두 칸 길을 한 칸으로 좁히지 않습니다.
 - **세계 지도**: Natural Earth 지도 데이터로 그린 동아시아 · 유럽 · 태평양 지도입니다.
 - **포켓몬**: 5세대 포켓몬 156종이 블랙의 그림 · 아이콘 · 울음소리 · 능력치 · 기술로 세계 시대의 던전에 나옵니다. 배경 음악도 블랙의 음악입니다.
@@ -202,8 +202,8 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
   - **제크로무 · 뇌격**: 붉은 칸에 번개가 떨어집니다. 표시를 보고 피할 수 있습니다.
   - **제크로무 · 크로스썬더**: **표시 없이** 5턴 동안 번개가 무작위로 떨어집니다. 피할 수 없으니 HP를 넉넉히 채워 두세요.
 - **최종 보스 큐레무**: 1945년의 마지막 퀘스트입니다. 베를린이 그대로 싸움터가 되어 1페이즈 큐레무 → 2페이즈 블랙큐레무 → 3페이즈 화이트큐레무로 싸웁니다. 1.19부터 레시라무 · 제크로무와 같은 체력 · 공격에 모든 능력치 +44%(둘은 +32%)입니다. 블랙큐레무는 레시라무와 제크로무의 궁극기 넷을 번갈아 쓰고, 화이트큐레무는 궁극기만 **두 개씩 동시에** 씁니다. 이기면 항복과 해방의 이야기로 세계 모드가 끝납니다.
-- **엔딩 (1.13부터)**: 한국 이야기의 **아르세우스(1979)**와 세계 모드의 **큐레무(1945)**를 **모두** 쓰러뜨려야 엔딩이 열립니다. 나중에 끝낸 쪽의 시간의 문에서 「엔딩으로」를 고르고, 한쪽만 끝냈다면 세레비가 남은 쪽으로 안내합니다. 엔딩의 크레디트와 명예의 전당에도 세계 모드가 함께 나옵니다. 아르세우스만으로는 엔딩을 볼 수 없습니다. 1.15부터는 1.12까지 아르세우스만으로 엔딩을 연 예전 기록도 큐레무를 쓰러뜨려야 엔딩이 열리고, ★와 챌린지 달성도 그때부터입니다(1.13 · 1.14에서는 그런 기록을 엔딩을 본 것으로 쳤습니다).
-- **동료**: 전설도, 던전의 일반 보스도 이기면 동료로 맞이할 수 있습니다 (일반 보스는 1.12부터. 챌린지에서는 전설만 동료가 되지 않음).
+- **엔딩 (1.13부터)**: 한국 이야기의 **아르세우스(1979)**와 세계 모드의 **큐레무(1945)**를 **모두** 쓰러뜨려야 엔딩이 열립니다. 나중에 끝낸 쪽의 시간의 문에서 「엔딩으로」를 고르고, 한쪽만 끝냈다면 세레비가 남은 쪽으로 안내합니다. 엔딩의 크레디트와 명예의 전당에도 세계 모드가 함께 나옵니다. 아르세우스만으로는 엔딩을 볼 수 없습니다. 1.15부터는 1.12까지 아르세우스만으로 엔딩을 연 예전 기록도 큐레무를 쓰러뜨려야 엔딩이 열리고, ★도 그때부터입니다(1.13 · 1.14에서는 그런 기록을 엔딩을 본 것으로 쳤습니다).
+- **동료**: 전설도, 던전의 일반 보스도 이기면 동료로 맞이할 수 있습니다 (일반 보스는 1.12부터).
 
 ## 게임 요소
 
@@ -246,7 +246,7 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 
 1.18부터 **전투 대형**을 정해 두면 고르지 않고 **바로 출격**합니다. 마을이나 세계 지도 메뉴의 **해전 대형**에서 미리 3마리를 고르거나, 출전 목록의 **이 대형으로 고정하고 출발!**을 누르면 됩니다. 그러면 지도에서 해전을 골랐을 때 **바로 출격! / 대형 바꾸기 / 그만두기**만 묻습니다. 팀이 물 타입 3마리일 때도 같습니다.
 
-1.18부터 **해전의 적 레벨은 출전 파티를 따릅니다.** 적과 보스 모두 **출전 파티의 최고 레벨 +3**(어려움 **+5**, 쉬움 +1, 챌린지 +3)이고, 전투 중에 레벨이 올라도 출전할 때의 레벨을 기준으로 합니다. 수군이 빌려주는 승무원도 고른 포켓몬의 최고 레벨로 오고, 아무도 고르지 않았을 때(물 타입이 없을 때)는 팀의 최고 레벨을 기준으로 합니다. 1.17까지는 해전도 육지 던전처럼 뭍에 남은 팀의 최고 레벨을 따랐습니다.
+1.18부터 **해전의 적 레벨은 출전 파티를 따릅니다.** 적과 보스 모두 **출전 파티의 최고 레벨 +3**(어려움 **+5**, 쉬움 +1)이고, 전투 중에 레벨이 올라도 출전할 때의 레벨을 기준으로 합니다. 수군이 빌려주는 승무원도 고른 포켓몬의 최고 레벨로 오고, 아무도 고르지 않았을 때(물 타입이 없을 때)는 팀의 최고 레벨을 기준으로 합니다. 1.17까지는 해전도 육지 던전처럼 뭍에 남은 팀의 최고 레벨을 따랐습니다.
 
 ### 새로 생긴 이야기와 장치
 - **마을 표시**: 빨간 `!`는 메인 퀘스트, 파란 `!`는 의뢰(새 의뢰나 보고할 의뢰가 있는 방꾼, 배달할 물건을 기다리는 사람), 엽전 표지는 장사꾼, 국밥 표지는 주막 주인, 보라색 디스크 표지는 기술머신 상인입니다.
@@ -257,7 +257,7 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 - **마을 전투**: 1950년 서울 시가전과 1979년 12월 12일 밤의 서울은 마을이 그대로 싸움터가 됩니다. 1.8부터 병사들은 나오지 않고 **보스 한 마리**와 싸웁니다. 12·12에서는 **다크라이** 혼자(하나회 쪽 +15%에 더해 모든 능력치 +25%), 서울 시가전에서는 진영에 따라 **그란돈 또는 가이오가**(모든 능력치 +25%)가 보스이고, 내 진영의 전설 **한 마리**가 동료로 함께 싸웁니다. 싸움터에서는 동료가 리더를 따라다니지 않고 **각자 보스에게 달려가 자유롭게** 싸웁니다(순사와의 싸움도 같음).
 - **레지 3총사와 레지기가스 (1945 이후)**: 마을의 강철 거인(레지스틸)을 동료로 맞으면 레지락·레지아이스의 굴(보스는 2층)이 지도에 나타나고, 셋을 데리고 가면 선단신전(펄의 실제 신전 지도, 2층)에서 레지기가스를 만납니다.
 - **라티아스 · 라티오스 (1945 이후)**: 마을에서 둘 중 하나만 골라 동료로 맞습니다.
-- **하늘기둥 (1950 서울 시가전 뒤)**: 그란돈과 가이오가가 맞부딪친 뒤 지리산에 하늘기둥이 나타납니다. 2층에서 **레쿠쟈**를 만나고(3페이즈, 화룡점정), 레쿠쟈를 쓰러뜨리면 모두 회복되어 같은 자리에 **테오키스**가 바로 내려옵니다. 둘 다 동료가 될 때까지 다시 도전할 수 있습니다 (챌린지에서는 닫힘).
+- **하늘기둥 (1950 서울 시가전 뒤)**: 그란돈과 가이오가가 맞부딪친 뒤 지리산에 하늘기둥이 나타납니다. 2층에서 **레쿠쟈**를 만나고(3페이즈, 화룡점정), 레쿠쟈를 쓰러뜨리면 모두 회복되어 같은 자리에 **테오키스**가 바로 내려옵니다. 둘 다 동료가 될 때까지 다시 도전할 수 있습니다.
 - **테오키스 폼체인지**: 테오키스를 얻으면 마을에 **붉은 운석**이 생깁니다. 테오키스를 파티에 넣고 운석을 조사하면 노말폼(공격형) · 어택폼(공격·특공 크게 ↑, 방어 ↓) · 디펜스폼(방어·특방 크게 ↑, 공격 ↓) · 스피드폼(회피 +1) 가운데 고를 수 있습니다. 스프라이트도 파랑구조대 롬의 폼별 그림으로 바뀝니다.
 - **레지 초상화**: 파랑구조대 롬에는 레지 3총사와 레지기가스의 얼굴이 없어서, 펄 롬의 전투 그림에서 얼굴을 잘라 같은 형식(40×40, 띠 배경)으로 만들었습니다 (`tools/make_portraits.py`).
 - **1950 판문점**: 「시간의 틈」의 마지막 층은 이제 **보만다**가 지키고, 아르세우스는 여행의 맨 끝(1979)으로 옮겨 갔습니다.
@@ -291,7 +291,7 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 
 ### 엽전과 상점
 - 엽전은 쓰러뜨린 적(레벨이 높을수록 많이, 보스는 10배), 바닥에 떨어진 엽전, **던전 클리어 보상**(층수 × 시대), 방(榜) 의뢰 보상으로 모읍니다.
-- 셋이 모두 쓰러지면 마을로 돌아오고 엽전의 10%(초반)~30%(후반)를 잃습니다 (챌린지에서는 그 여행이 끝납니다).
+- 셋이 모두 쓰러지면 마을로 돌아오고 엽전의 10%(초반)~30%(후반)를 잃습니다.
 - 장터 도구: 오랭열매(HP 30 회복), 자뭉열매(최대 HP의 **55%** + 상태 이상 회복), 주먹밥(HP 80 + 상태 이상 회복), 인삼(PP 회복), 탈출 부적, 돌팔매, 기력의 조각(1000냥: 쓰러진 포켓몬을 HP 절반으로 되살림, 던전 한 번에 하나. 큐레무와의 싸움에서는 둘, 보스 탑에서는 제한 없음).
 - 1.10부터 상태 이상만 고치는 **약초**는 팔지 않고 던전 바닥에도 떨어져 있지 않습니다 (가지고 있던 약초는 한 개에 40냥으로 돌려받습니다). 1392년 「북악산 약초 캐기」 의뢰의 약초는 그 의뢰 동안 북악산에서만 나는 의뢰 물건입니다.
 - **기술머신**: 마을마다 보라색 디스크 표지를 단 **기술머신 상인**이 있습니다. 4세대 기술머신 가운데 이 게임에서 쓸 수 있는 62개(TM01~92)와 5세대 기술 60개(TM93~152, 1.34부터)를 팔고, 사는 자리에서 바로 가르쳐 줍니다(기술이 4개면 하나를 잊음). 센 기술(위력 80 이상)은 15000냥, 나머지는 10000냥입니다 (1.13부터, 전에는 3000냥 · 1000냥). 포켓몬 자신의 타입, 레벨업으로 배우는 기술의 타입, 노말 타입 기술머신을 쓸 수 있습니다.
@@ -299,7 +299,7 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 ### 난이도
 초반 시대는 적이 적게 나오고 약하게 때리며 HP도 빨리 찹니다. 시대가 지날수록 적이 많아지고 세지며, 회복도 느려집니다. 보스는 시대가 갈수록 더 강해지고, 후반 전설은 회복 도구와 타입 상성을 챙겨야 이길 수 있습니다.
 
-- **던전 레벨**: 1200년 전까지, 그리고 팀의 가장 높은 레벨이 20 이하일 때는 던전마다 정해진 레벨입니다. 그 뒤로는 팀에서 가장 높은 레벨보다 **5 ~ 7 레벨 높은** 적이 나옵니다 (1.10부터, 보통 · 어려움 · 챌린지 모두 같고 쉬움은 2 레벨 낮음). 정해진 레벨보다 낮아지지는 않고, 보스는 그 적들의 가장 높은 레벨보다 등급만큼(전설 +3, 600족 +2) 높습니다.
+- **던전 레벨**: 1200년 전까지, 그리고 팀의 가장 높은 레벨이 20 이하일 때는 던전마다 정해진 레벨입니다. 그 뒤로는 팀에서 가장 높은 레벨보다 **5 ~ 7 레벨 높은** 적이 나옵니다 (1.10부터, 보통 · 어려움 모두 같고 쉬움은 2 레벨 낮음). 정해진 레벨보다 낮아지지는 않고, 보스는 그 적들의 가장 높은 레벨보다 등급만큼(전설 +3, 600족 +2) 높습니다.
 - **일반 포켓몬**: 보스가 아닌 적(야생 포켓몬, 보스가 부른 졸개, 순사 그라에나)은 HP와 모든 능력치가 **80%**입니다 (어려움에서는 여기에 25%가 더해짐). 동료가 되면 원래 능력치로 돌아옵니다.
 - **독**: 한 턴에 최대 HP의 1/64만큼 줄어듭니다 (화상은 1/16).
 
@@ -308,7 +308,6 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 | 쉬움 | 적 레벨 −2, 적이 주는 피해 −25%, 보스 체력 −20% |
 | 보통 | 기본 |
 | 어려움 | 보통과 같은 레벨. 보스를 포함한 **모든 적 포켓몬의 HP와 능력치 +25%** (예고 공격의 피해도 +25%) |
-| 챌린지 | 어느 난이도로든 엔딩을 한 번 보면 열립니다. 보통의 강함으로 **한 번도 전멸하지 않고** 엔딩까지 가야 하고, **전설의 포켓몬은 동료가 되지 않습니다**. 1.10부터 **셋 모두 쓰러지거나** 던전 도중에 게임을 끄면 **그 여행이 끝나 처음부터 다시** 시작해야 합니다 (그 기록은 이어 할 수 없고, 클라우드 세이브로도 되살아나지 않습니다). 엔딩을 본 뒤에는 전멸해도 여행이 끝나지 않습니다. |
 
 쉬움 · 보통 · 어려움은 X 메뉴 → 설정에서 언제든 바꿀 수 있습니다. 기록은 여행을 **시작한 난이도**의 칸에 남아서, 난이도마다 여행을 하나씩 따로 이어 갈 수 있습니다. 같은 난이도로 처음부터 다시 하고 싶으면 **새로운 여행**에서 그 난이도를 고르세요. 지금 여행은 지워지지 않고 **지난 여행**에 남습니다(1.20).
 
@@ -319,6 +318,15 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 - 방장의 화면과 소리가 친구에게 실시간으로 전송됩니다. 던전에서는 친구가 파트너(P2)와 세 번째 동료(P3)를 직접 조종합니다 (방향키 이동: 누르고 있으면 계속 걷습니다, Z 공격, QWER 기술, A 쉬기). 소리는 각자 **소리** 버튼으로 끄고 켭니다. 최대 2명까지 참가할 수 있습니다.
 - 친구가 나가면 그 포켓몬은 다시 자동으로 움직입니다. 저장은 방장의 게임에만 남습니다.
 - WebRTC(PeerJS 공개 서버)로 연결하므로 두 사람 모두 인터넷이 필요합니다. 회사·학교처럼 방화벽이 강한 네트워크에서는 연결이 안 될 수 있습니다.
+
+### 바뀐 점 (1.42)
+
+- **챌린지 모드를 없앴습니다**: 난이도는 쉬움 · 보통 · 어려움 세 가지입니다. 전멸하면 여행이 끝나는 규칙, 전설의 포켓몬이 동료가 되지 않는 규칙이 사라졌고, 챌린지에서 닫혀 있던 곳(레지스틸 · 라티아스 · 라티오스 · 하늘기둥)도 열립니다. 챌린지로 진행하던 여행은 지워지지 않고 **이어하기**에 「옛 챌린지」라는 이름으로 남아, 보통 난이도의 여행으로 그대로 이어집니다 (설정에서 난이도도 바꿀 수 있어요). 던전 도중에 멈춘 기록도 끝나지 않고, 마지막으로 마을에 들렀던 곳에서 이어집니다. 이미 실패로 끝난 챌린지 여행은 되살아나지 않습니다. 챌린지 던전의 결과를 곧바로 클라우드에 올리고 알려 주던 안내도 함께 없어졌습니다 (그 기록도 다른 기록처럼 2.5초 뒤에 올라갑니다).
+- **새로 시작한 뒤 예전 기록이 되돌아오던 문제**: 마지막 기록이 아직 클라우드에 올라가지 않았을 때 그 난이도를 **새로 시작**하면, 다음 동기화가 클라우드의 예전 기록을 빈 자리로 다시 받아 왔습니다 (새 여행의 도입부에서 화면이 새로 열리고, 이어하기가 한 단계 전 기록으로 돌아감). 이제 받지 않습니다.
+- **마지막 동료가 쓰러진 턴에 들어온 동료**: 팀이 모두 쓰러진 것으로 처리되기 직전에 새 동료가 합류했는데도 던전이 실패로 끝났습니다. 이제 그 동료가 앞장서서 계속합니다.
+- **꽃잎의 힘 경험치와 자동 기록**: 시대의 마지막 던전을 끝내고 받는 '꽃잎의 힘' 경험치가 다 들어오기 전에 자동 기록이 먼저 되었습니다. 이제 경험치를 모두 받은 뒤에 기록합니다.
+- **1920년 밀정 찾기의 용의자**: 밀정 찾기가 시작되어도 용의자들이 기지에 나타나지 않아, 던전에 다녀오거나(그사이 1년이 흐름) 게임을 다시 열어야 했습니다. 이제 밀정 찾기가 시작되는 순간 기지에 나타납니다.
+- **물 타입이 없을 때의 해전**: 물 타입 동료가 한 마리도 없으면 지도에서 해전을 고르자마자 묻지 않고 바로 출발했습니다. 이제 다른 던전처럼 먼저 묻습니다.
 
 ### 바뀐 점 (1.41)
 
@@ -636,6 +644,7 @@ docs/screenshots/       README 스크린샷
   - The First World War: 1914 Sarajevo (Nacrene City): Scolipede, **Shaymin** · 1914 the Marne, Paris (Nimbasa City): **Keldeo**, **Shaymin** · 1915 Gallipoli (Nuvema Town): **Manaphy**, Gigalith · 1916 Verdun and the Somme (Icirrus City): **Cobalion** (two phases), **Genesect** · 1916 Jutland, Scapa Flow (Driftveil City): **Tornadus** (Therian Forme), Chandelure · 1918 the Armistice, Compiègne (Accumula Town): **Virizion** (two phases), **Victini**, **Mew** (optional) · 1919 the Paris Peace Conference, Versailles (Striaton City): **Meloetta**, **Shaymin**.
   - The Second World War: 1939 Danzig (Nacrene City): Emboar, **Cobalion** (two phases) · 1940 Dunkirk (Driftveil City): Sawk, **Keldeo** (two phases), **Phione** (optional) · 1940 the Blitz, London (Mistralton City): **Tornadus** (Therian Forme), and **Reshiram** in a town battle, rising twice · 1941 Moscow (Opelucid City): **Landorus** (Therian Forme), Darmanitan (two phases) · 1942 Pearl Harbor and Midway, Honolulu (Undella Town): **Manaphy**, Volcarona (two phases) · 1942 Leningrad (Nacrene City): Haxorus, **Meloetta** (two phases) · 1942 El Alamein, Alexandria (Undella Town): **Landorus** (Therian Forme), **Victini** (two phases) · 1943 Stalingrad and Kursk (Icirrus City): **Terrakion** (two phases), **Genesect** (two phases) · 1944 Normandy (Nuvema Town): **Zekrom**, rising twice, Samurott · 1944 Leyte Gulf, Tacloban (Undella Town): **Thundurus** (Therian Forme), **Manaphy** · 1945 Berlin (Lacunosa Town): Hydreigon, and the last quest, **Kyurem** in three phases (Black and White Kyurem).
 - **Features**:
+  - 1.42: the Challenge mode is taken out. Three difficulties are left; a journey started as a Challenge stays on the Continue list as "Old Challenge" and plays on as an ordinary Normal journey (one saved inside a dungeon run goes on from its last town), and one already lost stays ended. Fixed: starting a difficulty over while its last save was not in the cloud yet brought the older cloud copy back; a recruit who joined as the last of the team fell did not stop the run's loss; the petal's Exp. arrived after the autosave; the 1920 spy hunt's suspects were missing until the base was entered anew; a naval battle with no Water type of your own set out without asking.
   - 1.41: a boss no longer announces a blast with no tile at all (and leaves itself open for it) when the one teammate in reach cannot be marked and the others stand far off; the run's result is told also when the town's arrival save is written while it is still going up.
   - 1.40: the roster holds 700. Taking the cloud save looks the copy up again first, and one that another device replaced while the panel stood open is shown anew instead of taken unseen. Continuing a challenge whose dungeon run was started on another device asks first (that device may hold the run's end, not yet uploaded) instead of ending the journey; a run left on this device still counts as left. The run's result is told whichever sync carried it, a save of another difficulty goes up while a cloud question stands, and an empty journey's manual upload no longer says "saved". A boss no longer marks a teammate who has no way off the mark (a dead end with the boss in its mouth). A recruit at sea with crew and roster full joins the team ashore instead of going past the roster's limit. Turning the volume down no longer switches the sound on. The species' signature moves are named in English (Psystrike, Sheer Cold, Magma Storm...). A co-op guest's keys no longer reach the host while the guest's guide is open.
   - 1.39: pressing Upload (or Save to the cloud now) looks the cloud's copy up again first, and one that another device changed while the panel stood open is shown anew instead of written over. A challenge whose dungeon run is going on in another tab of the same browser can no longer be ended by pressing Continue there (that tab is pointed to; a run whose tab was closed still counts as left). The end of a challenge's run goes to the cloud at once, with a word when it is up, and a save still waiting goes up when the page is put away. A boss's warning blast is charged only when everyone can walk off it in time round the walls (it was the distance as the crow flies, wrong in town battles and Pearl rooms about 1 to 3 times in 100); the last-resort marks wait as many turns as the slowest needs, up to 3.
@@ -690,8 +699,8 @@ docs/screenshots/       README 스크린샷
   - 1.5: Dialga, Palkia, Giratina and Arceus have 10% more HP. Legends use signature moves, once in their first phase and two or three times in their second: Dialga's Roar of Time (its HP back to 10 seconds before, the team -20% HP), Palkia's Spacial Rend (the arena closes in, rifts erupt from the floor), Giratina's Shadow Force (out of a teammate's shadow; it also knows Aura Sphere), Groudon's Precipice Blades and Kyogre's Origin Pulse. Darkrai fights in three phases with Dark Void (sleep), Shadow Force and Dark Pulse.
   - Phones: the moves sit in a DraStic-style cross (Q up, W left, E right, R down), and a separate Menu button opens one panel with the game menu, quests, team, dungeon map and the settings. Menus scroll with a finger, and a tap on the dungeon's move list uses that move.
   - A TM dealer (purple disc sign) in every town teaches 62 Gen 4 TMs and, from 1.34, 60 Gen 5 moves (TM93-152) on the spot: 15000 nyang for strong attacks (power 80+), 10000 for the rest (1.13; were 3000 and 1000); a Pokémon can use moves of its types, of the types its level-up list uses, and Normal moves.
-  - From 1200 on, foes stand 5 to 7 levels above your strongest Pokémon (Normal, Hard and Challenge alike) and bosses have 30% more HP.
-  - Easy, Normal and Hard difficulty (Hard: every foe, bosses included, has 25% more HP and stats); Challenge (after any ending) means no wipes (a wipe ends the journey for good) and no legendary recruits. Each difficulty keeps a save of its own: after the ending, a new journey at another difficulty starts from the beginning while the finished one stays (Continue then asks which journey). A new journey at the same difficulty puts the one in play aside under Past journeys on the title, to be played again any time (1.20).
+  - From 1200 on, foes stand 5 to 7 levels above your strongest Pokémon (Normal and Hard alike) and bosses have 30% more HP.
+  - Easy, Normal and Hard difficulty (Hard: every foe, bosses included, has 25% more HP and stats). Each difficulty keeps a save of its own: after the ending, a new journey at another difficulty starts from the beginning while the finished one stays (Continue then asks which journey). A new journey at the same difficulty puts the one in play aside under Past journeys on the title, to be played again any time (1.20).
   - Water-only naval battles; pick a side in the Korean War.
   - 35% recruit rate (legendaries always join) and a 700-slot roster.
   - Co-op: friends join from another computer, watch the host's screen and steer P2/P3 in dungeons.

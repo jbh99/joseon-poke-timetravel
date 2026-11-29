@@ -344,6 +344,8 @@ export function itemDef(id, questItems) { return ITEMS[id] || questItems?.[id]; 
 // one save per journey, named for the difficulty it was started on (S.slot; Settings may change the strength later):
 // a new journey replaces only the save of its own difficulty, so a finished story stays while another difficulty is
 // played from the start. Normal keeps the key every version before 1.7 used.
+// 'challenge' is the place of a journey started as a Challenge up to 1.41. That mode is gone (1.42): such a journey
+// plays on from its place as an ordinary one at Normal strength (parseSave), and no new journey starts there.
 export const SLOTS = ['easy', 'normal', 'hard', 'challenge'];
 const SAVE_KEY = 'joseon-poke-save-v1', slotKey = (slot) => (slot === 'normal' ? SAVE_KEY : `${SAVE_KEY}-${slot}`);
 // the journey a save belongs to; one from before 1.7 goes by its difficulty (a challenge lost on the way plays on at Normal)
@@ -389,14 +391,14 @@ function migrateV8(o) {
   o.money = (o.money || 0) + (n - keep) * HERB_PRICE;
   if (keep) o.items.herb = keep; else delete o.items.herb;
 }
-// party: [leader, partner, optional recruit]; roster: recruits waiting in town. over: a challenge lost (quests.js
-// endChallenge), its save kept only to mark the journey ended. dex: the Pokédex record (dexState). koreaAt/worldAt:
+// party: [leader, partner, optional recruit]; roster: recruits waiting in town. over: a Challenge lost on a version up to
+// 1.41 (the mode is gone: 1.42), its save kept only to mark the journey ended. dex: the Pokédex record (dexState). koreaAt/worldAt:
 // where the line the team is not on was left (main.js toWorld/toKorea); homeParty: the team ashore during a naval
 // battle, crewLv: the level its foes go by (Dungeon.boardCrew). A new journey or a loaded save starts from all of these,
 // so nothing carries over from the journey before
 // jid (1.20): which journey this is, given when it starts (journeys from before 1.20 have none), so a save of another
 // journey taking a difficulty's place puts the one there aside instead of losing it (replaceSave, keepJourney)
-const FRESH = () => ({ era: 0, step: 0, side: {}, items: {}, money: 0, flags: {}, night: false, playtime: 0, kills: {}, eraClear: false, roster: [], lastNode: 'town', townPos: null, townKind: 1, faction: null, wander: null, mode: 'normal', slot: 'normal', inRun: null, spy: null, over: false, dex: '', koreaAt: null, worldAt: null, homeParty: null, crewLv: null, jid: '' });
+const FRESH = () => ({ era: 0, step: 0, side: {}, items: {}, money: 0, flags: {}, night: false, playtime: 0, kills: {}, eraClear: false, roster: [], lastNode: 'town', townPos: null, townKind: 1, faction: null, wander: null, mode: 'normal', slot: 'normal', spy: null, over: false, dex: '', koreaAt: null, worldAt: null, homeParty: null, crewLv: null, jid: '' });
 export const S = { ...FRESH(), party: [] };
 // Two windows on one journey (1.31). Each window plays the state it holds in memory, so a window left open behind a newer
 // save of the same journey (another tab went on, or started that difficulty anew) wrote its old state over it at its next
@@ -439,66 +441,6 @@ export function save(over = false) {
     return true;
   } catch (e) { return false; }
 }
-// A challenge's run is marked in its save as it starts (S.inRun, dungeon.js): continuing a save left in the middle of
-// a dungeon is that run's wipe (quests.js checkRun). The mark comes off the stored save the moment a run ends in
-// anything but a wipe (Dungeon.result), nothing else in it touched: up to 1.34 it came off only in memory, and the
-// save still carried it until the town's autosave, after the result window, the walk home and a cleared dungeon's
-// story. A page reloaded or an app closed in between (a phone putting the app away) ended a journey whose run had
-// been walked out of or won. Such a reload now finds the journey as it stood before that run, in town. The save gets a
-// later time and a mark of its own, so the cloud takes it for the newer one, and is told of it like any save (1.38: it
-// was not, so the cloud's copy kept the mark from the run's start until the town's next save, and another device that
-// continued it meanwhile got that run's wipe).
-export function clearRunMark() {
-  try {
-    if (clash(S.slot)) return false; // another window's save stands there (save asks about it)
-    const o = JSON.parse(saveText(S.slot) || 'null');
-    if (!o || !o.inRun || (o.jid || '') !== (S.jid || '')) return false;
-    o.inRun = null; o.savedAt = Math.max(Date.now(), (+o.savedAt || 0) + 1); o.rev = Math.random().toString(36).slice(2, 10);
-    localStorage.setItem(slotKey(S.slot), JSON.stringify(o));
-    localStorage.removeItem(RUN_HERE);
-    see(S.slot);
-    G.onSaved?.(true); // the cloud copy follows at once (cloud.js: another device must not find the run still going on)
-    return true;
-  } catch (e) { return false; }
-}
-// A challenge's run belongs to the window (tab) playing it. Another window of the same browser continuing that journey
-// meanwhile read the run's mark in the save as a run left in the middle and ended the journey, for itself and (the
-// save now marked over) for the window still playing (1.39, an outside report: one press of Continue in a second tab).
-// The window in the run holds a lock by the journey's name for as long as the run lasts (Web Locks: shared by the
-// windows of one browser, let go by the browser itself when the window closes or loads anew), and Continue asks for it
-// first (Title.resume): held elsewhere, that window is pointed to; held by nobody, the run was left and the rule
-// stands. A browser without Web Locks goes on as before.
-const runName = (slot, jid) => `joseon-run ${slot} ${jid || ''}`;
-// The device a run starts on keeps a note of it (1.40; beside the save, not in it, so it never travels). A challenge's
-// save that says a run is going on, on a device without that note, came from another device by the cloud: the run was
-// played there, and may well have ended there with its word not yet sent (a tab closed while the upload was on its
-// way: an outside report's second device then continued, and the journey ended for a dungeon already cleared).
-// Continue asks before it counts that as a run left in the middle (Title.resume), so that the player can first open
-// the game on the device that played the run and let its save go up. The note goes when the run's mark does.
-const RUN_HERE = 'joseon-poke-run-here';
-const runNote = (slot, jid, dId) => `${slot} ${jid || ''} ${dId}`;
-export function runFromElsewhere(slot) {
-  try {
-    const o = readSave(slot);
-    return !!o?.inRun && !o.over && o.mode === 'challenge' && localStorage.getItem(RUN_HERE) !== runNote(slot, o.jid, o.inRun);
-  } catch (e) { return false; }
-}
-let runHeld = null; // lets the lock go
-export function holdRun() {
-  try { localStorage.setItem(RUN_HERE, runNote(S.slot, S.jid, S.inRun)); } catch (e) { /* private mode */ }
-  if (runHeld || !globalThis.navigator?.locks) return;
-  let done; const until = new Promise((r) => { done = r; });
-  runHeld = done;
-  try { navigator.locks.request(runName(S.slot, S.jid), { ifAvailable: true }, (lock) => (lock ? until : null)).catch(() => {}); } catch (e) { runHeld = null; }
-}
-export function dropRun() { runHeld?.(); runHeld = null; }
-export async function runElsewhere(slot) {
-  try {
-    const o = readSave(slot);
-    if (runHeld || !o?.inRun || o.over || !globalThis.navigator?.locks?.query) return false;
-    return (await navigator.locks.query()).held.some((l) => l.name === runName(slot, o.jid));
-  } catch (e) { return false; }
-}
 // this window's play kept after all: the save another window made goes to the Past journeys whole, then this one is
 // written. False when there was no room to keep that save (nothing changed), or none for this one (theirs is kept, and
 // the place stays empty until a save here goes through)
@@ -512,6 +454,7 @@ export function initSaves() {
     const text = localStorage.getItem(SAVE_KEY), slot = text && slotOf(JSON.parse(text));
     if (slot && slot !== 'normal' && !localStorage.getItem(slotKey(slot))) { localStorage.setItem(slotKey(slot), text); localStorage.removeItem(SAVE_KEY); }
   } catch (e) { /* private mode, or a broken save left where it is */ }
+  try { localStorage.removeItem('joseon-poke-run-here'); } catch (e) { /* private mode */ } // (1.40's note of a Challenge's run: gone with the mode, 1.42)
 }
 // a journey's save as stored, and a whole save from elsewhere (its cloud copy) taking its place: only one the game wrote
 // itself, which parseSave reads with nothing to put right (a damaged copy, or one from a newer version, must not replace a
@@ -559,7 +502,7 @@ const knownItem = (id) => !!ITEMS[id] || !questItems || !!questItems[id];
 const FIELDS = {
   era: isInt, step: isInt, side: isObj, items: counts, money: Number.isFinite, flags: isObj, night: isBool, playtime: (x) => Number.isFinite(x) && x >= 0,
   kills: counts, eraClear: isBool, lastNode: isStr, townPos: (x) => Array.isArray(x) && x.length === 2 && x.every(isInt), townKind: (x) => x === 1 || x === 2,
-  faction: isStr, wander: (x) => isObj(x) && isInt(x.era) && isObj(x.at), mode: (x) => Object.keys(MODES).includes(x), inRun: isStr,
+  faction: isStr, wander: (x) => isObj(x) && isInt(x.era) && isObj(x.at), mode: (x) => Object.keys(MODES).includes(x),
   spy: (x) => isObj(x) && isInt(x.era) && isInt(x.year) && (x.suspects == null || isHunt(x)), over: isBool,
   dex: (x) => isStr(x) && /^[0-2]*$/.test(x), koreaAt: isPlace, worldAt: isPlace, jid: isStr,
 };
@@ -588,6 +531,10 @@ export function parseSave(o, eras = Infinity) {
   // v9 (1.13): the ending waits for Kyurem too. 1.13 and 1.14 marked a journey that had opened it with Arceus alone
   // (flags.oldEnding) and let it keep that ending; since 1.15 every journey needs Kyurem (quests.js endingOpen)
   if (isObj(s.flags)) delete s.flags.oldEnding;
+  // 1.42: the Challenge mode is gone. A journey started as one plays on as an ordinary journey at Normal strength (its
+  // place stays its own: SLOTS), and the mark of a dungeon run it was saved in means nothing any more
+  if (s.mode === 'challenge') s.mode = 'normal';
+  delete s.inRun;
   const state = { party, roster, ...(s.migrated && { migrated: true }) };
   for (const [k, ok] of Object.entries(FIELDS)) if (s[k] != null) { if (ok(s[k])) state[k] = s[k]; else fix(k); }
   // an item this game does not have, or a missed legend that is no Pokémon (1.31: a damaged copy, or a newer version's;
@@ -720,19 +667,17 @@ export const LEGENDS = new Set([144, 145, 146, 150, 151, 243, 244, 245, 249, 250
 // the final forms of the 600-total lines: as bosses they fight a tier below the legends (see Dungeon bossTier)
 export const PSEUDO = new Set([149, 248, 373, 376, 445, 635]);
 // difficulty: a shift to every foe's level, boss HP, the damage foes deal and an edge (stat) on every foe's HP and
-// stats. Normal, Hard and Challenge field the same levels (quests.js foeLevels); Hard's foes, bosses included, have 25%
-// more HP and every stat, and their blasts (a share of the team's HP) hit 25% harder. Challenge plays at Normal
-// strength, but a wipe before the ending ends the journey for good (quests.js atStake) and legendary Pokémon never
-// join; it opens once any ending has been seen (prefs.ended). naval: how far a naval battle's foes stand above the crew
-// that sets out (quests.js foeLevels): Normal 3, Hard 5 (1.18), Easy two below Normal as everywhere.
+// stats. Normal and Hard field the same levels (quests.js foeLevels); Hard's foes, bosses included, have 25% more HP
+// and every stat, and their blasts (a share of the team's HP) hit 25% harder. naval: how far a naval battle's foes
+// stand above the crew that sets out (quests.js foeLevels): Normal 3, Hard 5 (1.18), Easy two below Normal as
+// everywhere. (Challenge, a fourth mode up to 1.41, is gone: 1.42.)
 export const MODES = {
   easy: { lv: -2, hp: 0.8, dmg: 0.75, stat: 1, naval: 1 },
   normal: { lv: 0, hp: 1, dmg: 1, stat: 1, naval: 3 },
   hard: { lv: 0, hp: 1, dmg: 1, stat: 1.25, naval: 5 },
-  challenge: { lv: 0, hp: 1, dmg: 1, stat: 1, naval: 3 },
 };
 export const mode = () => MODES[S.mode] || MODES.normal;
-export const MODE_NAMES = () => tr({ easy: '쉬움', normal: '보통', hard: '어려움', challenge: '챌린지' }, { easy: 'Easy', normal: 'Normal', hard: 'Hard', challenge: 'Challenge' });
+export const MODE_NAMES = () => tr({ easy: '쉬움', normal: '보통', hard: '어려움', challenge: '옛 챌린지' }, { easy: 'Easy', normal: 'Normal', hard: 'Hard', challenge: 'Old Challenge' }); // (challenge: the name of a place only, SLOTS)
 export const ROSTER_MAX = 700; // the 35% recruit rate fills a roster fast (1.40, the user's wish: 500 up to 1.39)
 // how many more Pokémon the team and the roster can take. At sea (a naval battle, S.homeParty) one recruited joins the
 // crew for the run and then the team ashore or the roster (dungeon.js restoreCrew), so the room is theirs, less those
