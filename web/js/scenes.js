@@ -140,7 +140,7 @@ export class Title {
     ui.c.save(); ui.c.scale(2, 2);
     ui.text(tr('조선 시간여행', 'Joseon Time Travel'), VW / 4, y / 2, { align: 'center', size: 11, bold: true, color: '#fff7e6', shadow: '#3a1a10' });
     ui.c.restore();
-    ui.text(tr('612 → 1980 · 시간의 꽃과 아르세우스', '612 → 1980 · The Flower of Time and Arceus'), VW / 2, y + 32, { align: 'center', size: 9, color: '#fff', shadow: true });
+    ui.text(tr('612 → 1997 · 시간의 꽃과 아르세우스', '612 → 1997 · The Flower of Time and Arceus'), VW / 2, y + 32, { align: 'center', size: 9, color: '#fff', shadow: true });
     if (!this.started && Math.floor(this.t * 2) % 2) ui.text(touchUI ? tr('화면을 누르거나 Z를 누르세요', 'Tap the screen or press Z') : tr('Z 키 또는 Enter를 누르세요', 'Press Z or Enter'), VW / 2, 206, { align: 'center', color: '#fff', shadow: true });
     // the notice at the foot of the screen gives way to a menu's description or a question, which would half cover it
     if (!G.overlays.some((o) => o.lines || o.o?.desc)) ui.text(tr('팬메이드 비공식 게임 · 원작 © Nintendo / Creatures / GAME FREAK', 'Unofficial fan game · Pokémon © Nintendo / Creatures / GAME FREAK'), VW / 2, VH - 11, { align: 'center', size: 9, color: '#ddd', shadow: true });
@@ -541,11 +541,11 @@ export class Ending {
     this.credits = [
       ...tr(['— 포켓몬스터 조선 시간여행 —', '', '612 살수대첩 · 660 황산벌 · 668 평양성 · 676 기벌포 해전', '1019 귀주대첩 · 1232 처인성 · 1251 팔만대장경', '1380 진포 대첩 · 1388 위화도 회군',
         '1392 조선 건국 · 1446 훈민정음 반포', '1592 임진왜란 · 1598 노량 해전 · 1636 병자호란', '1796 수원 화성 완공 · 1866 병인양요 · 1871 신미양요',
-        '1897 대한제국 선포 · 1905 을사늑약 · 1907 헤이그 특사', '1919 3·1 운동 · 1920 청산리 대첩 · 1940 한국광복군 창설', '1945년 8월 15일 광복', '1950 – 1953 한국 전쟁 · 정전', '1979 10·26 · 12·12 · 1980 서울의 봄', '',
+        '1897 대한제국 선포 · 1905 을사늑약 · 1907 헤이그 특사', '1919 3·1 운동 · 1920 청산리 대첩 · 1940 한국광복군 창설', '1945년 8월 15일 광복', '1950 – 1953 한국 전쟁 · 정전', '1979 10·26 · 12·12 · 1980 서울의 봄', '1987 6월 민주 항쟁 · 1988 서울 올림픽', '1997 외환 위기 · 1998 금 모으기 운동', '',
         '— 세계 —', '1860 베이징 조약 · 1894 청일 전쟁 · 1904 러일 전쟁', '1914 – 1918 제1차 세계 대전 · 1919 파리 강화 회의', '1939 – 1945 제2차 세계 대전', '', '', '함께한 포켓몬'],
       ['— Pokémon Joseon Time Travel —', '', '612 Salsu · 660 Hwangsanbeol · 668 Pyongyang · 676 Gibeolpo', '1019 Gwiju · 1232 Cheoin Fortress · 1251 Tripitaka Koreana', '1380 Jinpo · 1388 Wihwado retreat',
         '1392 Joseon founded · 1446 Hunminjeongeum proclaimed', '1592 Imjin War · 1598 Noryang · 1636 Qing invasion', '1796 Hwaseong Fortress · 1866 French and 1871 U.S. expeditions',
-        '1897 Korean Empire proclaimed · 1905 Eulsa Treaty · 1907 Hague envoys', '1919 March 1st Movement · 1920 Battle of Cheongsanri · 1940 Korean Liberation Army', 'Liberation, August 15, 1945', '1950 – 1953 Korean War · armistice', '1979 October 26 · December 12 · 1980 Seoul Spring', '',
+        '1897 Korean Empire proclaimed · 1905 Eulsa Treaty · 1907 Hague envoys', '1919 March 1st Movement · 1920 Battle of Cheongsanri · 1940 Korean Liberation Army', 'Liberation, August 15, 1945', '1950 – 1953 Korean War · armistice', '1979 October 26 · December 12 · 1980 Seoul Spring', '1987 June Struggle · 1988 Seoul Olympics', '1997 foreign-exchange crisis · 1998 gold drive', '',
         '— The world —', '1860 Convention of Peking · 1894 Sino-Japanese War · 1904 Russo-Japanese War', '1914 – 1918 First World War · 1919 Paris Peace Conference', '1939 – 1945 Second World War', '', '', 'Your team']),
       ...S.party.map((m) => `${m.name} Lv.${m.lv}${m.shiny ? ' ★' : ''}`), ...(S.roster.length ? [tr(`그리고 동료 ${S.roster.length}마리`, `and ${S.roster.length} more companions`)] : []), '', '',
       ...tr(['원작 그래픽 · 음악', '포켓몬스터 펄 (ROM에서 추출, 직접 렌더링)', '포켓몬 불가사의 던전 파랑구조대 (던전 · 스프라이트 · 초상화)', '포켓몬스터 블랙 (세계 모드의 마을 · 음악 · 5세대 포켓몬)', '© Nintendo · Creatures · GAME FREAK · Chunsoft', '',
@@ -573,7 +573,7 @@ export class Ending {
       this.credits.forEach((l, i) => ui.text(l, VW / 2, y0 + i * 22, { align: 'center', bold: i === 0, color: i === 0 ? '#ffe9a8' : '#fff', shadow: '#000' }));
     } else {
       ui.text(tr('명예의 전당', 'Hall of Fame'), VW / 2, 24, { align: 'center', bold: true, color: '#ffe9a8', shadow: '#000' });
-      ui.text(tr('612 → 1980, 세계 1860 → 1945 시간여행 완주!', 'Journey from 612 to 1980 and the world from 1860 to 1945 complete!'), VW / 2, 42, { align: 'center', color: '#fff', shadow: '#000' });
+      ui.text(tr('612 → 1997, 세계 1860 → 1945 시간여행 완주!', 'Journey from 612 to 1997 and the world from 1860 to 1945 complete!'), VW / 2, 42, { align: 'center', color: '#fff', shadow: '#000' });
       ui.text(tr(`난이도: ${MODE_NAMES()[S.mode] || MODE_NAMES().normal}`, `Difficulty: ${MODE_NAMES()[S.mode] || MODE_NAMES().normal}`), VW / 2, 56, { align: 'center', size: 9, color: '#ddd', shadow: '#000' });
       S.party.forEach((m, i) => { ui.text(`${m.name}  Lv.${m.lv}`, hofX(i), 176, { align: 'center', bold: true, color: '#fff', shadow: '#000' }); });
       const pt = Math.floor(S.playtime / 60);

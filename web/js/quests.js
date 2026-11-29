@@ -11,9 +11,9 @@ export const mainStep = () => era().main[S.step];
 export const eraComplete = () => S.step >= era().main.length;
 // a line's last era cleared, here or where the team left that line (S.koreaAt, S.worldAt)
 const cleared = (o, i, left) => (o.era === i && o.step >= ERAS[i].main.length) || (left?.era === i && left.step >= ERAS[i].main.length);
-export const koreaDone = (o = S) => cleared(o, KOREA_LAST, o.koreaAt); // Arceus, 1979's last quest
+export const koreaDone = (o = S) => cleared(o, KOREA_LAST, o.koreaAt); // Arceus, 1997's last quest (1979's up to 1.42)
 export const worldDone = (o = S) => cleared(o, ERAS.length - 1, o.worldAt); // Kyurem, the world line's 1945
-// the ending opens once both lines are seen through, Arceus in 1979 and Kyurem in 1945 (1.13; until 1.12 Arceus alone
+// the ending opens once both lines are seen through, Arceus in 1997 (1979 up to 1.42) and Kyurem in 1945 (1.13; until 1.12 Arceus alone
 // opened it), at the Time Gate at the end of either line (town.js gateTalk). It is the story's end for everything else
 // too: the title's ★. A journey that opened the ending with Arceus alone before 1.13 needs
 // Kyurem as well (1.15; 1.13 and 1.14 let it keep its ending)

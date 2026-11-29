@@ -352,7 +352,8 @@ const SAVE_KEY = 'joseon-poke-save-v1', slotKey = (slot) => (slot === 'normal' ?
 export const slotOf = (o) => (SLOTS.includes(o?.slot) ? o.slot : o?.flags?.challengeLost ? 'challenge' : SLOTS.includes(o?.mode) ? o.mode : 'normal');
 // v2 added six eras before 1392: older saves move forward by that many eras (levels are lifted on load, see quests.liftLevels);
 // v3 added 1940 in front of 1945, so a save in 1945 or the Korean War moves one era on
-const SAVE_V = 9, OLD_ERA_SHIFT = 6, ERA_1940 = 15;
+export const SAVE_V = 10;
+const OLD_ERA_SHIFT = 6, ERA_1940 = 15;
 // v4 put 1905 between 1887 and 1919 (index 13), and opened the Korean War (v3 index 17) with the battle for Seoul
 const ERA_1905 = 13, WAR_V3 = 17, WAR_NEW_STEPS = 2;
 function migrateV4(o) {
@@ -390,6 +391,27 @@ function migrateV8(o) {
   const keep = Math.min(n, Math.max(0, ...Object.entries(HERB_ASKED).map(([id, k]) => (o.side?.[id] === 'active' ? k : 0))));
   o.money = (o.money || 0) + (n - keep) * HERB_PRICE;
   if (keep) o.items.herb = keep; else delete o.items.herb;
+}
+// v10 (1.43): the Korean line goes on past 1979 to 1988 and 1997, which stand before the world's eras in ERAS, so a
+// place on the world line moves two eras on. 1979 ends with its fifth step now (Mt. Coronet and Arceus are 1997's last
+// quest): a journey past that step stands at 1979's end, its gate open to 1988. The plan of missed legends is made again.
+const WORLD_V9 = 20, ERA_1979_V9 = 19, MAIN_1979 = 5;
+function migrateV10(o) {
+  const move = (p) => {
+    if (!p || !Number.isInteger(p.era)) return;
+    if (p.era >= WORLD_V9) p.era += 2;
+    else if (p.era === ERA_1979_V9 && p.step >= MAIN_1979) { p.step = MAIN_1979; p.eraClear = true; }
+  };
+  move(o); move(o.koreaAt); move(o.worldAt);
+  o.wander = null;
+}
+// A save as stored is also read without being loaded: the title's lists (its year, its ★), the town warmed up behind
+// the title, the cloud's panel. One from before 1.43 has its places moved for them here, once (V10; its text stays
+// as it is, and parseSave then leaves the places alone)
+const V10 = Symbol('v10');
+function current(o) {
+  if (o && !o[V10] && Number.isInteger(o.v) && o.v >= 3 && o.v < 10) { migrateV10(o); o[V10] = true; }
+  return o;
 }
 // party: [leader, partner, optional recruit]; roster: recruits waiting in town. over: a Challenge lost on a version up to
 // 1.41 (the mode is gone: 1.42), its save kept only to mark the journey ended. dex: the Pokédex record (dexState). koreaAt/worldAt:
@@ -528,6 +550,7 @@ export function parseSave(o, eras = Infinity) {
   if (v < 6) migrateV6(s);
   if (v < 7) migrateV7([...party, ...roster]);
   if (v < 8) migrateV8(s);
+  if (v < 10 && !o[V10]) migrateV10(s);
   // v9 (1.13): the ending waits for Kyurem too. 1.13 and 1.14 marked a journey that had opened it with Arceus alone
   // (flags.oldEnding) and let it keep that ending; since 1.15 every journey needs Kyurem (quests.js endingOpen)
   if (isObj(s.flags)) delete s.flags.oldEnding;
@@ -548,7 +571,7 @@ export function parseSave(o, eras = Infinity) {
   return { state, fixed };
 }
 export function readSave(slot) {
-  try { const o = JSON.parse(localStorage.getItem(slotKey(slot))); return o && Array.isArray(o.party) && o.party.length >= 2 ? o : null; } catch (e) { return null; }
+  try { const o = JSON.parse(localStorage.getItem(slotKey(slot))); return o && Array.isArray(o.party) && o.party.length >= 2 ? current(o) : null; } catch (e) { return null; }
 }
 // a journey that can be continued. A lost challenge's save (over) stays only as a marker, which the cloud syncs like
 // any save (cloud.js reads readSave), so neither this device nor another can bring that journey back.
@@ -608,7 +631,7 @@ export function keptSaves() {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i), m = KEPT_KEY.exec(key || '');
       if (!m || !SLOTS.includes(m[1])) continue;
-      try { const o = JSON.parse(localStorage.getItem(key)); if (o && Array.isArray(o.party) && o.party.length >= 2) out.push({ key, slot: m[1], at: +m[2], o }); } catch (e) { /* a broken one is not listed */ }
+      try { const o = JSON.parse(localStorage.getItem(key)); if (o && Array.isArray(o.party) && o.party.length >= 2) out.push({ key, slot: m[1], at: +m[2], o: current(o) }); } catch (e) { /* a broken one is not listed */ }
     }
   } catch (e) { /* private mode */ }
   return out.sort((a, b) => b.at - a.at);

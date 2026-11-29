@@ -6,7 +6,7 @@
 import { G, APP, touchUI, input, toast, COL, repause } from './core.js';
 import { tr, onLang } from './i18n.js';
 import { ERAS } from './content.js';
-import { S, SLOTS, MODE_NAMES, slotOf, readSave, saves, saveText, replaceSave, keptSaves, keptText, putKept, renameKept, dropKept, keptPrint, droppedKept, setDropped } from './game.js';
+import { S, SLOTS, SAVE_V, MODE_NAMES, slotOf, readSave, saves, saveText, replaceSave, keptSaves, keptText, putKept, renameKept, dropKept, keptPrint, droppedKept, setDropped } from './game.js';
 
 // web OAuth client of the joseon-poke-timetravel Google Cloud project (origins: both sites and localhost:8790);
 // the app is recognised by its package name and signing certificate instead
@@ -127,7 +127,7 @@ async function find() {
 // what a save is, in a few words kept beside the file (Drive app properties are short strings)
 // rev (1.31): the save's own mark (game.js save) with the time it belongs to, as `from` below: a device before 1.31 writing
 // over the copy leaves this field as it was, and the time then tells that the mark is another save's (revOf: null, not known)
-const meta = (o, slot) => ({ slot, era: String(o.era), playtime: String(Math.round(o.playtime || 0)), savedAt: String(o.savedAt || 0), ...(o.rev && { rev: `${o.rev} ${o.savedAt || 0}` }) });
+const meta = (o, slot) => ({ slot, era: String(o.era), v: String(SAVE_V), playtime: String(Math.round(o.playtime || 0)), savedAt: String(o.savedAt || 0), ...(o.rev && { rev: `${o.rev} ${o.savedAt || 0}` }) });
 const revOf = (props) => { const [rev, at] = String(props?.rev || '').split(' '); return rev && at === props.savedAt ? rev : null; };
 // a save on this device and a copy in the cloud being one and the same save: by its time, and by its mark where both carry one
 const sameSave = (local, props) => !!local && !!props && String(local.savedAt) === props.savedAt && (!local.rev || !revOf(props) || revOf(props) === local.rev);
@@ -335,14 +335,17 @@ async function sync(auto, held = null) {
 const journeys = () => new Set([...saves().map((s) => s.slot), ...Object.keys(st.files || {})]).size;
 function describe(m) {
   const t = +m.playtime || 0, d = new Date(+m.savedAt || 0), two = (n) => String(n).padStart(2, '0');
-  const when = `${d.getMonth() + 1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}`, year = ERAS[+m.era]?.year ?? '?';
+  const when = `${d.getMonth() + 1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}`, year = ERAS[eraOf(m)]?.year ?? '?';
   const name = m.slot && (m.slot !== 'normal' || journeys() > 1) ? `${MODE_NAMES()[m.slot]} · ` : '';
   return name + tr(`${year}년 · ${Math.floor(t / 3600)}시간 ${Math.floor(t / 60) % 60}분 · ${when}`, `${year} · ${Math.floor(t / 3600)}h ${Math.floor(t / 60) % 60}m · ${when}`);
 }
 // the journey a button means: the one in question, else the one in play, else the one played last
 const current = () => st.choice?.slot || playing() || saves()[0]?.slot || 'normal';
 // the save that went further (era, then time played) is the one offered first
-const ahead = (a, b) => +a.era - +b.era || +a.playtime - +b.playtime;
+// (a copy's era as this version counts them: one written before 1.43 says nothing of its version, and its world eras
+// stand two further on now, game.js migrateV10)
+function eraOf(m) { return +m.era + (!m.v && +m.era >= 20 ? 2 : 0); }
+const ahead = (a, b) => eraOf(a) - eraOf(b) || +a.playtime - +b.playtime;
 function say(msg) { st.msg = msg; }
 function explain(e) {
   const m = String(e?.message || e);

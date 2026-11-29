@@ -29,7 +29,7 @@ export async function slots() {
   const last = g.ERAS.length - 1;
   // (since 1.13 the story is seen through with both lines done: Arceus in Korea's 1979 and Kyurem at the world's end)
   const kl = content.KOREA_LAST, koreaAt = { era: kl, step: g.ERAS[kl].main.length, eraClear: true, townKind: 1 };
-  localStorage.setItem(KEY, JSON.stringify(oldSave({ era: last, step: g.ERAS[last].main.length, eraClear: true, koreaAt, v: 9, savedAt: 2000 })));
+  localStorage.setItem(KEY, JSON.stringify(oldSave({ era: last, step: g.ERAS[last].main.length, eraClear: true, koreaAt, v: 10, savedAt: 2000 })));
   game.initSaves();
   check('old Normal save stays under the Normal key', !!game.readSave('normal'));
   game.newGame(387, 390, 'easy');

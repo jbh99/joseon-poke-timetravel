@@ -1,8 +1,9 @@
 // Eras added after the eighteen: 1905 (the Eulsa Treaty, ending with the Hague envoys) between 1887 and 1919, and
-// 1979 (October 26 and the December 12 coup) after the Korean War, which now ends the journey with Arceus on Mt. Coronet
-// (Cheongwansan), past Palkia and Dialga. Also the
+// 1979 (October 26 and the December 12 coup) after the Korean War; since 1.43, 1988 (the Seoul Olympics: the Sky Pillar)
+// and 1997 (the foreign-exchange crisis), which ends the journey with Arceus on Mt. Coronet (Cheongwansan), past
+// Palkia and Dialga. Also the
 // post-1945 side line shared by the last eras: Registeel in town, then Regirock, Regice and Regigigas in Snowpoint
-// Temple, and the Latias / Latios choice; and after the battle for Seoul, the Sky Pillar (Rayquaza, then Deoxys).
+// Temple, and the Latias / Latios choice; and the Sky Pillar (Rayquaza, then Deoxys: 1988's last quest).
 // Their levels are set directly (the Joseon chapters' lift() curve is not applied to them).
 import { K, T, CELEBI, SIG, SIG_AT1, SIG_AT2 } from './content_k.js';
 import { S } from './game.js';
@@ -170,7 +171,7 @@ export const ARCEUS = { sp: 493, lv: 180, lvMin: 70, lvUp: 2, lvCap: 180, hp: 8.
     { who: 'narr', text: '눈부신 빛 속에서, 거대한 포켓몬이 천천히 고개를 들었다.' },
     { who: 493, name: '아르세우스', text: '…나는 아르세우스. 시간과 공간을 낳은 자. 꽃잎을 좇아 시대를 건너온 작은 것들이여.' },
     { who: 493, name: K('아르세우스', 'Arceus'), text: K('갈라지고 싸우고 빼앗기고 슬퍼한 시간… 살수에서 오늘까지, 이 땅의 천삼백 년을 처음으로 되돌리겠다.', 'Ages of division, war, loss and grief... From the Salsu until today, I will return this land\'s thirteen hundred years to the beginning.') },
-    { who: 'partner', text: K('안 돼! 고구려에서 여기까지, 사람들은 아파도 다시 일어나 서로를 지켜 왔어! 긴 겨울 끝의 봄도 스스로 되찾았고!', 'No! From Goguryeo until now, people got hurt and still stood up and protected each other! They even won back their own spring after the long winter!') },
+    { who: 'partner', text: K('안 돼! 고구려에서 여기까지, 사람들은 아파도 다시 일어나 서로를 지켜 왔어! 긴 겨울 끝의 봄도 스스로 되찾았고, 어려울 때는 서로 손을 내밀었어!', 'No! From Goguryeo until now, people got hurt and still stood up and protected each other! They won back their own spring after the long winter, and reached out to one another when times were hard!') },
     { who: CELEBI, name: '세레비', text: '아르세우스의 심판은 붉게 빛나는 곳에 떨어져! 잘 보고 피한 다음, 빈틈을 노려!' }],
   after: [
     { who: 493, name: '아르세우스', text: '……보았다. 너희가 걸어온 길에 깃든 마음을. 잊지 않는 한, 그 시간은 사라지지 않겠지.' },
@@ -236,7 +237,6 @@ export const ERA_1979 = {
     { id: 'town', name: K('서울', 'Seoul'), lon: 126.98, lat: 37.57 },
     { id: 'cheonggye', name: K('청계천 판자촌', 'Cheonggyecheon Shanties'), lon: 127.4, lat: 37.2, d: 'cheonggye' },
     { mark: true, name: K('10·26', 'October 26'), lon: 126.6, lat: 37.9, text: K('1979년 10월 26일, 서울 궁정동 안가에서 박정희 대통령이 숨졌다.', 'On October 26, 1979, President Park died at a KCIA safehouse in Gungjeong-dong, Seoul.') },
-    { id: 'origin', name: K('천관산', 'Mt. Coronet'), lon: 126.93, lat: 34.55, d: 'origin', when: () => ERA_1979.main[S.step]?.d === 'origin' },
     { mark: true, name: K('→ 광주 (1980년 5월)', '→ Gwangju (May 1980)'), lon: 126.85, lat: 35.16, text: K('1980년 5월, 광주 시민들은 계엄군에 맞서 민주주의를 외쳤다(5·18 민주화 운동).', 'In May 1980 the people of Gwangju stood against the martial-law troops and called for democracy (the May 18 Democratic Uprising).') },
   ],
   dungeons: {
@@ -246,12 +246,6 @@ export const ERA_1979 = {
       battle: { town: null, foeBuff: 1.15 },
       boss: DARKRAI_1212 },
     cheonggye: { name: K('청계천 판자촌', 'Cheonggyecheon Shanties'), tiles: T.alley, floors: 3, lv: [60, 64], mons: [88, 89, 19, 20, 109, 110, 52, 53, 41, 42], bgm: 'dp_road_f' },
-    // the last quest: Mt. Coronet, four stages (FINALE): Palkia, Dialga, the Spear Pillar where the Azure Flute they
-    // leave behind brings down the stairs, and the Hall of Origin at their top, where Arceus waits
-    origin: { name: K('천관산', 'Mt. Coronet'), tiles: T.rift, floors: 4, lv: [66, 70], mons: [], bgm: 'd_mount2', climb: true, stages: FINALE,
-      prize: { item: 'azureflute', flags: ['origin_palkia', 'origin_dialga'], say: [
-        { who: CELEBI, name: K('세레비', 'Celebi'), text: K('펄기아와 디아루가가 남긴 빛이 모여 피리가 되었어! 천계의 피리야!', 'The light Palkia and Dialga left behind has gathered into a flute! It\'s the Azure Flute!') },
-        { who: CELEBI, name: K('세레비', 'Celebi'), text: K('창기둥 꼭대기의 제단에서 불면, 시작의 방으로 가는 계단이 나타날 거야.', 'Play it at the altar on top of the Spear Pillar, and the stairs to the Hall of Origin will appear.') }] } },
   },
   npcs: [
     { id: 'spinda79', sp: 327, name: K('라디오 아나운서 얼루기', 'Radio Announcer Spinda'), x: 22, y: 15, say: [{ text: K('통행금지 사이렌이 울리기 전에 다들 집에 가셔야 해요. 밤 12시부터 새벽 4시까지는 거리에 나올 수 없거든요.', 'Everyone should be home before the curfew siren. No one may be on the streets from midnight to 4 a.m.') }] },
@@ -274,16 +268,10 @@ export const ERA_1979 = {
     { do: 'talk', npc: 'spinda79', log: K('얼루기에게 돌아가자', 'Return to Spinda'), say: [
       { who: 327, name: K('라디오 아나운서 얼루기', 'Radio Announcer Spinda'), text: K('역사는 그날 밤을 "군사 반란"이라 부르게 될 거예요. 1997년 대법원 판결이 그랬죠.', 'History will call that night a "military rebellion". The Supreme Court ruled so in 1997.') },
       { who: 327, name: K('라디오 아나운서 얼루기', 'Radio Announcer Spinda'), text: K('그리고 1987년 6월, 시민들은 대통령을 직접 뽑을 권리를 스스로 되찾았어요. 봄은 늦게, 그래도 왔어요.', 'And in June 1987 the people won back the right to choose their own president. Spring came late, but it came.') }] },
-    { do: 'scene', say: [
-      { who: CELEBI, name: K('세레비', 'Celebi'), text: K('…느껴져? 마지막 꽃잎이 남쪽 장흥의 천관산 꼭대기, 하늘의 관을 쓴 봉우리에서 빛나고 있어.', '...Do you feel it? The last petal is shining on the summit of Mt. Coronet in Jangheung, far to the south, the peak that wears the crown of heaven.') },
-      { who: CELEBI, name: K('세레비', 'Celebi'), text: K('612년부터 1980년까지, 모든 시대의 시간이 그곳으로 모이고 있어. 그런데 산길을 펄기아와 디아루가가 지키고 있대.', 'From 612 to 1980, the time of every era is gathering there. But Palkia and Dialga are guarding the mountain path.') },
-      { who: CELEBI, name: K('세레비', 'Celebi'), text: K('둘을 진정시키면 천계의 피리가 나타날 거야. 창기둥에서 그 피리를 불면… 아르세우스에게 가는 계단이 열려.', 'Calm them both and the Azure Flute will appear. Play it at the Spear Pillar... and the stairs to Arceus will open.') },
-      { who: 'partner', text: K('여기까지 함께 온 모두의 마음을 보여 주자. 마지막 여행이야!', 'Let\'s show it the hearts of everyone who came this far with us. Our last journey!') }] },
-    { do: 'dungeon', d: 'origin', final: true, log: K('천관산에서 펄기아와 디아루가를 넘어, 천계의 피리로 아르세우스를 만나자 (마지막 퀘스트)', 'On Mt. Coronet, get past Palkia and Dialga, then meet Arceus with the Azure Flute (the last quest)') },
   ],
   outro: [
-    { who: 'narr', text: K('긴 겨울을 지나, 사람들은 스스로의 힘으로 민주주의를 되찾았다.', 'After a long winter, the people won back democracy by their own strength.') },
-    { who: 'narr', text: K('612년 살수에서 시작된 여행이 여기까지 왔다. 그러나 역사는 지금도 이어지고 있다.', 'The journey that began at the Salsu in 612 has come this far. But history goes on, even now.') },
+    { who: 'narr', text: K('1980년 5월 광주의 외침은 총칼에 꺾였지만 사라지지 않았다. 사람들은 그날을 잊지 않았다.', 'The cry of Gwangju in May 1980 was put down by force, but it did not disappear. People did not forget that day.') },
+    { who: 'narr', text: K('긴 겨울은 아직 끝나지 않았다. 그러나 봄을 기다리는 마음은 다음 시대로 이어진다.', 'The long winter was not yet over. But the hope for spring carried on into the years ahead.') },
   ],
   side: [
     { id: 'e79a', title: K('야학 교과서 찾기', 'Find the Night-School Books'), kind: 'collect', item: 'textbook', n: 3, d: 'cheonggye', reward: { money: 3200, exp: 3200 },
@@ -296,6 +284,8 @@ export const ERA_1979 = {
 ERA_1979.dungeons.night1212.battle.town = ERA_1979.town;
 
 export const MODERN_QITEMS = {
+  hodoripin: { name: K('호돌이 배지', 'Hodori Pin'), desc: K('서울 올림픽의 마스코트 호돌이가 그려진 기념 배지.', 'A souvenir pin of Hodori, the tiger mascot of the Seoul Olympics.') },
+  goldring: { name: K('금반지', 'Gold Ring'), desc: K('금 모으기 운동에 내려고 아껴 둔 금반지.', 'A gold ring saved up to give to the gold drive.') },
   hwangsung: { name: K('황성신문', 'Hwangseong Sinmun'), desc: K('"시일야방성대곡"이 실린 1905년 11월 20일 자 신문.', 'The November 20, 1905 issue carrying "Today we wail".') },
   textbook: { name: K('야학 교과서', 'Night-School Textbook'), desc: K('공장 노동자들이 밤에 공부하던 손때 묻은 교과서.', 'A well-thumbed textbook factory workers studied from at night.') },
 };
@@ -358,9 +348,10 @@ export function addPostWar(eras) {
   }
 }
 
-// ---------------------------------------------------------------- after the battle for Seoul: the Sky Pillar
-// Once Groudon and Kyogre have clashed in Seoul (1950), the Sky Pillar appears on the world map with its keeper on
-// floor 2: Rayquaza, come down to calm the land and the sea. Since 1.25 Deoxys, which has been chasing it, comes down in the
+// ---------------------------------------------------------------- the Sky Pillar (1988)
+// 1988's last quest (1.43; from 1.5 to 1.42 a side place that rose once Groudon and Kyogre had clashed in Seoul, 1950,
+// and stood in every era from then on): the Sky Pillar rises on the map with its keeper on floor 2, Rayquaza, circling
+// over a world gathered in one place. It stands in 1997 too, for a team not yet joined by both. Since 1.25 Deoxys, which has been chasing it, comes down in the
 // same place the moment Rayquaza falls (b.next, dungeon.js nextKeeper: the team gets everything back first); up to 1.24 it
 // waited at a place of its own, Duwon. Both can be fought again until they join: with Rayquaza in the team, Deoxys waits on
 // the top floor by itself. They never move on to later eras. A red meteorite then
@@ -368,7 +359,7 @@ export function addPostWar(eras) {
 // Rayquaza (1.25): three forms and every stat 35% over 1.24's. Its own moves; Mega Rayquaza (no sprite exists for it: aura +
 // name, as for Mewtwo); and last nothing but its great moves one after the other, every other one Dragon Ascent's walls of
 // wind (content_k.js SIG.ascent).
-const RAYQUAZA = { sp: 384, lv: 66, lvMin: 60, lvUp: 4, hp: 2.0, atk: 0.8, cap: 0.34, buff: 1.35, retry: true, noWander: true, bgm: 'ba_secret2', moves: [200, 406, 245, 89], joinMoves: [200, 406, 245, 89],
+const RAYQUAZA = { sp: 384, lv: 72, lvMin: 66, lvUp: 4, hp: 2.0, atk: 0.8, cap: 0.34, buff: 1.35, retry: true, noWander: true, bgm: 'ba_secret2', moves: [200, 406, 245, 89], joinMoves: [200, 406, 245, 89],
   tele: { name: K('용의파동', 'Dragon Pulse'), every: 3, dmg: 0.36, pats: ['diamond', 'scope', 'cols', 'far'], type: 16,
     mix: [
       { name: K('용의파동', 'Dragon Pulse'), type: 16, dmg: 0.36, pats: ['bowtie', 'bombs', 'cols', 'far'] },
@@ -392,15 +383,15 @@ const RAYQUAZA = { sp: 384, lv: 66, lvMin: 60, lvUp: 4, hp: 2.0, atk: 0.8, cap: 
       ult: { use: [SIG.ascent, SIG.meteor, SIG.ascent, SIG.gale, SIG.ascent, SIG.beam] } },
   ],
   say: [
-    { who: 'narr', text: K('구름보다 높은 하늘기둥 꼭대기. 땅과 바다의 거인이 서울에서 맞부딪친 날부터, 초록빛 용이 하늘을 맴돌고 있었다.', 'The top of the Sky Pillar, above the clouds. Ever since the giants of land and sea clashed in Seoul, a green dragon has been circling the sky.') },
-    { who: 384, name: K('레쿠쟈', 'Rayquaza'), text: K('……땅과 바다가 다투면 하늘이 내려온다. 그것이 나의 일이다. 너희는 무엇을 위해 싸웠느냐!', '......When land and sea quarrel, the sky comes down. That is my task. What did you fight for?') },
-    { who: 'partner', text: K('레쿠쟈야! 그란돈과 가이오가의 싸움을 멈추러 내려왔대. 쓰러뜨려도 두 번 일어설 거야! 화룡점정이 오면 돌풍의 벽이 칸칸이 날아오니까 벽의 빈틈으로 피하자!', "It's Rayquaza! It came down to stop Groudon and Kyogre fighting. Even beaten it will rise twice! When Dragon Ascent comes, walls of wind fly in tile by tile, so get to the gap in each!") }],
-  after: [{ who: 384, name: K('레쿠쟈', 'Rayquaza'), text: K('…좋다. 너희는 빼앗으려고 싸운 것이 아니구나. …하늘 너머에서 무언가가 나를 쫓아왔다. 온다, 바로 지금!', '...Good. You did not fight to take. ...Something from beyond the sky has been chasing me. It is coming. Now!') }],
-  afterAlone: [{ who: 384, name: K('레쿠쟈', 'Rayquaza'), text: K('…좋다. 너희는 빼앗으려고 싸운 것이 아니구나.', '...Good. You did not fight to take.') }], // (Deoxys already with the team: nobody comes down after it)
+    { who: 'narr', text: K('구름보다 높은 하늘기둥 꼭대기. 온 세계가 서울에 모인 날부터, 초록빛 용이 하늘을 맴돌고 있었다.', 'The top of the Sky Pillar, above the clouds. Ever since the whole world gathered in Seoul, a green dragon has been circling the sky.') },
+    { who: 384, name: K('레쿠쟈', 'Rayquaza'), text: K('……갈라져 다투던 땅의 것들이 한자리에 모였구나. 그 맞잡은 손이 진짜인지, 하늘이 시험하겠다!', '......So the ones of the land, divided and quarrelling, have gathered in one place. The sky will test whether those joined hands are true!') },
+    { who: 'partner', text: K('레쿠쟈야! 하늘 너머에서 다가오는 무언가를 막으려고 내려왔대. 쓰러뜨려도 두 번 일어설 거야! 화룡점정이 오면 돌풍의 벽이 칸칸이 날아오니까 벽의 빈틈으로 피하자!', "It's Rayquaza! It came down to stop something coming from beyond the sky. Even beaten it will rise twice! When Dragon Ascent comes, walls of wind fly in tile by tile, so get to the gap in each!") }],
+  after: [{ who: 384, name: K('레쿠쟈', 'Rayquaza'), text: K('…좋다. 너희가 맞잡은 손은 거짓이 아니구나. …하늘 너머에서 무언가가 나를 쫓아왔다. 온다, 바로 지금!', '...Good. Your joined hands are no lie. ...Something from beyond the sky has been chasing me. It is coming. Now!') }],
+  afterAlone: [{ who: 384, name: K('레쿠쟈', 'Rayquaza'), text: K('…좋다. 너희가 맞잡은 손은 거짓이 아니구나.', '...Good. Your joined hands are no lie.') }], // (Deoxys already with the team: nobody comes down after it)
   join: K('레쿠쟈가 긴 몸을 낮추었다. 함께 하늘을 날고 싶어 한다!', 'Rayquaza lowers its long body. It wants to fly with you!') };
 // Deoxys shows all its Formes in one fight: Normal, the Attack Forme at half HP (dungeon.js bossPhase: forme), and on
 // its second page the Speed Forme, which dodges (game.js FORMES eva). HP 40% over 1.24's.
-const DEOXYS = { sp: 386, lv: 68, lvMin: 62, lvUp: 4, hp: 2.3 * 1.4, atk: 0.9, cap: 0.36, retry: true, noWander: true, bgm: 'ba_secret1', moves: [354, 94, 245, 276],
+const DEOXYS = { sp: 386, lv: 74, lvMin: 68, lvUp: 4, hp: 2.3 * 1.4, atk: 0.9, cap: 0.36, retry: true, noWander: true, bgm: 'ba_secret1', moves: [354, 94, 245, 276],
   tele: [
     { name: K('사이코부스트', 'Psycho Boost'), every: 3, dmg: 0.36, stagger: 1, pats: ['random', 'frame', 'target', 'bars'], type: 14, first: 2 },
     { at: 0.5, forme: 'a', name: K('사이코부스트', 'Psycho Boost'), every: 2, dmg: 0.42, stagger: 1, pats: ['scope', 'quad', 'far', 'checker|diamond', 'target'], type: 14,
@@ -419,19 +410,149 @@ const DEOXYS = { sp: 386, lv: 68, lvMin: 62, lvUp: 4, hp: 2.3 * 1.4, atk: 0.9, c
   join: K('테오키스가 너희 곁으로 내려왔다. 함께 가고 싶어 한다! (마을의 붉은 운석에서 모습을 바꿀 수 있다)', 'Deoxys comes down beside you. It wants to come along! (It can change Forme at the red meteorite in town)') };
 RAYQUAZA.next = DEOXYS;
 const SKY = {
-  skypillar: { name: K('하늘기둥', 'Sky Pillar'), tiles: T.crystal, floors: 2, lv: [58, 62], legend: true, climb: true, mons: [333, 334, 357, 227, 22, 279, 337, 338, 343, 344], bgm: 'd_lake',
+  skypillar: { name: K('하늘기둥', 'Sky Pillar'), tiles: T.crystal, floors: 2, lv: [64, 68], legend: true, climb: true, mons: [333, 334, 357, 227, 22, 279, 337, 338, 343, 344], bgm: 'd_lake',
     tint: 'rgba(120,170,255,0.10)', get boss() { return got(384) && !got(386) ? DEOXYS : RAYQUAZA; } },
 };
 const SKY_NODES = [
   { id: 'skypillar', name: SKY.skypillar.name, lon: 127.73, lat: 35.34, d: 'skypillar' },
 ];
 const METEOR = { id: 'meteor', sp: 386, name: K('붉은 운석', 'Red Meteorite'), x: 30, y: 9, role: 'meteor', when: () => got(386) };
-// eras from 1950 on; seoulWon() tells whether 1950's battle for Seoul is behind the team (content.js)
-export function addSkyLine(eras, seoulWon) {
-  SKY_NODES[0].when = () => seoulWon();
+// eras: where the Sky Pillar stands (1988 on); meteorEras: the towns that may hold Deoxys's meteorite (1950 on, as up
+// to 1.42: a journey that Deoxys joined back then keeps the place where it changes Forme); open() tells whether the
+// pillar has risen (content.js)
+export function addSkyLine(eras, meteorEras, open) {
+  SKY_NODES[0].when = () => open();
   for (const e of eras) {
     Object.assign(e.dungeons, SKY);
     for (const nodes of e.nodesS ? [e.nodesS, e.nodesN] : [e.nodes]) nodes.push(...SKY_NODES);
-    for (const npcs of e.south ? [e.south.npcs, e.north.npcs] : [e.npcs]) npcs.push(METEOR);
   }
+  for (const e of meteorEras) for (const npcs of e.south ? [e.south.npcs, e.north.npcs] : [e.npcs]) npcs.push(METEOR);
 }
+
+// ---------------------------------------------------------------- 1988 and 1997 (1.43): the Korean line's new end
+// 1988, the Seoul Olympics: the Sky Pillar is this era's last quest (Rayquaza, then Deoxys coming down after it; up
+// to 1.42 a side place of the eras from 1950 on), and it stays on the map in 1997 for whoever has not been joined by
+// both. 1997, the foreign-exchange crisis: Mt. Coronet and Arceus (1979's last quest up to 1.42) end the journey here.
+// Their levels are set directly, like 1979's.
+export const ERA_1988 = {
+  year: 1988, years: '1987 – 1988', title: K('서울 올림픽', 'The Seoul Olympics'), sub: K('화합과 전진, 한자리에 모인 세계', 'Harmony and progress: a world in one place'),
+  card: { set: T.crystal, mons: [384, 386, 78, 417] }, artProps: [], inn: 113, shop: 52,
+  town: {
+    name: K('서울 (1988)', 'Seoul (1988)'), bgm: 'city04_d', bgmN: 'city04_n', biome: 'modern', landmark: null, pearl: 'C03', // Oreburgh's streets (1940's Gyeongseong), a lifetime on
+    houses: ['western', 'western', 'western', 'hanok', 'western', 'western', 'hanok', 'western'], props: ['pole', 'lamp', 'pole', 'lamp', 'crates', 'lamp'],
+  },
+  world: 'road_e',
+  intro: [
+    K('1987년 6월, 대통령을 직접 뽑게 해 달라는 시민들의 외침이 전국의 거리를 메웠다(6월 민주 항쟁). 6월 29일, 정부는 마침내 직선제를 받아들였다.', 'In June 1987 the streets of the whole country filled with citizens calling for the right to choose their own president (the June Democratic Struggle). On June 29 the government at last accepted direct elections.'),
+    K('이듬해 1988년 9월 17일, 서울에서 제24회 올림픽이 열렸다. 1980년 모스크바와 1984년 로스앤젤레스 대회에는 동서 진영이 번갈아 빠졌지만, 서울에는 160개 가까운 나라가 함께 모였다.', 'The next year, on September 17, 1988, the Games of the 24th Olympiad opened in Seoul. East and West had stayed away in turn from Moscow in 1980 and Los Angeles in 1984, but close to 160 nations came together in Seoul.'),
+    K('전쟁의 폐허에서 한 세대 만에 올림픽을 연 나라. 그러나 경기장 둘레에는 손님맞이를 이유로 삶터를 잃은 사람들도 있었다.', 'A country that hosted the Olympics a single generation after the ruins of war. Yet around the stadiums there were also people who lost their homes in the name of welcoming guests.'),
+  ],
+  nodes: [
+    { id: 'town', name: K('서울', 'Seoul'), lon: 126.98, lat: 37.57 },
+    { id: 'hanriver', name: K('한강 성화 봉송로', 'Torch Relay along the Han'), lon: 127.4, lat: 37.2, d: 'hanriver' },
+    { mark: true, name: K('6월 민주 항쟁 (1987)', 'The June Struggle (1987)'), lon: 126.6, lat: 37.9, text: K('1987년 6월, 학생과 회사원, 상인까지 거리로 나와 대통령 직선제를 요구했다. 6월 29일 정부가 이를 받아들였다.', 'In June 1987 students, office workers and shopkeepers alike came out into the streets for direct presidential elections. On June 29 the government gave way.') },
+    { mark: true, name: K('부산 수영만 (요트 경기)', 'Suyeong Bay, Busan (sailing)'), lon: 129.12, lat: 35.16, text: K('서울 올림픽의 요트 경기는 부산 수영만에서 열렸다.', 'The sailing events of the Seoul Olympics were held in Suyeong Bay, Busan.') },
+  ],
+  dungeons: {
+    hanriver: { name: K('한강 성화 봉송로', 'Torch Relay along the Han'), tiles: T.plain, floors: 3, lv: [62, 66], mons: [418, 419, 54, 55, 183, 184, 396, 397, 278, 279], bgm: 'dp_road_c' },
+    // (the Sky Pillar: addSkyLine)
+  },
+  npcs: [
+    { id: 'pachi88', sp: 417, name: K('자원봉사자 파치리스', 'Volunteer Pachirisu'), x: 22, y: 15, say: [{ text: K('세계에서 오신 손님들께 길을 안내하고 있어요. 자원봉사자만 2만 7천 명이 넘는답니다!', 'I show guests from all over the world the way. There are more than 27,000 of us volunteers!') }] },
+    { id: 'rapidash88', sp: 78, name: K('성화 봉송 주자 날쌩마', 'Torchbearer Rapidash'), x: 10, y: 16, say: [{ text: K('그리스 올림피아에서 붙인 불을 제주에서 서울까지, 온 나라를 돌며 이어 달렸소.', 'We carried the flame lit at Olympia in Greece from Jeju to Seoul, running in relay all round the country.') }] },
+    { id: 'minun88', sp: 312, name: K('넥타이 부대 마이농', 'Office Worker Minun'), x: 29, y: 12, wander: 2, say: [{ text: K('작년 6월에는 점심시간마다 넥타이를 맨 채 거리로 나갔지요. 그래서 우리 손으로 대통령을 뽑게 됐어요.', 'Last June we went out into the streets every lunch hour, neckties and all. That is how we came to choose our own president.') }] },
+    { id: 'bidoof88', sp: 399, name: K('상계동 주민 비버니', 'Sanggye-dong Resident Bidoof'), x: 15, y: 21, wander: 3, say: [{ text: K('올림픽 손님을 맞는다고 우리 동네가 헐렸어요. 잔치 뒤편에 이런 사람들도 있었다는 걸 기억해 주세요.', 'Our neighbourhood was torn down to welcome the Olympic guests. Please remember there were people like us behind the festival.') }] },
+  ],
+  main: [
+    { do: 'talk', npc: 'pachi88', log: K('자원봉사자 파치리스와 이야기하자', 'Talk to Volunteer Pachirisu'), say: [
+      { who: 417, name: K('자원봉사자 파치리스', 'Volunteer Pachirisu'), text: K('어서 오세요! 곧 개막식이에요. 그런데 큰일이에요, 성화가 지나갈 한강 길에 야생 포켓몬이 잔뜩 몰려들었대요.', 'Welcome! The opening ceremony is almost here. But there is trouble: wild Pokémon have crowded onto the road along the Han where the torch is to pass.') },
+      { who: 417, name: K('자원봉사자 파치리스', 'Volunteer Pachirisu'), text: K('성화 봉송 주자 날쌩마 님이 무사히 지나가도록 길을 열어 주실 수 있나요?', 'Could you clear the way so that Torchbearer Rapidash can get through safely?') }] },
+    { do: 'dungeon', d: 'hanriver', log: K('한강 성화 봉송로를 끝까지 열자', 'Clear the torch relay route along the Han to its end') },
+    { do: 'talk', npc: 'rapidash88', log: K('성화 봉송 주자 날쌩마에게 알리자', 'Tell Torchbearer Rapidash'), say: [
+      { who: 78, name: K('성화 봉송 주자 날쌩마', 'Torchbearer Rapidash'), text: K('길이 열렸구려! 덕분에 성화가 잠실 주경기장까지 무사히 닿겠소.', 'The road is open! Thanks to you the flame will reach the main stadium at Jamsil safely.') },
+      { who: 78, name: K('성화 봉송 주자 날쌩마', 'Torchbearer Rapidash'), text: K('이 불은 싸움을 멈추자는 약속이오. 오늘만큼은 동쪽도 서쪽도 한 운동장에 서는 거요.', 'This flame is a promise to lay down our quarrels. Today, at least, East and West stand on one field.') }] },
+    { do: 'scene', say: [
+      { who: 'narr', text: K('1988년 9월 17일, 잠실 올림픽 주경기장. 성화가 타오르고, 굴렁쇠를 굴리는 소년이 고요한 운동장을 가로질렀다.', 'September 17, 1988, Jamsil Olympic Stadium. The cauldron was lit, and a boy rolling a hoop crossed the hushed field.') },
+      { who: 'narr', text: K('주제가 "손에 손잡고"가 울려 퍼지고, 갈라졌던 세계가 서울에서 한자리에 모였다.', 'The theme song "Hand in Hand" rang out, and a divided world gathered in one place, in Seoul.') },
+      { who: CELEBI, name: K('세레비', 'Celebi'), text: K('…어? 하늘을 봐! 성화가 타오르자 남쪽 지리산 위로 빛의 기둥이 솟았어. 하늘기둥이야!', "...Huh? Look at the sky! As the flame rose, a pillar of light went up over Mt. Jiri in the south. It's the Sky Pillar!") },
+      { who: CELEBI, name: K('세레비', 'Celebi'), text: K('초록빛 용 레쿠쟈가 그 위를 맴돌고 있어. 하늘 너머에서 붉은 별똥별이 다가오고 있대. 잔치가 끝나기 전에 가 보자!', "The green dragon Rayquaza is circling above it. They say a red shooting star is coming from beyond the sky. Let's go before the festival ends!") }] },
+    { do: 'dungeon', d: 'skypillar', log: K('지리산 하늘기둥 꼭대기에서 레쿠쟈를 만나자', 'Meet Rayquaza at the top of the Sky Pillar on Mt. Jiri') },
+  ],
+  outro: [
+    { who: 'narr', text: K('서울 올림픽은 열엿새 동안 이어졌고, 한국은 세계를 향해 문을 활짝 열었다.', 'The Seoul Olympics ran for sixteen days, and Korea opened its doors wide to the world.') },
+    { who: 'narr', text: K('이듬해 베를린 장벽이 무너졌다. 그해 가을 서울에 모였던 세계는 갈라진 벽을 하나씩 넘기 시작했다.', "The next year the Berlin Wall came down. The world that had gathered in Seoul that autumn began to cross its walls, one after another.") },
+  ],
+  side: [
+    { id: 'e88a', title: K('잃어버린 호돌이 배지', 'The Lost Hodori Pins'), kind: 'collect', item: 'hodoripin', n: 3, d: 'hanriver', reward: { money: 3400, exp: 3400 },
+      desc: K('자원봉사자들이 나눠 주려던 호돌이 배지 3개가 한강 길에 떨어졌어요. 찾아 주세요.', 'Three Hodori pins the volunteers meant to hand out fell along the Han. Please find them.') },
+    { id: 'e88b', title: K('성화 길의 브이젤', 'Buizel on the Torch Route'), kind: 'defeat', sp: 418, n: 5, d: 'hanriver', reward: { money: 3200, exp: 3200 },
+      desc: K('성화 봉송로에 몰려든 브이젤 5마리를 진정시켜 주세요.', 'Calm 5 Buizel crowding the torch relay route.') },
+  ],
+};
+
+export const ERA_1997 = {
+  year: 1997, years: '1997 – 2001', title: K('외환 위기', 'The Foreign-Exchange Crisis'), sub: K('IMF 시대, 금을 모으는 손', 'The IMF years, and hands that gathered gold'),
+  card: { set: T.rift, mons: [493, 483, 484, 113] }, artProps: [], inn: 242, shop: 52,
+  town: {
+    name: K('서울 (1997)', 'Seoul (1997)'), bgm: 'dp_city08', bgmN: 'dp_city08', biome: 'modern', landmark: null, pearl: 'C07', // Veilstone, the city of the department store
+    houses: ['western', 'western', 'western', 'western', 'hanok', 'western', 'western', 'western'], props: ['pole', 'lamp', 'pole', 'lamp', 'crates', 'lamp'],
+  },
+  world: 'city03_d',
+  intro: [
+    K('1990년대 한국 경제는 빠르게 커졌지만, 많은 기업이 빚을 내어 몸집을 불렸고 금융 회사들은 해외에서 짧은 기간으로 빌린 돈에 기대고 있었다.', "Korea's economy grew fast in the 1990s, but many companies had swollen on debt, and financial firms leaned on money borrowed short-term from abroad."),
+    K('1997년 한보와 기아 같은 큰 기업이 잇따라 무너지고 외환 보유액이 바닥을 드러냈다. 11월 21일, 정부는 국제통화기금(IMF)에 구제 금융을 신청했다.', 'In 1997 great firms such as Hanbo and Kia collapsed one after another and the foreign reserves ran dry. On November 21 the government asked the International Monetary Fund (IMF) for a bailout.'),
+    K('수많은 회사가 문을 닫고 많은 사람이 일자리를 잃었다. 사람들은 이 시기를 "IMF 시대"라고 불렀다.', 'Countless companies shut down and many people lost their jobs. People called these years "the IMF era".'),
+  ],
+  nodes: [
+    { id: 'town', name: K('서울', 'Seoul'), lon: 126.98, lat: 37.57 },
+    { id: 'factory97', name: K('문 닫은 공장', 'The Shuttered Factory'), lon: 127.4, lat: 37.2, d: 'factory97' },
+    { mark: true, name: K('금 모으기 운동 (1998)', 'The Gold Drive (1998)'), lon: 126.6, lat: 37.9, text: K('1998년 1월부터 약 351만 명이 장롱 속 금 227톤을 내놓았다. 나라의 빚을 갚는 데 보태기 위해서였다.', "From January 1998 some 3.51 million people brought out 227 tonnes of gold from their homes, to help pay the country's debt.") },
+    { id: 'origin', name: K('천관산', 'Mt. Coronet'), lon: 126.93, lat: 34.55, d: 'origin', when: () => ERA_1997.main[S.step]?.d === 'origin' },
+  ],
+  dungeons: {
+    factory97: { name: K('문 닫은 공장', 'The Shuttered Factory'), tiles: T.warehouse, floors: 3, lv: [66, 70], mons: [81, 82, 100, 101, 88, 89, 109, 110, 137, 52], bgm: 'd_ginlobby' },
+    // the last quest (1979's up to 1.42): Mt. Coronet, four stages (FINALE): Palkia, Dialga, the Spear Pillar where the
+    // Azure Flute they leave behind brings down the stairs, and the Hall of Origin at their top, where Arceus waits
+    origin: { name: K('천관산', 'Mt. Coronet'), tiles: T.rift, floors: 4, lv: [66, 70], mons: [], bgm: 'd_mount2', climb: true, stages: FINALE,
+      prize: { item: 'azureflute', flags: ['origin_palkia', 'origin_dialga'], say: [
+        { who: CELEBI, name: K('세레비', 'Celebi'), text: K('펄기아와 디아루가가 남긴 빛이 모여 피리가 되었어! 천계의 피리야!', 'The light Palkia and Dialga left behind has gathered into a flute! It\'s the Azure Flute!') },
+        { who: CELEBI, name: K('세레비', 'Celebi'), text: K('창기둥 꼭대기의 제단에서 불면, 시작의 방으로 가는 계단이 나타날 거야.', 'Play it at the altar on top of the Spear Pillar, and the stairs to the Hall of Origin will appear.') }] } },
+  },
+  npcs: [
+    { id: 'persian97', sp: 53, name: K('은행원 페르시온', 'Bank Clerk Persian'), x: 22, y: 15, say: [{ text: K('환율이 1달러에 2천 원 가까이 치솟았어요. 이듬해에는 은행 다섯 곳이 문을 닫게 된답니다.', 'The exchange rate shot up to nearly 2,000 won to the dollar. Next year five banks will be closed down.') }] },
+    { id: 'machamp97', sp: 68, name: K('공장 노동자 괴력몬', 'Factory Worker Machamp'), x: 10, y: 16, say: [{ text: K('이십 년을 다닌 공장이 하루아침에 문을 닫았소. 식구들에게는 아직 말도 못 꺼냈소.', 'The factory I worked at for twenty years closed overnight. I have not even been able to tell my family yet.') }] },
+    { id: 'chansey97', sp: 113, name: K('금 모으기 창구의 럭키', 'Gold Drive Clerk Chansey'), x: 29, y: 12, say: [{ text: K('돌반지, 결혼반지, 금메달까지… 저마다 사연이 담긴 금을 들고 줄을 서셨어요.', 'First-birthday rings, wedding rings, even gold medals... People queued up with gold that each had its own story.') }] },
+    { id: 'starly97', sp: 396, name: K('취업 준비생 찌르꼬', 'Job Seeker Starly'), x: 15, y: 21, wander: 3, say: [{ text: K('졸업은 했는데 사람을 뽑는 회사가 없어요. 그래도 포기하지 않을 거예요.', 'I have graduated, but no company is hiring. I am not giving up, though.') }] },
+  ],
+  main: [
+    { do: 'talk', npc: 'persian97', log: K('은행원 페르시온과 이야기하자', 'Talk to Bank Clerk Persian'), say: [
+      { who: 53, name: K('은행원 페르시온', 'Bank Clerk Persian'), text: K('나라의 달러가 바닥나서 IMF에서 돈을 빌리게 됐어요. 그 대신 온 나라가 허리띠를 아주 세게 졸라매야 한대요.', 'The country ran out of dollars and has to borrow from the IMF. In return, they say, the whole nation must tighten its belt very hard.') },
+      { who: 53, name: K('은행원 페르시온', 'Bank Clerk Persian'), text: K('문 닫은 공장에 기계와 함께 남겨진 포켓몬들이 있대요. 일하던 분들이 걱정이 많으신데, 좀 살펴봐 주시겠어요?', 'They say Pokémon were left behind with the machines in a factory that shut down. The people who worked there are worried: would you take a look?') }] },
+    { do: 'dungeon', d: 'factory97', log: K('문 닫은 공장을 끝까지 살펴보자', 'Look through the shuttered factory to its end') },
+    { do: 'talk', npc: 'machamp97', log: K('공장 노동자 괴력몬에게 알리자', 'Tell Factory Worker Machamp'), say: [
+      { who: 68, name: K('공장 노동자 괴력몬', 'Factory Worker Machamp'), text: K('녀석들이 무사하다니 다행이오. 기계는 멈췄어도, 함께 일한 정까지 멈춘 건 아니니까.', 'I am glad they are safe. The machines have stopped, but what we shared working together has not.') },
+      { who: 68, name: K('공장 노동자 괴력몬', 'Factory Worker Machamp'), text: K('다들 힘들지만 주저앉지는 않을 거요. 나라 빚을 갚자고 금붙이를 들고 나오는 사람들 좀 보시오.', "These are hard days for everyone, but we will not sit down and give up. Look at the people bringing out their gold to pay the country's debt.") }] },
+    { do: 'scene', say: [
+      { who: 'narr', text: K('1998년 1월, 금 모으기 운동이 시작되었다. 약 351만 명이 돌반지와 결혼반지를 내놓아 금 227톤이 모였다.', 'In January 1998 the gold drive began. Some 3.51 million people gave their first-birthday rings and wedding rings, and 227 tonnes of gold were gathered.') },
+      { who: 'narr', text: K('한국은 2001년 8월, 예정보다 3년 일찍 IMF에서 빌린 돈을 모두 갚았다. 그러나 일자리를 잃은 사람들의 겨울은 그보다 길었다.', 'In August 2001 Korea repaid all it had borrowed from the IMF, three years ahead of schedule. But the winter of those who had lost their jobs lasted longer than that.') }] },
+    { do: 'talk', npc: 'chansey97', log: K('금 모으기 창구의 럭키와 이야기하자', 'Talk to Gold Drive Clerk Chansey'), say: [
+      { who: 113, name: K('금 모으기 창구의 럭키', 'Gold Drive Clerk Chansey'), text: K('큰 금덩이가 아니어도 마음을 보태고 싶다는 분들이 정말 많아요.', 'So many people want to add what they can, even if it is no great lump of gold.') },
+      { who: 113, name: K('금 모으기 창구의 럭키', 'Gold Drive Clerk Chansey'), text: K('어려울 때마다 이 땅의 사람들은 그렇게 서로 손을 내밀었지요. 아주 오래전부터요.', 'Whenever times were hard, the people of this land reached out to one another like this. Since long, long ago.') }] },
+    { do: 'scene', say: [
+      { who: CELEBI, name: K('세레비', 'Celebi'), text: K('…느껴져? 마지막 꽃잎이 남쪽 장흥의 천관산 꼭대기, 하늘의 관을 쓴 봉우리에서 빛나고 있어.', '...Do you feel it? The last petal is shining on the summit of Mt. Coronet in Jangheung, far to the south, the peak that wears the crown of heaven.') },
+      { who: CELEBI, name: K('세레비', 'Celebi'), text: K('612년부터 1997년까지, 모든 시대의 시간이 그곳으로 모이고 있어. 그런데 산길을 펄기아와 디아루가가 지키고 있대.', 'From 612 to 1997, the time of every era is gathering there. But Palkia and Dialga are guarding the mountain path.') },
+      { who: CELEBI, name: K('세레비', 'Celebi'), text: K('둘을 진정시키면 천계의 피리가 나타날 거야. 창기둥에서 그 피리를 불면… 아르세우스에게 가는 계단이 열려.', 'Calm them both and the Azure Flute will appear. Play it at the Spear Pillar... and the stairs to Arceus will open.') },
+      { who: 'partner', text: K('여기까지 함께 온 모두의 마음을 보여 주자. 마지막 여행이야!', 'Let\'s show it the hearts of everyone who came this far with us. Our last journey!') }] },
+    { do: 'dungeon', d: 'origin', final: true, log: K('천관산에서 펄기아와 디아루가를 넘어, 천계의 피리로 아르세우스를 만나자 (마지막 퀘스트)', 'On Mt. Coronet, get past Palkia and Dialga, then meet Arceus with the Azure Flute (the last quest)') },
+  ],
+  outro: [
+    { who: 'narr', text: K('나라가 흔들릴 때마다 사람들은 서로의 손을 잡고 다시 일어섰다.', "Whenever the country shook, its people took one another's hands and stood up again.") },
+    { who: 'narr', text: K('612년 살수에서 시작된 여행이 여기까지 왔다. 그러나 역사는 지금도 이어지고 있다.', 'The journey that began at the Salsu in 612 has come this far. But history goes on, even now.') },
+  ],
+  side: [
+    { id: 'e97a', title: K('사물함의 금반지', 'Gold Rings in the Lockers'), kind: 'collect', item: 'goldring', n: 3, d: 'factory97', reward: { money: 3600, exp: 3600 },
+      desc: K('금 모으기에 내려고 사물함에 넣어 둔 금반지 3개가 공장에 남아 있대요. 찾아 주세요.', 'Three gold rings kept in the lockers for the gold drive are still in the factory. Please find them.') },
+    { id: 'e97b', title: K('멈춘 기계의 코일', 'Magnemite on the Stopped Machines'), kind: 'defeat', sp: 81, n: 5, d: 'factory97', reward: { money: 3400, exp: 3400 },
+      desc: K('멈춘 기계에 달라붙은 코일 5마리를 진정시켜 주세요.', 'Calm 5 Magnemite clinging to the stopped machines.') },
+  ],
+};

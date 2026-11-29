@@ -40,6 +40,12 @@ const enterTown = (kind) => {
   holdFade(Promise.all([prepImages(pics), ...sheets]).then(() => { if (G.scene === t) t.draw(G.lctx); if (!d) save(); })).finally(() => {
     if (d) setTimeout(async () => { await onDungeonClear(d); save(); }, 450);
     else setTimeout(resumeSteps, 450);
+    // Latias and Latios stand in the towns from 1945 on, and one of the two may join: said once, the first time the
+    // team walks into a town where they wait (1.43; the guide alone said so, and they are easy to walk past)
+    if (G.scene === t && !S.flags.latiTold && t.npcs.some((n) => n.role === 'lati')) {
+      S.flags.latiTold = true;
+      toast(tr('마을에 라티아스와 라티오스가 와 있다! 말을 걸면 둘 중 하나를 동료로 맞을 수 있다', 'Latias and Latios are in town! Talk to them: one of the two can join you'), COL.blue, 7);
+    }
   });
 };
 // what Continue will want starts coming behind the title: the town of the journey played last, and its team

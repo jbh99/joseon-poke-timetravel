@@ -5,7 +5,7 @@
 import { K, EN_EXTRA, CELEBI, T, SIG, SIG_AT1, SIG_AT2, SACRED_LEAVE } from './content_k.js';
 import { ANCIENT, ANCIENT_QITEMS } from './content_ancient.js';
 import { WAR, WAR_QITEMS, FACTIONS, FACTION_TALK, FACTION_PICK } from './content_war.js';
-import { ERA_1905, ERA_1979, MODERN_QITEMS, addPostWar, addSkyLine, addFinale, spyLog } from './content_modern.js';
+import { ERA_1905, ERA_1979, ERA_1988, ERA_1997, MODERN_QITEMS, addPostWar, addSkyLine, addFinale, spyLog } from './content_modern.js';
 import { addTower } from './content_tower.js';
 import { WORLD, WORLD_QITEMS } from './content_world.js';
 import { S, setQuestItems } from './game.js';
@@ -995,18 +995,19 @@ function lift(e, j) {
 JOSEON.forEach(lift);
 
 const J1919 = JOSEON.findIndex((e) => e.year === 1919);
-export const ERAS = [...ANCIENT, ...JOSEON.slice(0, J1919), ERA_1905, ...JOSEON.slice(J1919), ...WAR, ERA_1979];
+export const ERAS = [...ANCIENT, ...JOSEON.slice(0, J1919), ERA_1905, ...JOSEON.slice(J1919), ...WAR, ERA_1979, ERA_1988, ERA_1997];
 ERAS.forEach((e, i) => { e.id = i + 1; });
 addPostWar(ERAS.filter((e) => e.year >= 1945));
-// the battle for Seoul is behind the team once 1950's story has gone past it (and in every later era)
-const seoulWon = () => { const e = ERAS[S.era]; return e.year > 1950 || (e.year === 1950 && S.step > e.main.findIndex((s) => s.d === 'seoul1950')); };
-addSkyLine(ERAS.filter((e) => e.year >= 1950), seoulWon);
+// the Sky Pillar rises in 1988 once that era's story has come to it, and stands from then on (1.43; up to 1.42 it rose
+// after 1950's battle for Seoul and stood in 1950 and 1979)
+const skyOpen = () => { const e = ERAS[S.era]; return e.year > 1988 || (e.year === 1988 && S.step >= e.main.findIndex((s) => s.d === 'skypillar')); };
+addSkyLine(ERAS.filter((e) => e.year >= 1988), ERAS.filter((e) => e.year >= 1950), skyOpen);
 Object.assign(QITEMS, ANCIENT_QITEMS, WAR_QITEMS, MODERN_QITEMS);
 // the Arceus finale's guardians and the Boss Tower fight as the story's own legends (the first of each species met)
 const bossOf = (sp) => ERAS.flatMap((e) => Object.values(e.dungeons).flatMap((d) => [d.boss, d.mid])).find((b) => b?.sp === sp);
 addFinale(bossOf);
-addTower(ERA_1979, bossOf);
-// the world line (content_world.js) follows the Korean line's last era (1979) in ERAS: an era past KOREA_LAST is a
+addTower(ERA_1997, bossOf);
+// the world line (content_world.js) follows the Korean line's last era (1997; 1979 up to 1.42) in ERAS: an era past KOREA_LAST is a
 // world era, entered from a Korean era's Time Gate from 1945 on (town.js gateTalk)
 export const KOREA_LAST = ERAS.length - 1;
 ERAS.push(...WORLD);
@@ -1025,7 +1026,7 @@ export const TELE_TUT = [
 export const CELEBI_INTRO = [
   { who: 'narr', text: '……어디선가 맑은 방울 소리가 들린다.' },
   { who: CELEBI, name: '???', text: '깨어났구나! 다행이다. 나는 시간을 여행하는 포켓몬, 세레비야.' },
-  { who: CELEBI, name: '세레비', text: K('시간의 꽃이 부서져서, 꽃잎 스무 장이 한반도의 역사 곳곳으로 흩어져 버렸어.', 'The Flower of Time shattered, and its twenty petals scattered across the history of the Korean peninsula.') },
-  { who: CELEBI, name: '세레비', text: K('꽃잎은 그 시대 사람들과 포켓몬의 소원이 이루어질 때 다시 빛나. 고구려의 612년부터 1980년까지, 함께 여행해 줄래?', 'A petal shines again when the wishes of that era\'s people and Pokémon come true. From Goguryeo in 612 to 1980, will you travel with me?') },
+  { who: CELEBI, name: '세레비', text: K('시간의 꽃이 부서져서, 꽃잎 스물두 장이 한반도의 역사 곳곳으로 흩어져 버렸어.', 'The Flower of Time shattered, and its twenty-two petals scattered across the history of the Korean peninsula.') },
+  { who: CELEBI, name: '세레비', text: K('꽃잎은 그 시대 사람들과 포켓몬의 소원이 이루어질 때 다시 빛나. 고구려의 612년부터 1997년까지, 함께 여행해 줄래?', 'A petal shines again when the wishes of that era\'s people and Pokémon come true. From Goguryeo in 612 to 1997, will you travel with me?') },
   { who: CELEBI, name: '세레비', text: '시간을 건너온 탓인지 너희 몸 색이 조금 달라 보이네. 반짝반짝 예쁜걸!' },
 ];

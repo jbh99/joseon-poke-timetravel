@@ -1,6 +1,6 @@
 # 포켓몬 조선 시간여행
 
-**고구려 살수대첩(612)부터 1979년 12·12까지 한국사 20개 시대, 그리고 1860년부터 1945년까지 세계사 21개 시대를 여행하는 「포켓몬 불가사의 던전」풍 비공식 팬게임**
+**고구려 살수대첩(612)부터 1997년 외환 위기까지 한국사 22개 시대, 그리고 1860년부터 1945년까지 세계사 21개 시대를 여행하는 「포켓몬 불가사의 던전」풍 비공식 팬게임**
 
 세레비와 함께 부서진 「시간의 꽃」 꽃잎 20장을 찾아 한반도의 역사 속을 여행합니다. 각 시대 사람들과 포켓몬의 소원을 들어주면 꽃잎이 다시 빛나고, 다음 시대로 가는 시간의 문이 열립니다. 이야기는 실제 역사의 흐름을 따라갑니다.
 
@@ -115,7 +115,7 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 
 메인 스토리만 하면 1배속으로 약 4시간 안팎, 3배속으로 2~3시간쯤 걸립니다 (의뢰는 제외, 플레이 실력에 따라 차이가 큽니다).
 
-## 20개 시대
+## 22개 시대
 
 | 연도 | 시대 | 마을 | 메인 던전 | 주요 보스 |
 |---|---|---|---|---|
@@ -137,8 +137,10 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 | 1920 | 독립군 | 독립군 기지(만주) / 용정 | 청산리 골짜기 | 핫삼 · 히드런(선택) |
 | 1940 | 민족 말살 통치 | 경성(1940) / 충칭 · 임시정부 | 반전세계 | **기라티나** |
 | 1945 | 광복 | 서울 | 시간의 틈 · 얄타·포츠담 회담과 분단(이야기) · 진영 선택 | **펄기아** |
-| 1950 | 한국 전쟁 | 진영에 따라 다름 | 서울 시가전, 낙동강, 해전, 장진호, 판문점, 하늘기둥(서울 시가전 뒤) | 그란돈/가이오가, **한카리아스**, **보만다**, 레쿠쟈 · 테오키스 |
-| 1979 | 10·26과 12·12 | 서울(1979) | 12월 12일 밤의 서울(마을 전투), 청계천 판자촌, **천관산(마지막 퀘스트)**, 보스 탑(아르세우스 뒤) | **다크라이**, 강화된 **펄기아 · 디아루가**, **아르세우스(팀 레벨)** |
+| 1950 | 한국 전쟁 | 진영에 따라 다름 | 서울 시가전, 낙동강, 해전, 장진호, 판문점 | 그란돈/가이오가, **한카리아스**, **보만다** |
+| 1979 | 10·26과 12·12 | 서울(1979) | 12월 12일 밤의 서울(마을 전투), 청계천 판자촌 | **다크라이** |
+| 1988 | 서울 올림픽 | 서울(1988) | 한강 성화 봉송로, **하늘기둥(1988년의 마지막 퀘스트)** | **레쿠쟈 → 테오키스** |
+| 1997 | 외환 위기 | 서울(1997) | 문 닫은 공장, **천관산(마지막 퀘스트)**, 보스 탑(아르세우스 뒤) | 강화된 **펄기아 · 디아루가**, **아르세우스(팀 레벨)** |
 
 ## 세계 모드
 
@@ -202,7 +204,7 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
   - **제크로무 · 뇌격**: 붉은 칸에 번개가 떨어집니다. 표시를 보고 피할 수 있습니다.
   - **제크로무 · 크로스썬더**: **표시 없이** 5턴 동안 번개가 무작위로 떨어집니다. 피할 수 없으니 HP를 넉넉히 채워 두세요.
 - **최종 보스 큐레무**: 1945년의 마지막 퀘스트입니다. 베를린이 그대로 싸움터가 되어 1페이즈 큐레무 → 2페이즈 블랙큐레무 → 3페이즈 화이트큐레무로 싸웁니다. 1.19부터 레시라무 · 제크로무와 같은 체력 · 공격에 모든 능력치 +44%(둘은 +32%)입니다. 블랙큐레무는 레시라무와 제크로무의 궁극기 넷을 번갈아 쓰고, 화이트큐레무는 궁극기만 **두 개씩 동시에** 씁니다. 이기면 항복과 해방의 이야기로 세계 모드가 끝납니다.
-- **엔딩 (1.13부터)**: 한국 이야기의 **아르세우스(1979)**와 세계 모드의 **큐레무(1945)**를 **모두** 쓰러뜨려야 엔딩이 열립니다. 나중에 끝낸 쪽의 시간의 문에서 「엔딩으로」를 고르고, 한쪽만 끝냈다면 세레비가 남은 쪽으로 안내합니다. 엔딩의 크레디트와 명예의 전당에도 세계 모드가 함께 나옵니다. 아르세우스만으로는 엔딩을 볼 수 없습니다. 1.15부터는 1.12까지 아르세우스만으로 엔딩을 연 예전 기록도 큐레무를 쓰러뜨려야 엔딩이 열리고, ★도 그때부터입니다(1.13 · 1.14에서는 그런 기록을 엔딩을 본 것으로 쳤습니다).
+- **엔딩 (1.13부터)**: 한국 이야기의 **아르세우스(1997, 1.42까지는 1979)**와 세계 모드의 **큐레무(1945)**를 **모두** 쓰러뜨려야 엔딩이 열립니다. 나중에 끝낸 쪽의 시간의 문에서 「엔딩으로」를 고르고, 한쪽만 끝냈다면 세레비가 남은 쪽으로 안내합니다. 엔딩의 크레디트와 명예의 전당에도 세계 모드가 함께 나옵니다. 아르세우스만으로는 엔딩을 볼 수 없습니다. 1.15부터는 1.12까지 아르세우스만으로 엔딩을 연 예전 기록도 큐레무를 쓰러뜨려야 엔딩이 열리고, ★도 그때부터입니다(1.13 · 1.14에서는 그런 기록을 엔딩을 본 것으로 쳤습니다).
 - **동료**: 전설도, 던전의 일반 보스도 이기면 동료로 맞이할 수 있습니다 (일반 보스는 1.12부터).
 
 ## 게임 요소
@@ -220,7 +222,7 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 - **일반 보스**: 1200년부터 체력이 30% 늘어나고, 우리 팀이 성장하면 보스 레벨도 함께 오릅니다.
 
 ### 2페이즈 · 3페이즈
-- **아르세우스**(최종 보스, 3페이즈): 1979년 12·12 뒤 **마지막 퀘스트**인 「천관산」 꼭대기, 시작의 방에서 기다립니다. 레벨은 고정이 아니라 **내 팀의 레벨에 맞춰** 정해집니다(최소 70, 최대 180). 쓰러뜨리면 **황금빛 이로치**로 다시 일어납니다(2페이즈: 체력은 처음의 2/3, 공격과 예고 패턴이 훨씬 거셈). 2페이즈부터 **심판의 뭉치**가 하늘에서 필드 곳곳에 원 모양으로 쏟아집니다. 또 쓰러뜨리면 무지갯빛으로 일어나는 **3페이즈**(체력 절반, 공격 +10% · 방어 +20%)에서는 매 턴 쏟아지는 심판과 **동시에** **파괴광선**을 360도로 한 바퀴 돌리며 세 번 휘두릅니다 (다음에 지나갈 줄기와 심판이 떨어질 칸이 함께 붉게 빛남). 1.9부터 파괴광선이 도는 동안에도 심판이 멈추지 않고, 파괴광선 피해가 **40%** 커졌습니다.
+- **아르세우스**(최종 보스, 3페이즈): 1997년의 **마지막 퀘스트**인 「천관산」 꼭대기, 시작의 방에서 기다립니다. 레벨은 고정이 아니라 **내 팀의 레벨에 맞춰** 정해집니다(최소 70, 최대 180). 쓰러뜨리면 **황금빛 이로치**로 다시 일어납니다(2페이즈: 체력은 처음의 2/3, 공격과 예고 패턴이 훨씬 거셈). 2페이즈부터 **심판의 뭉치**가 하늘에서 필드 곳곳에 원 모양으로 쏟아집니다. 또 쓰러뜨리면 무지갯빛으로 일어나는 **3페이즈**(체력 절반, 공격 +10% · 방어 +20%)에서는 매 턴 쏟아지는 심판과 **동시에** **파괴광선**을 360도로 한 바퀴 돌리며 세 번 휘두릅니다 (다음에 지나갈 줄기와 심판이 떨어질 칸이 함께 붉게 빛남). 1.9부터 파괴광선이 도는 동안에도 심판이 멈추지 않고, 파괴광선 피해가 **40%** 커졌습니다.
 - **다크라이**(1979 12·12 마을 전투, 1979년 전에는 나오지 않음, 3페이즈, 1.8부터 혼자 싸우며 모든 능력치 +25%): **다크홀**(발밑에 열린 검은 구멍에 빠지면 잠듦) → 악몽의 모습(다크홀 · **섀도다이브**) → 칠흑의 모습(공격 +10% · 방어 +20%, **악의파동**까지).
 - **레쿠쟈**: 쓰러뜨리면 **메가레쿠쟈**로 다시 일어나 유성을 불러냅니다.
 - **테오키스**: 노말폼으로 싸우다 체력이 반 아래로 내려가면 **어택폼**으로, 쓰러뜨리면 **스피드폼**으로 다시 일어납니다 (공격이 잘 맞지 않음).
@@ -234,8 +236,8 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 - **기라티나**는 고스트·드래곤 타입이라 격투 기술은 듣지 않고 물·불꽃 기술은 반감됩니다. 1388년에 동료가 되는 프리져처럼 얼음·드래곤·고스트·악 기술을 쓰는 동료를 데려가세요.
 
 ### 천관산 (마지막 퀘스트)과 보스 탑 (보스 모드)
-- **천관산**: 1979년 12·12 뒤 장흥의 천관산을 오릅니다. 들어가자마자 **펄기아**, 다음 층에서 **디아루가**가 길을 막습니다. 둘 다 이야기 때보다 **체력과 공격이 30% 더 강하고**, 예고 공격과 전용기를 **1.5배쯤 자주** 씁니다. 1.8부터 천관산의 **펄기아 · 디아루가 · 아르세우스**는 **체력과 모든 능력치가 20%** 더 오릅니다(보스 탑의 능력치는 그대로). 1.7에서 펄기아 2페이즈 도중 게임이 멈추던 문제(오리진폼이 부를 졸개가 없는 던전에서 오류가 나던 것)도 고쳤습니다. 둘을 모두 쓰러뜨리면 **천계의 피리**가 나타나고, 「포켓몬스터 펄」 롬의 실제 지도로 만든 **창기둥** 꼭대기 제단에서 피리를 불면 빛의 계단이 내려옵니다. 계단을 오른 **시작의 방**(역시 펄의 지도)에서 **아르세우스**가 기다리다가, 가까이 다가가면 깨어납니다. 한 번 쓰러뜨린 펄기아·디아루가는 다시 싸우지 않고, 다음 도전은 남은 단계부터 시작합니다.
-- **보스 탑**: 1979년의 마지막 퀘스트(아르세우스)를 마치면 1979년 지도(강원도)에 **보스 탑**이 생깁니다. 10층 내내 야생 포켓몬 없이 전설의 포켓몬과만 싸웁니다.
+- **천관산**: 1997년의 마지막 퀘스트로 장흥의 천관산을 오릅니다 (1.42까지는 1979년). 들어가자마자 **펄기아**, 다음 층에서 **디아루가**가 길을 막습니다. 둘 다 이야기 때보다 **체력과 공격이 30% 더 강하고**, 예고 공격과 전용기를 **1.5배쯤 자주** 씁니다. 1.8부터 천관산의 **펄기아 · 디아루가 · 아르세우스**는 **체력과 모든 능력치가 20%** 더 오릅니다(보스 탑의 능력치는 그대로). 1.7에서 펄기아 2페이즈 도중 게임이 멈추던 문제(오리진폼이 부를 졸개가 없는 던전에서 오류가 나던 것)도 고쳤습니다. 둘을 모두 쓰러뜨리면 **천계의 피리**가 나타나고, 「포켓몬스터 펄」 롬의 실제 지도로 만든 **창기둥** 꼭대기 제단에서 피리를 불면 빛의 계단이 내려옵니다. 계단을 오른 **시작의 방**(역시 펄의 지도)에서 **아르세우스**가 기다리다가, 가까이 다가가면 깨어납니다. 한 번 쓰러뜨린 펄기아·디아루가는 다시 싸우지 않고, 다음 도전은 남은 단계부터 시작합니다.
+- **보스 탑**: 1997년의 마지막 퀘스트(아르세우스)를 마치면 1997년 지도(강원도)에 **보스 탑**이 생깁니다. 10층 내내 야생 포켓몬 없이 전설의 포켓몬과만 싸웁니다.
   - 1~5층: 서로의 약점을 덮어 주는 준전설이 **둘씩** 나옵니다. 썬더·프리져, 파이어·스이쿤, 엠라이트·아그놈, 라티아스·라티오스, 레지아이스·히드런 (이야기 때의 능력 그대로). 둘이 함께 나와도 예고 공격은 한 번에 하나씩 옵니다.
   - 6~9층: **뮤츠 · 디아루가 · 펄기아 · 기라티나**가 한 마리씩, 기존보다 **15% 더 강하게**.
   - 10층: **아르세우스**, 역시 15% 더 강하게.
@@ -250,17 +252,17 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 
 ### 새로 생긴 이야기와 장치
 - **마을 표시**: 빨간 `!`는 메인 퀘스트, 파란 `!`는 의뢰(새 의뢰나 보고할 의뢰가 있는 방꾼, 배달할 물건을 기다리는 사람), 엽전 표지는 장사꾼, 국밥 표지는 주막 주인, 보라색 디스크 표지는 기술머신 상인입니다.
-- **펄 마을**: 1887 제물포(운하시티), 1905 한성(연고시티), 1940 경성(무쇠시티), 1950 흥남(선단시티)과 서울 시가전(장막시티), 1979 서울(들판시티)은 「포켓몬스터 펄」 롬의 실제 마을 배치(이동 가능한 칸, 건물 자리, 물, 문, NPC 자리)를 읽어 본떠 만들었습니다 (`tools/pearl_maps.py`).
+- **펄 마을**: 1887 제물포(운하시티), 1905 한성(연고시티), 1940 경성(무쇠시티), 1950 흥남(선단시티)과 서울 시가전(장막시티), 1979 서울(들판시티), 1988 서울(무쇠시티), 1997 서울(장막시티)은 「포켓몬스터 펄」 롬의 실제 마을 배치(이동 가능한 칸, 건물 자리, 물, 문, NPC 자리)를 읽어 본떠 만들었습니다 (`tools/pearl_maps.py`).
 - **순사 그라에나 (1905~1944)**: 일제 강점기 마을(1905 한성, 1919 경성·아우내 장터, 1920 용정, 1940 경성)에서는 순사 그라에나 6마리가 **2마리씩 3짝으로 순찰**합니다. 눈에 띄면 다가와 **500냥**을 요구하고(가진 돈이 모자라면 있는 만큼), 내거나 **그 자리에서 맞서 싸울** 수 있습니다(마을이 그대로 싸움터가 되고, 그라에나는 일반 적보다 **12% 강함**). 이기면 그 짝은 마을을 떠나고, 어느 쪽이든 그 방문 동안 다시 붙잡지 않습니다. 멀리 달아나면 쫓기를 포기하고, 말을 걸어 싸움을 걸 수도 있습니다. 독립군 기지와 충칭 임시정부에는 오지 않습니다.
 - **밀정 찾기 (1920)**: 전령이 알려 주는 타입과 대략의 몸무게로, 그 타입 포켓몬들을 저울에 달아 밀정을 지목합니다. 잘못 지목하면 3년, 던전에 다녀오면 1년이 흐르고, 1930년까지 못 잡으면 경찰이 기지를 덮쳐 포켓몬이 모두 쓰러지고 처음부터 다시 찾습니다.
 - **헤이그 특사 (1905)·카이로·얄타·포츠담 회담 (1940·1945)·10·26 (1979)**: 퀘스트가 아니라 이야기로 나옵니다.
 - **마을 전투**: 1950년 서울 시가전과 1979년 12월 12일 밤의 서울은 마을이 그대로 싸움터가 됩니다. 1.8부터 병사들은 나오지 않고 **보스 한 마리**와 싸웁니다. 12·12에서는 **다크라이** 혼자(하나회 쪽 +15%에 더해 모든 능력치 +25%), 서울 시가전에서는 진영에 따라 **그란돈 또는 가이오가**(모든 능력치 +25%)가 보스이고, 내 진영의 전설 **한 마리**가 동료로 함께 싸웁니다. 싸움터에서는 동료가 리더를 따라다니지 않고 **각자 보스에게 달려가 자유롭게** 싸웁니다(순사와의 싸움도 같음).
 - **레지 3총사와 레지기가스 (1945 이후)**: 마을의 강철 거인(레지스틸)을 동료로 맞으면 레지락·레지아이스의 굴(보스는 2층)이 지도에 나타나고, 셋을 데리고 가면 선단신전(펄의 실제 신전 지도, 2층)에서 레지기가스를 만납니다.
-- **라티아스 · 라티오스 (1945 이후)**: 마을에서 둘 중 하나만 골라 동료로 맞습니다.
-- **하늘기둥 (1950 서울 시가전 뒤)**: 그란돈과 가이오가가 맞부딪친 뒤 지리산에 하늘기둥이 나타납니다. 2층에서 **레쿠쟈**를 만나고(3페이즈, 화룡점정), 레쿠쟈를 쓰러뜨리면 모두 회복되어 같은 자리에 **테오키스**가 바로 내려옵니다. 둘 다 동료가 될 때까지 다시 도전할 수 있습니다.
+- **라티아스 · 라티오스 (1945 이후)**: 1945년부터 마을에 둘이 함께 서 있고, 말을 걸면 둘 중 하나만 골라 동료로 맞습니다. 둘이 있는 마을에 처음 들어서면 알림이 한 번 뜹니다.
+- **하늘기둥 (1988 서울 올림픽)**: 1988년의 마지막 퀘스트입니다. 개막식 이야기가 끝나면 지리산에 하늘기둥이 나타나고, 1997년에도 남아 있습니다 (1.42까지는 1950년 서울 시가전 뒤에 나왔고, 이제 1988년 전에는 나오지 않습니다). 2층에서 **레쿠쟈**를 만나고(3페이즈, 화룡점정), 레쿠쟈를 쓰러뜨리면 모두 회복되어 같은 자리에 **테오키스**가 바로 내려옵니다. 둘 다 동료가 될 때까지 다시 도전할 수 있습니다.
 - **테오키스 폼체인지**: 테오키스를 얻으면 마을에 **붉은 운석**이 생깁니다. 테오키스를 파티에 넣고 운석을 조사하면 노말폼(공격형) · 어택폼(공격·특공 크게 ↑, 방어 ↓) · 디펜스폼(방어·특방 크게 ↑, 공격 ↓) · 스피드폼(회피 +1) 가운데 고를 수 있습니다. 스프라이트도 파랑구조대 롬의 폼별 그림으로 바뀝니다.
 - **레지 초상화**: 파랑구조대 롬에는 레지 3총사와 레지기가스의 얼굴이 없어서, 펄 롬의 전투 그림에서 얼굴을 잘라 같은 형식(40×40, 띠 배경)으로 만들었습니다 (`tools/make_portraits.py`).
-- **1950 판문점**: 「시간의 틈」의 마지막 층은 이제 **보만다**가 지키고, 아르세우스는 여행의 맨 끝(1979)으로 옮겨 갔습니다.
+- **1950 판문점**: 「시간의 틈」의 마지막 층은 이제 **보만다**가 지키고, 아르세우스는 여행의 맨 끝(1.43부터 1997)으로 옮겨 갔습니다.
 - **조정**: 독 피해 절반(매 턴 최대 HP의 1/32), 파이어·프리져 체력과 피해 20% 하향.
 
 ### 진영 선택과 그란돈 · 가이오가
@@ -318,6 +320,15 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 - 방장의 화면과 소리가 친구에게 실시간으로 전송됩니다. 던전에서는 친구가 파트너(P2)와 세 번째 동료(P3)를 직접 조종합니다 (방향키 이동: 누르고 있으면 계속 걷습니다, Z 공격, QWER 기술, A 쉬기). 소리는 각자 **소리** 버튼으로 끄고 켭니다. 최대 2명까지 참가할 수 있습니다.
 - 친구가 나가면 그 포켓몬은 다시 자동으로 움직입니다. 저장은 방장의 게임에만 남습니다.
 - WebRTC(PeerJS 공개 서버)로 연결하므로 두 사람 모두 인터넷이 필요합니다. 회사·학교처럼 방화벽이 강한 네트워크에서는 연결이 안 될 수 있습니다.
+
+### 바뀐 점 (1.43)
+
+- **한국사 이야기가 1997년까지 이어집니다**: 1979년 뒤에 **1988년 서울 올림픽**과 **1997년 외환 위기** 두 시대가 생겼습니다 (꽃잎 22장). 1979년은 12·12 이야기까지로 끝나고, 시간의 문이 1988년으로 이어집니다.
+- **1988 서울 올림픽**: 한강 성화 봉송로를 연 뒤, 개막식 날 지리산에 솟는 **하늘기둥**이 이 시대의 마지막 퀘스트입니다 (레쿠쟈 → 테오키스). 하늘기둥은 이제 1988년 전에는 나오지 않고(1.42까지는 1950년 서울 시가전 뒤), 1997년에도 남아 둘 다 동료가 될 때까지 다시 도전할 수 있습니다. 하늘기둥과 레쿠쟈 · 테오키스의 레벨도 시대에 맞춰 올랐습니다.
+- **1997 외환 위기**: 문 닫은 공장과 금 모으기 운동 이야기를 지나, **천관산의 아르세우스**가 여행의 마지막 퀘스트입니다 (1.42까지는 1979년). 보스 탑도 1997년 지도에 생깁니다.
+- **엔딩 조건은 그대로**: 아르세우스(이제 1997년)와 큐레무(세계 1945년)를 모두 만나야 엔딩이 열립니다.
+- **이전 기록**: 1.42까지의 기록은 그대로 이어집니다. 세계 시대에 있던 기록은 같은 시대에서 이어지고, 1979년에서 천관산을 앞두었거나 이미 아르세우스를 만난 기록은 1979년의 끝(시간의 문이 열린 상태)에서 이어집니다. 그런 기록은 1988 · 1997년을 지나 아르세우스를 다시 만나야 ★와 엔딩이 열립니다. 이미 동료가 된 전설과, 천관산에서 펄기아 · 디아루가를 쓰러뜨린 기록은 남습니다.
+- **라티아스 · 라티오스 알림**: 1945년부터 마을에 서 있는 둘에게 말을 걸면 하나를 동료로 맞을 수 있다는 것을, 둘이 있는 마을에 처음 들어설 때 한 번 알려 줍니다.
 
 ### 바뀐 점 (1.42)
 
@@ -631,7 +642,7 @@ docs/screenshots/       README 스크린샷
 
 ## English
 
-**Pokémon Joseon Time Travel** is an unofficial, non-commercial Mystery Dungeon-style fan game. With Celebi, you travel through twenty eras of Korean history, from Goguryeo's Battle of Salsu (612) to December 12, 1979, and win back the twenty petals of the Flower of Time. After liberation (1945) a separate **world line** opens: 21 eras of world history, from the Convention of Peking (1860) to the end of the Second World War, set in the real towns of Pokémon Black.
+**Pokémon Joseon Time Travel** is an unofficial, non-commercial Mystery Dungeon-style fan game. With Celebi, you travel through twenty-two eras of Korean history, from Goguryeo's Battle of Salsu (612) to the foreign-exchange crisis of 1997, and win back the twenty-two petals of the Flower of Time. After liberation (1945) a separate **world line** opens: 21 eras of world history, from the Convention of Peking (1860) to the end of the Second World War, set in the real towns of Pokémon Black.
 
 - **Play**: https://joseon-poke-timetravel.netlify.app or https://jbh99.github.io/joseon-poke-timetravel/ in a desktop browser (phones get on-screen buttons). The **English / 한국어** button switches the language live.
 - **Controls**:
@@ -644,6 +655,7 @@ docs/screenshots/       README 스크린샷
   - The First World War: 1914 Sarajevo (Nacrene City): Scolipede, **Shaymin** · 1914 the Marne, Paris (Nimbasa City): **Keldeo**, **Shaymin** · 1915 Gallipoli (Nuvema Town): **Manaphy**, Gigalith · 1916 Verdun and the Somme (Icirrus City): **Cobalion** (two phases), **Genesect** · 1916 Jutland, Scapa Flow (Driftveil City): **Tornadus** (Therian Forme), Chandelure · 1918 the Armistice, Compiègne (Accumula Town): **Virizion** (two phases), **Victini**, **Mew** (optional) · 1919 the Paris Peace Conference, Versailles (Striaton City): **Meloetta**, **Shaymin**.
   - The Second World War: 1939 Danzig (Nacrene City): Emboar, **Cobalion** (two phases) · 1940 Dunkirk (Driftveil City): Sawk, **Keldeo** (two phases), **Phione** (optional) · 1940 the Blitz, London (Mistralton City): **Tornadus** (Therian Forme), and **Reshiram** in a town battle, rising twice · 1941 Moscow (Opelucid City): **Landorus** (Therian Forme), Darmanitan (two phases) · 1942 Pearl Harbor and Midway, Honolulu (Undella Town): **Manaphy**, Volcarona (two phases) · 1942 Leningrad (Nacrene City): Haxorus, **Meloetta** (two phases) · 1942 El Alamein, Alexandria (Undella Town): **Landorus** (Therian Forme), **Victini** (two phases) · 1943 Stalingrad and Kursk (Icirrus City): **Terrakion** (two phases), **Genesect** (two phases) · 1944 Normandy (Nuvema Town): **Zekrom**, rising twice, Samurott · 1944 Leyte Gulf, Tacloban (Undella Town): **Thundurus** (Therian Forme), **Manaphy** · 1945 Berlin (Lacunosa Town): Hydreigon, and the last quest, **Kyurem** in three phases (Black and White Kyurem).
 - **Features**:
+  - 1.43: the Korean line goes on to 1997. Two new eras follow 1979: 1988, the Seoul Olympics, whose last quest is the Sky Pillar (Rayquaza, then Deoxys; it no longer rises after 1950's battle for Seoul and stands nowhere before 1988), and 1997, the foreign-exchange crisis, where Mt. Coronet and Arceus (1979's last quest up to 1.42) end the story; the Boss Tower moves there too. The ending still needs Arceus and Kyurem. Saves from 1.42 carry on: a place on the world line stays in its era, and a journey that stood before Mt. Coronet or had met Arceus stands at 1979's end with the gate open. A notice points out Latias and Latios once, in the first town where they wait.
   - 1.42: the Challenge mode is taken out. Three difficulties are left; a journey started as a Challenge stays on the Continue list as "Old Challenge" and plays on as an ordinary Normal journey (one saved inside a dungeon run goes on from its last town), and one already lost stays ended. Fixed: starting a difficulty over while its last save was not in the cloud yet brought the older cloud copy back; a recruit who joined as the last of the team fell did not stop the run's loss; the petal's Exp. arrived after the autosave; the 1920 spy hunt's suspects were missing until the base was entered anew; a naval battle with no Water type of your own set out without asking.
   - 1.41: a boss no longer announces a blast with no tile at all (and leaves itself open for it) when the one teammate in reach cannot be marked and the others stand far off; the run's result is told also when the town's arrival save is written while it is still going up.
   - 1.40: the roster holds 700. Taking the cloud save looks the copy up again first, and one that another device replaced while the panel stood open is shown anew instead of taken unseen. Continuing a challenge whose dungeon run was started on another device asks first (that device may hold the run's end, not yet uploaded) instead of ending the journey; a run left on this device still counts as left. The run's result is told whichever sync carried it, a save of another difficulty goes up while a cloud question stands, and an empty journey's manual upload no longer says "saved". A boss no longer marks a teammate who has no way off the mark (a dead end with the boss in its mouth). A recruit at sea with crew and roster full joins the team ashore instead of going past the roster's limit. Turning the volume down no longer switches the sound on. The species' signature moves are named in English (Psystrike, Sheer Cold, Magma Storm...). A co-op guest's keys no longer reach the host while the guest's guide is open.
@@ -678,8 +690,8 @@ docs/screenshots/       README 스크린샷
   - 1.12: Black towns drawn below the map's zero height (Weihaiwei and the other Undella eras, Compiègne, Verdun, Stalingrad, the Driftveil eras) stood people up to three tiles away from the ground drawn under them, so the beach looked blocked and the way was hard to find: their pictures now line up with where you walk, and what lies outside a town is drawn dim. Places that crowd one another on a world map are spread apart (a dot and a line keep their true spot), every place picks by a click or tap on its marker or name, and an arrow key goes to the nearest place that way. World-line bosses join when beaten, as Korea's do. The battle for Seoul leaves the 1950 map once won (entering it again had frozen the game on a black screen), a new journey no longer carries the last journey's place on the world line (a challenge started after a trip abroad could not be lost, and its first trip abroad began in 1915), and Kyurem's fight in Berlin keeps to the town's ground level.
   - Legendary bosses: Zapdos, Entei (1019), Moltres, Articuno, Raikou (1392), Ho-Oh (1443), Dialga, Giratina and Palkia (Entei, Raikou and Ho-Oh since 1.20); Dialga, Giratina and Palkia rise again in Origin Forme.
   - Legends that did not join come back in another dungeon of the next era, at that dungeon's level; the world map shows each legend in a gold ring.
-  - Arceus (its level follows the team's, up to Lv 180) is the last quest, after December 12, 1979: it turns golden for a second phase, where Judgment starts raining round blasts all over the field, and rises a third time in rainbow light (Attack +10%, Defense +20%) to swing Hyper Beam round a full circle three times; Salamence now guards 1950's Panmunjom rift. The 600-class bosses (Garchomp, Salamence, Metagross, Tyranitar) fight at 85% of a legend.
-  - After the battle for Seoul (1950) the Sky Pillar appears: Rayquaza on floor 2 (Mega Rayquaza for its second phase, Dragon Ascent in its third); when it falls the team is restored and Deoxys comes down in the same place, fighting in its Normal, Attack and Speed Formes. With Deoxys, a red meteorite in town changes its Forme (Normal, Attack, Defense, or Speed, which dodges); the Formes use the PMD ROM's own sprites.
+  - Arceus (its level follows the team's, up to Lv 180) is the last quest, in 1997 (1979 up to 1.42): it turns golden for a second phase, where Judgment starts raining round blasts all over the field, and rises a third time in rainbow light (Attack +10%, Defense +20%) to swing Hyper Beam round a full circle three times; Salamence now guards 1950's Panmunjom rift. The 600-class bosses (Garchomp, Salamence, Metagross, Tyranitar) fight at 85% of a legend.
+  - The Sky Pillar is 1988's last quest (up to 1.42 it appeared after 1950's battle for Seoul): Rayquaza on floor 2 (Mega Rayquaza for its second phase, Dragon Ascent in its third); when it falls the team is restored and Deoxys comes down in the same place, fighting in its Normal, Attack and Speed Formes. With Deoxys, a red meteorite in town changes its Forme (Normal, Attack, Defense, or Speed, which dodges); the Formes use the PMD ROM's own sprites.
   - Regirock, Regice, Registeel and Regigigas have portraits cut from their Pearl battle sprites in the PMD style (`tools/make_portraits.py`).
   - Twenty eras now: Goguryeo's last battle at Pyongyang (668), the Eulsa Treaty (1905, Mewtwo with a second phase, the Hague envoys in the story) and October 26 / December 12, 1979 (a town battle against Darkrai).
   - Some towns copy the real layouts of Pokémon Pearl's cities (Canalave, Hearthome, Oreburgh, Snowpoint, Veilstone, Pastoria), read from the ROM by `tools/pearl_maps.py`.

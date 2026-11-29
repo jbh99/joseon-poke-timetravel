@@ -1204,7 +1204,7 @@ export class Town {
       opts.push([tr('한국으로 돌아가기', 'Back to Korea'), () => G.toKorea()]);
       text = S.era < ERAS.length - 1 ? tr(`시간의 문이 열렸어! ${next.year}년 "${next.title}"의 시대로 갈까? 한국으로 돌아갈 수도 있어.`, `The Time Gate is open! Shall we go to ${next.year}, the era of "${next.title}"? We can also go back to Korea.`)
         : ending ? tr('세계 여행도 끝났어! 아르세우스도 큐레무도 만났으니, 이제 엔딩으로 갈까? 한국으로 돌아갈 수도 있어.', 'The world journey is over too! We\'ve met both Arceus and Kyurem. Shall we go to the ending now? We can also go back to Korea.')
-        : tr('세계 여행의 끝이야. 이제 한국으로 돌아가자! 1979년의 아르세우스까지 만나면 엔딩이야.', 'This is the end of the world journey. Let\'s go back to Korea now! Once we meet Arceus in 1979, the ending awaits.');
+        : tr('세계 여행의 끝이야. 이제 한국으로 돌아가자! 1997년의 아르세우스까지 만나면 엔딩이야.', 'This is the end of the world journey. Let\'s go back to Korea now! Once we meet Arceus in 1997, the ending awaits.');
     } else {
       const last = S.era === KOREA_LAST;
       if (last && ending) opts.push([tr('엔딩으로', 'To the ending'), () => G.goEnding()]);

@@ -1,4 +1,4 @@
-// The Boss Tower (보스 탑): once the journey's story is over (1979's last quest done), a tower rises on the last era's map
+// The Boss Tower (보스 탑): once the journey's story is over (1997's last quest done; 1979's up to 1.42), a tower rises on the last era's map
 // where nothing but legendary Pokémon wait, one stage a floor, ten floors, no wild Pokémon in between (dungeon.js
 // stages). Lesser legends come in pairs that cover each other's weaknesses and fight as they did in the story, each with
 // 15% less HP (1.28); the
