@@ -1337,6 +1337,9 @@ export class Dungeon {
         aim = aim.filter((t) => !stuck.some((s) => Math.abs(s.x - t.x) + Math.abs(s.y - t.y) <= 1));
         if (!aim.length) { if (P.mix) e.mixN--; return false; }
       }
+      // the marks that are left reach nobody (those still to mark stand out of a blast's reach): no blast either. Up
+      // to 1.40 one was announced with no tile at all, "everyone dodged", and the boss was left open for nothing (1.41)
+      if (!tiles.size) { if (P.mix) e.mixN--; return false; }
       pick = { tiles, delay: clamp(Math.max(1, ...need.filter((n) => n <= 3)), 1, 3), name: 'target' };
     }
     const nm = T.orbName && pick.name.includes('orbs') ? T.orbName : T.name; // Judgment's orbs go by its own name

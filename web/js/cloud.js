@@ -368,13 +368,21 @@ async function run(fn) {
 // a save made while the cloud was busy goes up once it is free (up to 1.18 it waited for the next save, or never went)
 function syncAgain() { if (st.again) { st.again = false; setTimeout(autoSync, 500); } }
 // a sync nobody asked for (start, coming back, after a save): quiet unless the player has to choose
+// the end of a run (st.tell: its journey, and the time of the save that ended it) is in the cloud: the cloud's copy of
+// that journey is the save here, or an upload of this device's made at that save or after it (1.41: the town's arrival
+// save, written while the run's end was still going up, made the copy and the save here differ, and up to 1.40 the
+// word was then never said, the next sync carrying the newer save in silence)
+const runEndUp = (t) => {
+  const c = st.files?.[t.slot]?.appProperties, l = linked();
+  return sameSave(readSave(t.slot), c) || (!!c && +c.savedAt >= t.at && !!l?.mine?.[t.slot] && l.synced?.[t.slot] === c.savedAt);
+};
 async function autoSync() {
   if (!st.email) return;
   if (st.busy) { st.again = true; return; }
   st.busy = true; st.op = st.session; render(); // (an open panel shows it is at work: its save and load buttons wait)
   // (tell: a dungeon run just ended and its word went up at once, G.onSaved(true): the player hears how that went, since
   // another device continuing the journey before it is up would still find the run going on)
-  // st.tell names that journey. Its word counts as told once the cloud holds this device's save of it, whichever sync
+  // st.tell names that journey (runEndUp). Its word counts as told once the cloud holds this device's save of it, whichever sync
   // carried it there (1.40: a sync already on its way when the run ended sent it, the run's own sync then found nothing
   // left to send, and the player heard nothing: an outside report's five runs out of five).
   // A question still standing (asked) keeps its own journey waiting for the answer; the other journeys' saves go up all
@@ -385,7 +393,7 @@ async function autoSync() {
     await getToken(false);
     await sync(true, asked);
     const t = st.tell;
-    if (t && st.choice?.slot !== t && sameSave(readSave(t), st.files?.[t]?.appProperties)) {
+    if (t && st.choice?.slot !== t.slot && runEndUp(t)) {
       st.tell = null;
       toast(tr('던전 결과를 클라우드에 올렸어요', "The run's result is in the cloud"), COL.blue, 3);
     }
@@ -527,7 +535,7 @@ export function initCloud() {
     // journey goes up as ever, the question staying: autoSync)
     if (st.choice?.slot === S.slot) return heldSave();
     clearTimeout(timer);
-    if (now) st.tell = S.slot;
+    if (now) st.tell = { slot: S.slot, at: +readSave(S.slot)?.savedAt || Infinity }; // (a save that cannot be read: told only by the save itself being up)
     timer = setTimeout(() => { timer = null; autoSync(); }, now ? 0 : 2500);
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
