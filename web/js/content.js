@@ -5,7 +5,7 @@
 import { K, EN_EXTRA, CELEBI, T, SIG, SIG_AT1, SIG_AT2, SACRED_LEAVE } from './content_k.js';
 import { ANCIENT, ANCIENT_QITEMS } from './content_ancient.js';
 import { WAR, WAR_QITEMS, FACTIONS, FACTION_TALK, FACTION_PICK } from './content_war.js';
-import { ERA_1905, ERA_1979, ERA_1988, ERA_1997, MODERN_QITEMS, addPostWar, addSkyLine, addFinale, spyLog } from './content_modern.js';
+import { ERA_1905, ERA_YALTA, ERA_POTSDAM, ERA_1979, ERA_1988, ERA_1997, MODERN_QITEMS, addPostWar, addSkyLine, addFinale, spyLog } from './content_modern.js';
 import { addTower } from './content_tower.js';
 import { WORLD, WORLD_QITEMS } from './content_world.js';
 import { S, setQuestItems } from './game.js';
@@ -68,6 +68,61 @@ export const QITEMS = {
   // the Bugak herb request's (1392); since 1.10 no Herb is sold, so it is a quest item that only grows there
   herb: { name: K('약초', 'Herb'), desc: K('궁궐 공사로 다친 일꾼들에게 달여 줄 북악산 약초.', 'A medicinal herb from Mt. Bugak, to brew for the workers hurt building the palace.') },
 };
+
+// The lake guardians. Up to 1.43 each kept a lair of its own (Azelf the Right Naval Base of 1592, Uxie the Kyujanggak of
+// 1794, Mesprit Tapgol Park in 1919); since 1.44 they are the last quest of 1636 (LAKE_QUEST below), Azelf and Uxie at
+// once and Mesprit after them. These are the three as they fight anywhere else (the Boss Tower, a return as a missed
+// legend: quests.js legendBosses takes a quest's legend by its `base`).
+const AZELF = { sp: 482, lv: 23, lvUp: 3, hp: 1.8, atk: 0.85, bgm: 'ba_secret1', moves: [93, 326],
+  tele: { name: '의지의 섬광', every: 4, dmg: 0.3, pats: ['cross', 'slash', 'target'], type: 14 },
+  join: '아그놈이 너희의 의지에 끌린 듯 곁으로 다가왔다. 함께 가고 싶어 한다!' };
+const UXIE = { sp: 480, lv: 30, lvUp: 3, hp: 1.8, atk: 0.85, bgm: 'ba_secret1', moves: [326, 93, 248],
+  tele: { name: '지식의 봉인', every: 4, dmg: 0.3, pats: ['cone', 'blocks', 'near', 'cols'], type: 14 },
+  join: '유크시가 눈을 감은 채 조용히 곁에 내려앉았다. 함께 배우고 싶은 듯하다!' };
+const MESPRIT = { sp: 481, lv: 40, lvUp: 3, hp: 1.8, atk: 0.85, bgm: 'ba_secret1', moves: [326, 94, 248],
+  tele: { name: '감정의 파동', every: 4, dmg: 0.32, pats: ['bombs', 'target', 'bowtie', 'checker'], type: 14 },
+  join: '엠라이트가 웃으며 주위를 맴돈다. 너희와 함께 있고 싶은 것 같다!' };
+// 1636's last quest (1.44, the user's design): on the frozen ferry below the fortress the court's quarrel has taken
+// shape, will (fight to the end: Kim Sang-heon) against knowledge (yield and let the people live: Choe Myeong-gil).
+// Azelf and Uxie fight side by side, each a tenth weaker in HP and every stat (buff); once both are calmed the stairs
+// lead on to Mesprit, the grief of the surrender at Samjeondo, with a fifth more HP than it had in its lair. A pair once
+// beaten stays beaten (flag); whoever did not join comes back in a later era as a missed legend. The bosses wait from
+// floor 2 on (the user's word): floor 1 is an ordinary floor of the frozen river's Pokémon (wild).
+const LAKE_DOWN = 0.9, MESPRIT_HP = 1.2;
+const LAKE_QUEST = { name: K('얼어붙은 송파 나루', 'The Frozen Songpa Ferry'), tiles: T.fortsnow, floors: 3, lv: [19, 23], mons: [220, 361, 215, 459, 225, 124], bgm: 'd_ice', tint: 'rgba(150,190,255,0.10)',
+  stages: [
+    { wild: true },
+    { name: K('의지와 지식', 'Will and Knowledge'), flag: 'lake_pair', tiles: T.fortsnow, tint: 'rgba(150,190,255,0.10)',
+      bosses: [
+        { ...AZELF, base: AZELF, lv: 46, lvMin: 40, buff: LAKE_DOWN,
+          after: [{ who: 482, name: K('아그놈', 'Azelf'), text: K('…꺾이지 않는 것만이 의지는 아니구나. 살아남아 다시 일어서는 것도 의지다.', '...So will is not only refusing to bend. Living on to stand up again is will, too.') }] },
+        { ...UXIE, base: UXIE, lv: 46, lvMin: 40, buff: LAKE_DOWN,
+          after: [{ who: 480, name: K('유크시', 'Uxie'), text: K('…아는 것만으로는 겨울을 넘길 수 없지. 버티려는 마음이 있어야 지혜도 쓸모가 있다.', '...Knowing is not enough to see a winter through. Wisdom is of use only to a heart that means to endure.') }] }],
+      say: [
+        { who: 'narr', text: K('얼어붙은 나루 위에 두 개의 빛이 맞서 있다. 성 안의 다툼이 그대로 모습을 얻은 듯하다.', 'Two lights face each other over the frozen ferry, as if the quarrel inside the fortress had taken shape.') },
+        { who: 482, name: K('아그놈', 'Azelf'), text: K('…끝까지 싸워야 한다. 무릎을 꿇으면 나라의 뜻이 꺾인다!', '...We must fight to the end. Kneel, and the will of the land is broken!') },
+        { who: 480, name: K('유크시', 'Uxie'), text: K('…성 안의 쌀은 바닥났다. 살아남아야 다시 일어설 수 있다는 것을 어찌 모르는가.', '...The rice in the fortress is gone. How can you not see that only the living can stand up again?') },
+        { who: 'partner', text: K('둘 다 나라를 위하는 마음이야! 아그놈과 유크시를 함께 진정시키자!', 'Both of them mean well for the land! Let\'s calm Azelf and Uxie together!') }] },
+    { name: K('삼전도의 눈물', 'Tears at Samjeondo'), tiles: T.snow, tint: 'rgba(255,150,200,0.08)',
+      boss: { ...MESPRIT, base: MESPRIT, lv: 48, lvMin: 42, hp: MESPRIT.hp * MESPRIT_HP,
+        say: [
+          { who: 'narr', text: K('1637년 1월 30일. 임금이 성문을 나서 삼전도로 향했다. 얼어붙은 강 위로 사람들의 울음이 번져 갔다.', 'January 30, 1637. The king left the fortress gate for Samjeondo. Over the frozen river the weeping of the people spread.') },
+          { who: 481, name: K('엠라이트', 'Mesprit'), text: K('분함, 부끄러움, 끌려가는 이들의 슬픔… 이 겨울의 마음이 전부 나에게 흘러들어 와. 너무 아파!', 'Anger, shame, the grief of those being led away... All the feeling of this winter is pouring into me. It hurts so much!') },
+          { who: 'partner', text: K('감정의 신 엠라이트야! 슬픔에 삼켜지지 않게 우리가 곁에 있어 주자!', 'It\'s Mesprit, the being of emotion! Let\'s stay by its side so the grief doesn\'t swallow it!') }],
+        after: [{ who: 481, name: K('엠라이트', 'Mesprit'), text: K('…슬픔은 사라지지 않아. 하지만 함께 울어 주는 이가 있으면 다시 걸을 수 있구나. 이 겨울을 잊지 말아 줘.', '...Grief does not go away. But with someone to weep beside you, you can walk again. Please do not forget this winter.') }] } },
+  ] };
+// Lugia (1.44): at Daewangam Rock of 676 up to 1.43, which the user found far too early. It keeps the Right Naval Base
+// of 1592 now, beside the whirling tide of Uldolmok, and shows itself only to a team Ho-Oh (1443) has joined
+// (follows; quests.js waits): until then the base is an ordinary place, and once Ho-Oh joins in a later era Lugia comes
+// back like any missed legend.
+const LUGIA = { sp: 249, lv: 24, lvMin: 17, lvUp: 4, hp: 1.8, atk: 0.85, bgm: 'ba_secret2', moves: [177, 94, 56, 239], follows: 250,
+  tele: { name: K('에어로블라스트', 'Aeroblast'), every: 4, dmg: 0.3, pats: ['pinwheel', 'far', 'ring', 'blocks'], type: 2 },
+  say: [
+    { who: 'narr', text: K('울돌목의 물살이 거꾸로 돌기 시작했다. 소용돌이 한가운데에서 은빛 날개가 떠올랐다!', 'The tide of Uldolmok begins to turn the other way. From the heart of the whirlpool silver wings rise!') },
+    { who: 249, name: K('루기아', 'Lugia'), text: K('…무지갯빛 날개가 너희를 따르는구나. 하늘이 너희를 인정했다면, 바다도 너희를 시험해야겠지.', '...So the rainbow wings follow you. If the sky has acknowledged you, the sea must test you too.') },
+    { who: 'partner', text: K('바다의 수호신 루기아야! 칠색조와 함께 온 우리 마음을 보여 주자!', 'Lugia, guardian of the sea! Let\'s show it the hearts that came here with Ho-Oh!') }],
+  after: [{ who: 249, name: K('루기아', 'Lugia'), text: K('…좋다. 이 물살이 열세 척의 배를 도울 것이다. 너희의 여행이 이 바다처럼 길고 깊기를.', '...Good. This tide will help the thirteen ships. May your journey be as long and deep as this sea.') }],
+  join: K('루기아가 조용히 날개를 내렸다. 너희와 함께 바다를 건너고 싶어 한다!', 'Lugia quietly lowers its wings. It wants to cross the seas with you!') };
 
 const JOSEON = [
   // ------------------------------------------------------------------ 1
@@ -227,28 +282,21 @@ const JOSEON = [
       { mark: true, name: '행주산성', lon: 126.82, lat: 37.6, text: '1593년, 권율 장군과 백성들이 행주산성에서 크게 이겼다.' },
     ],
     dungeons: {
-      hansan: { name: '한산도 앞바다', tiles: T.sea, floors: 4, lv: [13, 17], mons: [72, 118, 98, 318, 422, 456, 129, 116], bgm: 'naminori',
+      hansan: { name: '한산도 앞바다', tiles: T.sea, floors: 3, lv: [13, 17], mons: [72, 118, 98, 318, 422, 456, 129, 116], bgm: 'naminori',
         boss: { sp: 130, lv: 21, bgm: 'ba_ginga', say: [
           { who: 130, text: '크아아앙! 포성과 불길에 놀란 갸라도스가 바닷길을 막고 날뛰고 있다!' },
           { who: 'partner', text: '수군의 배가 지나갈 수 있게 길을 열어야 해!' }],
         after: [{ who: 130, text: '…크르르. 바다가 조용해지면… 다시 깊은 곳으로 돌아가겠다.' }] } },
-      uldol: { name: '울돌목', tiles: T.strait, floors: 4, lv: [16, 20], mons: [73, 99, 319, 117, 171, 223], bgm: 'd_04',
+      uldol: { name: '울돌목', tiles: T.strait, floors: 3, lv: [16, 20], mons: [73, 99, 319, 117, 171, 223], bgm: 'd_04',
         boss: { sp: 73, lv: 24, bgm: 'ba_tenno', say: [
           { who: 73, text: '소용돌이치는 물살 속에서 독파리가 촉수를 휘두른다!' },
           { who: 'partner', text: '울돌목의 물살은 거세지만, 이 길을 알면 이길 수 있어!' }],
         after: [{ who: 73, text: '…물살이 바뀌었다. 이제 길을 비켜 주마.' }] } },
       seacave: { name: '여수 해안 동굴', tiles: T.cave, floors: 3, lv: [12, 16], mons: [41, 74, 98, 72, 90], bgm: 'd_03' },
-      // Azelf keeps the Right Naval Base, where Yi Sun-sin told his men "seek death and you will live" the day before
-      // Myeongnyang. Each legend has a place of its own: no map holds two.
+      // the Right Naval Base, where Yi Sun-sin told his men "seek death and you will live" the day before Myeongnyang:
+      // Lugia's since 1.44, for a team Ho-Oh has joined (LUGIA above; Azelf's up to 1.43). No map holds two legends.
       usuyeong: { name: K('전라 우수영', 'Jeolla Right Naval Base'), tiles: T.fort, floors: 3, lv: [15, 19], mons: [72, 98, 278, 307, 308, 66], bgm: 'd_lake', legend: true,
-        tint: 'rgba(90,150,255,0.08)',
-        boss: { sp: 482, lv: 23, lvUp: 3, hp: 1.8, atk: 0.85, bgm: 'ba_secret1', moves: [93, 326],
-          tele: { name: '의지의 섬광', every: 4, dmg: 0.3, pats: ['cross', 'slash', 'target'], type: 14 },
-          say: [
-            { who: 482, name: '아그놈', text: '…멈춰라. 열세 척의 배로 백서른 척에 맞서겠다고? 그 의지가 진짜인지 시험하겠다.' },
-            { who: 'partner', text: '의지의 신 아그놈이야! 물러서지 않는 마음을 보여 주자!' }],
-          after: [{ who: 482, name: '아그놈', text: '…꺾이지 않는 의지, 확인했다. "죽고자 하면 살 것이다"… 그 말을 잊지 마라.' }],
-          join: '아그놈이 너희의 의지에 끌린 듯 곁으로 다가왔다. 함께 가고 싶어 한다!' } },
+        tint: 'rgba(90,150,255,0.08)', boss: LUGIA },
     },
     npcs: [
       { id: 'kingdra', sp: 230, name: '수군 군관 킹드라', x: 22, y: 15, say: [{ text: '장군께서는 바다의 물길과 물때를 누구보다 잘 아시지.' }] },
@@ -303,6 +351,7 @@ const JOSEON = [
       { mark: true, name: '압록강', lon: 124.75, lat: 40.25, text: '1636년 12월, 청군이 얼어붙은 압록강을 건넜다.' },
       { mark: true, name: '강화도', lon: 126.45, lat: 37.72, text: '왕실 가족이 피란했던 강화도는 1637년 1월에 함락되었다.' },
       { id: 'icetemple', name: '얼음 신전', lon: 128.05, lat: 37.55, d: 'icetemple' },
+      { id: 'songpa', name: K('얼어붙은 송파 나루', 'The Frozen Songpa Ferry'), lon: 126.82, lat: 37.22, d: 'songpa', when: () => S.step >= ERAS[S.era].main.findIndex((s) => s.d === 'songpa') },
     ],
     dungeons: {
       blizzard: { name: '눈보라 산길', tiles: T.snow, floors: 4, lv: [18, 22], mons: [220, 361, 459, 215, 124, 225], bgm: 'road_snow',
@@ -312,6 +361,7 @@ const JOSEON = [
           { who: 'partner', text: '이대로면 피란민들이 산성에 닿지 못해!' }],
         after: [{ who: 473, text: '…따뜻한 산성의 불빛이 보인다. 나도 이제 길을 찾겠다.' }] } },
       outer: { name: '산성 외곽', tiles: T.fortsnow, floors: 3, lv: [17, 21], mons: [220, 459, 215, 41, 42, 361], bgm: 'd_lake' },
+      songpa: LAKE_QUEST,
       icetemple: { name: '얼음 신전', tiles: T.fortsnow, floors: 3, lv: [19, 23], mons: [220, 361, 215, 459, 225, 124], bgm: 'd_ice', legend: true,
         tint: 'rgba(120,170,255,0.10)',
         // Suicune, the north wind's incarnation, over a frozen spring (Regigigas waits for the Regi line after 1945)
@@ -339,6 +389,12 @@ const JOSEON = [
         { who: 143, name: '군량 창고지기 잠만보', text: '길이 열려서 쌀이 조금 들어왔어. 다들 나눠 먹자… 쿨.' }] },
       { do: 'talk', npc: 'lucario', log: '루카리오에게 돌아가자', say: [
         { who: 448, name: '수비대장 루카리오', text: '…해가 바뀌었다. 성 안의 식량도, 기운도 다해 간다.' }] },
+      // the era's last quest since 1.44 (LAKE_QUEST above)
+      { do: 'scene', say: [
+        { who: 'narr', text: K('1637년 1월, 성 안에서는 날마다 같은 다툼이 이어졌다. 끝까지 싸워야 한다는 김상헌과, 화친해서 백성을 살려야 한다는 최명길이었다.', 'In January 1637 the same quarrel went on inside the fortress day after day: Kim Sang-heon, who would fight to the end, and Choe Myeong-gil, who would make peace and let the people live.') },
+        { who: CELEBI, name: K('세레비', 'Celebi'), text: K('…느껴져? 산성 아래 얼어붙은 송파 나루에 세 개의 빛이 내려왔어. 의지의 신 아그놈, 지식의 신 유크시, 감정의 신 엠라이트야.', '...Do you feel it? Three lights have come down on the frozen Songpa ferry below the fortress: Azelf of willpower, Uxie of knowledge and Mesprit of emotion.') },
+        { who: CELEBI, name: K('세레비', 'Celebi'), text: K('꺾이지 않으려는 의지와 살길을 찾으려는 지혜가 서로 부딪치고 있어. 둘을 함께 달래야 해. 그 너머에는 이 겨울의 슬픔이 기다리고 있을 거야.', 'The will that refuses to bend and the wisdom that looks for a way to live are clashing. We have to calm them both together. Beyond them the grief of this winter will be waiting.') }] },
+      { do: 'dungeon', d: 'songpa', log: K('얼어붙은 송파 나루 2층에서 아그놈과 유크시를 함께 진정시키고, 3층의 엠라이트를 만나자', 'On the frozen Songpa ferry, calm Azelf and Uxie together on floor 2, then meet Mesprit on floor 3') },
     ],
     outro: [
       { who: 'narr', text: '1637년 1월 30일, 47일 만에 산성 문이 열렸다. 인조는 삼전도에서 청 태종에게 항복의 예를 올려야 했다.' },
@@ -380,17 +436,8 @@ const JOSEON = [
           { who: 'partner', text: '필요한 만큼만 캐고, 산은 소중히 할게! 그러니 길을 비켜 줘!' }],
         after: [{ who: 464, text: '…약속을 지킨다면, 돌을 가져가도 좋다.' }] } },
       gwanggyo: { name: '광교산', tiles: T.autumn, floors: 3, lv: [22, 26], mons: [163, 164, 37, 190, 285, 286, 203], bgm: 'road_f' },
-      // Uxie keeps King Jeongjo's royal library: a book from it taught Jeong Yak-yong to build the crane
-      kyujanggak: { name: K('규장각', 'Kyujanggak'), tiles: T.library, floors: 3, lv: [22, 26], mons: [63, 64, 201, 177, 178, 436], bgm: 'd_lake', legend: true,
-        tint: 'rgba(240,210,120,0.08)',
-        boss: { sp: 480, lv: 30, lvUp: 3, hp: 1.8, atk: 0.85, bgm: 'ba_secret1', moves: [326, 93, 248],
-          tele: { name: '지식의 봉인', every: 4, dmg: 0.3, pats: ['cone', 'blocks', 'near', 'cols'], type: 14 },
-          say: [
-            { who: 480, name: '유크시', text: K('…규장각의 책 한 권이 거중기가 되어 무거운 돌을 들어 올렸지. 사람은 지식으로 산도 옮기는구나.', '...A single book from this library became the crane that lifts the heavy stones. With knowledge, people even move mountains.') },
-            { who: 480, name: '유크시', text: '그 지식이 바르게 쓰이는지, 내가 시험하겠다.' },
-            { who: 'partner', text: '지식의 신 유크시! 백성을 위한 학문이라는 걸 보여 주자!' }],
-          after: [{ who: 480, name: '유크시', text: K('…백성의 삶을 위한 지식이었군. 기록하고 기억하라. 그 기록이 훗날 화성을 다시 세울 것이다.', '...So it was knowledge for the people\'s lives. Record it and remember. One day those records will rebuild Hwaseong.') }],
-          join: '유크시가 눈을 감은 채 조용히 곁에 내려앉았다. 함께 배우고 싶은 듯하다!' } },
+      // King Jeongjo's royal library (Uxie kept it up to 1.43: 1636's last quest since 1.44)
+      kyujanggak: { name: K('규장각', 'Kyujanggak'), tiles: T.library, floors: 3, lv: [22, 26], mons: [63, 64, 201, 177, 178, 436], bgm: 'd_lake', tint: 'rgba(240,210,120,0.08)' },
     },
     npcs: [
       { id: 'machamp5', sp: 68, name: '석수 괴력몬', x: 22, y: 15, say: [{ text: '거중기 하나면 장정 수십 명이 할 일을 해낸다네!' }] },
@@ -598,17 +645,8 @@ const JOSEON = [
           after: [{ who: 483, text: K('…두려움 속에서도 앞으로 나아가려는 마음이 보인다. 시간을 다시 흐르게 하마. 가거라, 너희의 목소리가 닿도록.', '...Even in fear, I see hearts that want to move forward. I will let time flow again. Go, so your voices may be heard.') }],
           join: K('디아루가가 거대한 몸을 낮추었다. 앞으로 흐르는 시간을 함께 지켜보고 싶어 한다!', 'Dialga lowers its great body. It wants to watch time flow forward with you!') } },
       namsan: { name: '남산 숲', tiles: T.autumn, floors: 3, lv: [33, 37], mons: [163, 164, 198, 425, 187, 188, 315], bgm: 'road_a_n' },
-      // Mesprit waits in the park where the declaration was read aloud on March 1
-      tapgol: { name: K('탑골 공원', 'Tapgol Park'), tiles: T.street, floors: 3, lv: [33, 37], mons: [280, 281, 311, 312, 183, 39], bgm: 'd_lake', legend: true,
-        tint: 'rgba(255,140,200,0.08)',
-        boss: { sp: 481, lv: 40, lvUp: 3, hp: 1.8, atk: 0.85, bgm: 'ba_secret1', moves: [326, 94, 248],
-          tele: { name: '감정의 파동', every: 4, dmg: 0.32, pats: ['bombs', 'target', 'bowtie', 'checker'], type: 14 },
-          say: [
-            { who: 481, name: '엠라이트', text: K('두려움, 분노, 슬픔… 그리고 희망. 이 공원에는 사람들의 마음이 소용돌이치고 있어.', 'Fear, anger, sorrow... and hope. People\'s hearts are swirling in this park.') },
-            { who: 481, name: '엠라이트', text: '너희 마음은 어느 쪽이지? 부딪혀 보면 알 수 있겠지!' },
-            { who: 'partner', text: '감정의 신 엠라이트! 우리 마음은 희망 쪽이야!' }],
-          after: [{ who: 481, name: '엠라이트', text: '…따뜻해. 혼자가 아니라는 마음이 두려움을 이기는구나. 그 목소리를 모두에게 전해 줘.' }],
-          join: '엠라이트가 웃으며 주위를 맴돈다. 너희와 함께 있고 싶은 것 같다!' } },
+      // the park where the declaration was read aloud on March 1 (Mesprit waited here up to 1.43: 1636's last quest since 1.44)
+      tapgol: { name: K('탑골 공원', 'Tapgol Park'), tiles: T.street, floors: 3, lv: [33, 37], mons: [280, 281, 311, 312, 183, 39], bgm: 'd_lake', tint: 'rgba(255,140,200,0.08)' },
     },
     npcs: [
       { id: 'togekiss', sp: 468, name: '학생 대표 토게키스', x: 22, y: 15, say: [{ text: '총칼 대신 맨손과 목소리로. 우리는 평화롭게 외칠 거야.' }] },
@@ -795,8 +833,6 @@ const JOSEON = [
     },
     world: 'city10_d',
     intro: [
-      K('1945년 2월 얄타 회담에서 미국·영국·소련은 소련이 일본과의 전쟁에 뛰어들기로 약속했다.', 'At the Yalta Conference in February 1945, the US, Britain and the USSR agreed that the Soviets would join the war against Japan.'),
-      K('7월 포츠담 선언은 일본에 항복을 요구하며, 카이로 선언대로 한국을 독립시키겠다는 약속을 다시 확인했다.', 'In July the Potsdam Declaration called on Japan to surrender and reaffirmed the Cairo promise of Korean independence.'),
       K('1945년 8월. 35년에 걸친 일제 강점기의 끝이 다가오고 있다. 그런데 서울 하늘 위로 커다란 "시간의 틈"이 열렸다…!', 'August 1945. The end of thirty-five years of colonial rule is near. But a huge "rift in time" has opened over Seoul...!'),
     ],
     nodes: [
@@ -882,7 +918,7 @@ const J = (y) => JOSEON.find((e) => e.year === y);
   const e = J(1592);
   Object.assign(e.dungeons.hansan, { water: true, loan: [116, 7] });
   Object.assign(e.dungeons.uldol, { water: true, loan: [116, 7] });
-  e.dungeons.noryang = { name: K('노량', 'Noryang'), tiles: T.deepsea, floors: 4, lv: [17, 21], water: true, loan: [116, 7], mons: [73, 99, 117, 119, 130, 224, 230, 319], bgm: 'd_04',
+  e.dungeons.noryang = { name: K('노량', 'Noryang'), tiles: T.deepsea, floors: 3, lv: [17, 21], water: true, loan: [116, 7], mons: [73, 99, 117, 119, 130, 224, 230, 319], bgm: 'd_04',
     boss: { sp: 130, lv: 26, lvMin: 22, lvUp: 3, hp: 1.6, bgm: 'ba_tenno', say: [
       { who: 'narr', text: K('1598년 11월, 노량 앞바다. 물러가려는 적선 수백 척과 조명 연합 수군이 맞붙었다.', 'November 1598, the strait of Noryang. Hundreds of withdrawing enemy ships clash with the Joseon-Ming fleet.') },
       { who: 130, text: K('크와아아앙! 불타는 배들 사이로 갸라도스가 날뛴다!', 'Graaaah! Gyarados rampages between the burning ships!') },
@@ -994,8 +1030,9 @@ function lift(e, j) {
 }
 JOSEON.forEach(lift);
 
-const J1919 = JOSEON.findIndex((e) => e.year === 1919);
-export const ERAS = [...ANCIENT, ...JOSEON.slice(0, J1919), ERA_1905, ...JOSEON.slice(J1919), ...WAR, ERA_1979, ERA_1988, ERA_1997];
+// (1.44: 1945's Yalta and Potsdam stand before the liberation, the last of the Joseon chapters' list)
+const J1919 = JOSEON.findIndex((e) => e.year === 1919), J1945 = JOSEON.findIndex((e) => e.year === 1945);
+export const ERAS = [...ANCIENT, ...JOSEON.slice(0, J1919), ERA_1905, ...JOSEON.slice(J1919, J1945), ERA_YALTA, ERA_POTSDAM, ...JOSEON.slice(J1945), ...WAR, ERA_1979, ERA_1988, ERA_1997];
 ERAS.forEach((e, i) => { e.id = i + 1; });
 addPostWar(ERAS.filter((e) => e.year >= 1945));
 // the Sky Pillar rises in 1988 once that era's story has come to it, and stands from then on (1.43; up to 1.42 it rose
@@ -1004,7 +1041,7 @@ const skyOpen = () => { const e = ERAS[S.era]; return e.year > 1988 || (e.year =
 addSkyLine(ERAS.filter((e) => e.year >= 1988), ERAS.filter((e) => e.year >= 1950), skyOpen);
 Object.assign(QITEMS, ANCIENT_QITEMS, WAR_QITEMS, MODERN_QITEMS);
 // the Arceus finale's guardians and the Boss Tower fight as the story's own legends (the first of each species met)
-const bossOf = (sp) => ERAS.flatMap((e) => Object.values(e.dungeons).flatMap((d) => [d.boss, d.mid])).find((b) => b?.sp === sp);
+const bossOf = (sp) => ERAS.flatMap((e) => Object.values(e.dungeons).flatMap((d) => [d.boss, d.mid, ...(d.stages || []).flatMap((st) => [].concat(st.bosses || st.boss || []))])).map((b) => b?.base || b).find((b) => b?.sp === sp);
 addFinale(bossOf);
 addTower(ERA_1997, bossOf);
 // the world line (content_world.js) follows the Korean line's last era (1997; 1979 up to 1.42) in ERAS: an era past KOREA_LAST is a
@@ -1026,7 +1063,7 @@ export const TELE_TUT = [
 export const CELEBI_INTRO = [
   { who: 'narr', text: '……어디선가 맑은 방울 소리가 들린다.' },
   { who: CELEBI, name: '???', text: '깨어났구나! 다행이다. 나는 시간을 여행하는 포켓몬, 세레비야.' },
-  { who: CELEBI, name: '세레비', text: K('시간의 꽃이 부서져서, 꽃잎 스물두 장이 한반도의 역사 곳곳으로 흩어져 버렸어.', 'The Flower of Time shattered, and its twenty-two petals scattered across the history of the Korean peninsula.') },
+  { who: CELEBI, name: '세레비', text: K('시간의 꽃이 부서져서, 꽃잎 스물네 장이 한반도의 역사 곳곳으로 흩어져 버렸어.', 'The Flower of Time shattered, and its twenty-four petals scattered across the history of the Korean peninsula.') },
   { who: CELEBI, name: '세레비', text: K('꽃잎은 그 시대 사람들과 포켓몬의 소원이 이루어질 때 다시 빛나. 고구려의 612년부터 1997년까지, 함께 여행해 줄래?', 'A petal shines again when the wishes of that era\'s people and Pokémon come true. From Goguryeo in 612 to 1997, will you travel with me?') },
   { who: CELEBI, name: '세레비', text: '시간을 건너온 탓인지 너희 몸 색이 조금 달라 보이네. 반짝반짝 예쁜걸!' },
 ];

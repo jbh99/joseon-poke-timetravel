@@ -21,15 +21,20 @@ const MEWTWO = { sp: 150, lv: 54, lvMin: 47, lvUp: 4, hp: 3.06, atk: 1.04, cap: 
       msg: K('뮤츠의 눈이 차갑게 빛난다! 공격이 빨라진다!', 'Mewtwo\'s eyes flash cold! Its attacks speed up!'),
       line: [{ who: 150, name: K('뮤츠', 'Mewtwo'), text: K('억지로 맺은 약속에 무슨 힘이 있지? 힘이 있는 자가 이기는 것이 이 세상이다!', 'What power does a promise forced on others have? In this world the strong win!') }] },
   ],
-  // second page: Mewtwo rises again, its held-back power let loose (no sprite exists for a Mega form: aura + name)
+  // second page: Mewtwo rises again, its held-back power let loose (no sprite exists for a Mega form: aura + name).
+  // 1.44: Psystrike is this page's own, and no blast any more: it flies at the one farthest away and cannot be dodged
+  // (dungeon.js sigStart 'chase'), four times down its bar; below half it speaks and uses Recover once, a third (30%) of
+  // the HP it has lost (bossPhase heal)
   revive: { hp: 0.5, atk: 1.2, cap: 0.4, form: K('각성', 'Awakened'), aura: '#b46cff',
     msg: K('뮤츠가 쓰러지지 않는다! 억눌려 있던 힘이 한꺼번에 터져 나왔다!', 'Mewtwo will not fall! All the power it held back bursts out at once!'),
     line: [{ who: 150, name: K('뮤츠', 'Mewtwo'), text: K('…좋다. 이것이 내 진짜 힘이다. 그래도 너희의 뜻이 꺾이지 않는지 보겠다!', '...Very well. This is my true strength. Let us see whether your will still holds!') }],
     tele: [
-      { name: K('사이코브레이크', 'Psystrike'), every: 2, dmg: 0.42, stagger: 1, pats: ['star|ring', 'checker|blocks', 'quad', 'target|far', 'rows|cone'], type: 14, first: 2 },
-      { at: 0.5, name: K('미래예지', 'Future Sight'), every: 2, dmg: 0.46, stagger: 1, pats: ['random|ring', 'quad|target', 'checker|pinwheel', 'stripes|near'], type: 14, summon: 1, summonSp: [64, 97],
+      { name: K('사이코쇼크', 'Psyshock'), every: 2, dmg: 0.42, stagger: 1, pats: ['star|ring', 'checker|blocks', 'quad', 'target|far', 'rows|cone'], type: 14, first: 2 },
+      { at: 0.5, name: K('미래예지', 'Future Sight'), every: 2, dmg: 0.46, stagger: 1, pats: ['random|ring', 'quad|target', 'checker|pinwheel', 'stripes|near'], type: 14, summon: 1, summonSp: [64, 97], heal: 0.3,
+        line: [{ who: 150, name: K('뮤츠', 'Mewtwo'), text: K('…아직이다. 나는 쓰러지려고 만들어진 것이 아니다. 이 몸은 몇 번이고 다시 일어선다!', '...Not yet. I was not made to fall. This body rises again, as many times as it must!') }],
         msg: K('각성한 뮤츠가 온 궁궐의 시간을 비튼다! 공격이 더욱 거세진다!', 'Awakened Mewtwo bends the very time of the palace! Its attacks grow fiercer still!') },
-    ] },
+    ],
+    sig: { use: [{ kind: 'chase', name: K('사이코브레이크', 'Psystrike'), type: 14, dmg: 0.24 }], at: [0.85, 0.65, 0.4, 0.2] } },
   say: [
     { who: 'narr', text: K('1905년 11월 17일 밤. 총칼을 든 군인들이 둘러싼 중명전 깊은 곳에서, 보이지 않는 힘이 벽을 뒤흔들고 있었다.', 'The night of November 17, 1905. Deep inside Jungmyeongjeon, ringed by soldiers with bayonets, an unseen force was shaking the walls.') },
     { who: 150, name: K('뮤츠', 'Mewtwo'), text: K('…힘으로 남의 뜻을 꺾는 것들. 나를 만든 인간들도 그랬다. 너희도 다르지 않겠지.', '...Those who break others\' will by force. The humans who made me were the same. You will be no different.') },
@@ -284,6 +289,8 @@ export const ERA_1979 = {
 ERA_1979.dungeons.night1212.battle.town = ERA_1979.town;
 
 export const MODERN_QITEMS = {
+  brassware: { name: K('놋그릇', 'Brass Bowl'), desc: K('공출로 빼앗겼던 놋그릇. 집집마다 대대로 써 온 살림이다.', 'A brass bowl taken in the metal drive. Households had used theirs for generations.') },
+  hangulbook: { name: K('우리말 교본', 'Korean Primer'), desc: K('야학에서 몰래 돌려 보던 손으로 베낀 우리말 교본.', 'A hand-copied Korean primer passed round in secret at the night school.') },
   hodoripin: { name: K('호돌이 배지', 'Hodori Pin'), desc: K('서울 올림픽의 마스코트 호돌이가 그려진 기념 배지.', 'A souvenir pin of Hodori, the tiger mascot of the Seoul Olympics.') },
   goldring: { name: K('금반지', 'Gold Ring'), desc: K('금 모으기 운동에 내려고 아껴 둔 금반지.', 'A gold ring saved up to give to the gold drive.') },
   hwangsung: { name: K('황성신문', 'Hwangseong Sinmun'), desc: K('"시일야방성대곡"이 실린 1905년 11월 20일 자 신문.', 'The November 20, 1905 issue carrying "Today we wail".') },
@@ -320,7 +327,7 @@ const REGIGIGAS = { sp: 486, lv: 64, lvMin: 58, lvUp: 4, hp: 2.0, atk: 0.9, cap:
   join: K('레지기가스가 거대한 몸을 굽혔다. 함께 가고 싶어 한다!', 'Regigigas bends its enormous body. It wants to come along!') };
 
 const POSTWAR_DUNGEONS = {
-  registeel: { name: K('잠든 강철 거인', 'The Sleeping Steel Giant'), tiles: T.temple, floors: 1, lv: [52, 56], legend: true, fromTown: true, mons: [81, 82, 436, 437], bgm: 'd_ginlobby', boss: REGISTEEL },
+  registeel: { name: K('잠든 강철 거인', 'The Sleeping Steel Giant'), tiles: T.temple, floors: 2, lv: [52, 56], legend: true, fromTown: true, mons: [81, 82, 436, 437], bgm: 'd_ginlobby', boss: REGISTEEL },
   regirock: { name: K('무너진 산의 바위굴', 'Rock Cave of the Fallen Hill'), tiles: T.cliff, floors: 2, lv: [52, 56], legend: true, mons: [74, 75, 95, 111, 112, 246, 247, 299], bgm: 'd_mount2', boss: REGIROCK },
   regice: { name: K('만년 얼음굴', 'Ten-Thousand-Year Ice Cave'), tiles: T.fortsnow, floors: 2, lv: [52, 56], legend: true, mons: [86, 87, 124, 215, 220, 221, 361, 362], bgm: 'd_ice', tint: 'rgba(150,200,255,0.10)', boss: REGICE },
   // Pearl's Snowpoint Temple (data/pearl.json): its entrance floor, then the deepest hall where Regigigas sleeps
@@ -339,14 +346,164 @@ const POSTWAR_NPCS = [
   { id: 'latias', sp: 380, name: K('라티아스', 'Latias'), x: 5, y: 9, role: 'lati', when: () => !S.flags.lati },
   { id: 'latios', sp: 381, name: K('라티오스', 'Latios'), x: 7, y: 9, role: 'lati', when: () => !S.flags.lati },
 ];
-// eras from 1945 on: their dungeons, map nodes and main-town people gain the post-war side line
+// eras from 1945 on: their dungeons, map nodes and main-town people gain the post-war side line.
+// (1.44, the two eras of 1945 before the liberation: Yalta has no temple yet, e.noTemple; in Potsdam, whose last
+// quest it is, the temple stands on the map from that step on whoever is in the team, e.templeOpen)
 export function addPostWar(eras) {
   for (const e of eras) {
     Object.assign(e.dungeons, POSTWAR_DUNGEONS);
-    for (const nodes of e.nodesS ? [e.nodesS, e.nodesN] : [e.nodes]) nodes.push(...POSTWAR_NODES);
+    if (e.noTemple) delete e.dungeons.snowtemple;
+    const own = POSTWAR_NODES.filter((n) => !(e.noTemple && n.id === 'snowtemple')).map((n) => (n.id === 'snowtemple' && e.templeOpen ? { ...n, when: () => e.templeOpen() || n.when() } : n));
+    for (const nodes of e.nodesS ? [e.nodesS, e.nodesN] : [e.nodes]) nodes.push(...own);
     for (const npcs of e.south ? [e.south.npcs, e.north.npcs] : [e.npcs]) npcs.push(...POSTWAR_NPCS);
   }
 }
+
+// ---------------------------------------------------------------- 1945 before the liberation: Yalta and Potsdam (1.44)
+// The user's design: the Regi line is the story's own in two new eras of the Korean line, between 1940 and the
+// liberation (three giants deciding the world far away: the Big Three). Yalta (February): the steel giant in town
+// wakes and Regirock rises beside it, the two at once (a stage's pair); where the last of them falls Regice comes
+// down, a fifth stronger in HP and every stat (b.next, always: dungeon.js nextKeeper). Potsdam (July): with the three
+// in the team, Regigigas in Snowpoint Temple is the era's last quest. Whoever did not join can be fought again as
+// before: the post-war side line (addPostWar) stands in these eras too, the town's giant asleep until Yalta's quest
+// comes to it (town.js interact) and the temple shut in Yalta (noTemple).
+const REGICE_UP = 1.2;
+const REGICE_Y = { ...REGICE, base: REGICE, buff: REGICE_UP, always: true,
+  say: [
+    { who: 'narr', text: K('두 거인이 쓰러지자 겨울바람이 한곳으로 모여 얼어붙었다. 세 번째 거인이 모습을 드러냈다!', 'As the two giants fall, the winter wind gathers in one place and freezes. A third giant shows itself!') },
+    { who: 378, name: K('레지아이스', 'Regice'), text: K('…피이잉… (만 년 얼음으로 된 거인이 형제들 앞을 막아선다. 여느 때보다 차갑고 단단하다!)', '...Peeeng... (The giant of ten-thousand-year ice steps in front of its brothers, colder and harder than ever!)') }] };
+const YALTA_PAIR = [{ ...REGISTEEL, base: REGISTEEL, next: REGICE_Y }, { ...REGIROCK, base: REGIROCK, next: REGICE_Y }];
+
+export const ERA_YALTA = {
+  year: 1945, years: K('1945 2월', 'Feb 1945'), title: K('얄타 회담', 'The Yalta Conference'), sub: K('먼 곳에서 정해지는 앞날', 'A future decided far away'),
+  card: { set: T.fortsnow, mons: [379, 377, 378, 479] }, artProps: [], inn: 242, shop: 52, occupied: true, noTemple: true,
+  town: {
+    name: K('경성 (1945 겨울)', 'Gyeongseong (winter 1945)'), bgm: 'dp_city03', bgmN: 'dp_city03', biome: 'modern', landmark: null, pearl: 'C03', // Oreburgh again (1940's Gyeongseong), the last winter of the occupation
+    houses: ['western', 'hanok', 'western', 'hanok', 'western', 'choga', 'hanok', 'western'], props: ['pole', 'lamp', 'baretree', 'baretree', 'crates', 'jars'],
+  },
+  world: 'road_snow',
+  intro: [
+    K('1945년 2월, 크림반도의 얄타에 미국의 루스벨트, 영국의 처칠, 소련의 스탈린이 모였다. 독일의 패배가 눈앞에 다가온 때였다.', 'In February 1945 Roosevelt of the United States, Churchill of Britain and Stalin of the Soviet Union met at Yalta in the Crimea. Germany\'s defeat was in sight.'),
+    K('세 나라는 전쟁이 끝난 뒤의 세계를 의논했고, 소련은 독일이 항복하면 두세 달 안에 일본과의 전쟁에 나서기로 약속했다.', 'The three powers discussed the world after the war, and the Soviet Union promised to enter the war against Japan within two or three months of Germany\'s surrender.'),
+    K('그 무렵 경성에서는 마지막 쇠붙이까지 전쟁에 걷어 가는 공출이 이어졌다. 그 속에서도 여운형의 건국동맹은 몰래 해방의 날을 준비하고 있었다.', 'In Gyeongseong, meanwhile, the requisitions went on until the last scrap of metal was taken for the war. Even so, Lyuh Woon-hyung\'s Korean Restoration Brotherhood was secretly preparing for the day of liberation.'),
+  ],
+  nodes: [
+    { id: 'town', name: K('경성', 'Gyeongseong'), lon: 126.98, lat: 37.57 },
+    { id: 'depot45', name: K('공출 창고', 'The Requisition Depot'), lon: 127.42, lat: 37.22, d: 'depot45' },
+    { id: 'shelter45', name: K('남산 방공호', 'Namsan Air-Raid Shelters'), lon: 126.58, lat: 37.28, d: 'shelter45' },
+    { mark: true, name: K('→ 얄타', '→ Yalta'), lon: 124.2, lat: 38.7, text: K('1945년 2월 4일부터 11일까지, 크림반도 얄타에서 미국·영국·소련의 지도자가 만났다. 한국의 앞날도 이야기되었지만, 그 자리에 한국 사람은 없었다.', 'From February 4 to 11, 1945, the leaders of the US, Britain and the USSR met at Yalta in the Crimea. Korea\'s future was spoken of too, but no Korean was in the room.') },
+    { mark: true, name: K('건국동맹 (1944)', 'The Restoration Brotherhood (1944)'), lon: 127.5, lat: 37.9, text: K('1944년 8월, 여운형은 일제의 패망을 내다보고 비밀 조직 조선건국동맹을 만들었다. 광복 뒤 건국 준비 위원회의 바탕이 되었다.', 'In August 1944 Lyuh Woon-hyung, foreseeing Japan\'s defeat, founded the secret Korean Restoration Brotherhood. After liberation it became the basis of the Committee for the Preparation of Korean Independence.') },
+  ],
+  dungeons: {
+    depot45: { name: K('공출 창고', 'The Requisition Depot'), tiles: T.warehouse, floors: 3, lv: [52, 56], mons: [81, 82, 304, 305, 436, 437, 52, 53, 19, 20], bgm: 'd_ginlobby',
+      boss: { sp: 306, lv: 60, bgm: 'ba_gym', say: [
+        { who: 306, text: K('크오오! 걷어 온 놋그릇과 가마솥 더미 위에 보스로라가 올라앉아 있다! 쇠 냄새에 취해 아무도 다가오지 못하게 한다!', 'Groooh! Aggron sits on top of the heap of brass bowls and iron pots that were taken! Drunk on the smell of metal, it lets nobody near!') },
+        { who: 'partner', text: K('마을 사람들이 빼앗긴 살림살이야! 되찾아 주자!', 'Those are the things taken from people\'s homes! Let\'s get them back!') }],
+      after: [{ who: 306, text: K('…크르. (보스로라가 더미에서 내려왔다. 놋숟가락 하나가 데굴데굴 굴러 나왔다.)', '...Grr. (Aggron climbs down from the heap. A single brass spoon rolls out.)') }] } },
+    shelter45: { name: K('남산 방공호', 'Namsan Air-Raid Shelters'), tiles: T.cave, floors: 3, lv: [51, 55], mons: [41, 41, 42, 74, 75, 50, 51, 95], bgm: 'd_03' },
+    // the era's last quest: the steel giant in town and the giant of rock at once, then Regice (YALTA_PAIR above), on
+    // floor 2 like every giant's place (the user's word); floor 1 is the metal Pokémon the waking giant draws to it
+    yalta45: { name: K('깨어난 세 거인', 'The Three Giants Awake'), tiles: T.temple, floors: 2, lv: [52, 56], fromTown: true, mons: [81, 82, 436, 437, 304, 305], bgm: 'd_ginlobby', tint: 'rgba(200,220,255,0.08)',
+      stages: [{ wild: true }, { bosses: YALTA_PAIR, say: [
+        { who: 'narr', text: K('순사들이 강철 거인을 녹여 쓰겠다며 쇠망치를 내리쳤다. 그 순간 점자가 붉게 빛나고, 땅이 갈라지며 바위 거인까지 솟아올랐다!', 'The constables brought their hammers down on the steel giant, meaning to melt it. At that instant its braille glowed red, the ground split, and a giant of rock rose beside it!') },
+        { who: 379, name: K('레지스틸', 'Registeel'), text: K('…삐… 삐빗… 강철… 빼앗김… 거부…', '...Bee... bee-beep... steel... taken... refuse...') },
+        { who: 377, name: K('레지락', 'Regirock'), text: K('…쿠웅… 쿠웅… (갱도에 묻혀 있던 바위의 몸이 형제 곁에 일어섰다!)', '...Boom... boom... (The body of stone buried in the mine shafts stands up beside its brother!)') },
+        { who: 'partner', text: K('둘이 한꺼번에 덤벼! 격투나 땅 기술은 둘 다에게 잘 들어!', 'Both are coming at once! Fighting and Ground moves hit them both hard!') }] }] },
+  },
+  npcs: [
+    { id: 'radio45', sp: 479, name: K('단파 라디오 속 로토무', 'Rotom in the Shortwave Radio'), x: 22, y: 15, say: [{ text: K('지직… 지지직… 바다 건너 소식이야. 독일은 곧 무너진대. 쉿, 순사가 들으면 큰일 나!', 'Bzzt... bz-zzt... News from across the sea: they say Germany will fall soon. Shh, if a constable hears there\'ll be trouble!') }] },
+    { id: 'ally45', sp: 475, name: K('건국동맹 연락원 엘레이드', 'Brotherhood Courier Gallade'), x: 10, y: 16, say: [{ text: K('여운형 선생은 지난해 8월에 건국동맹을 만드셨소. 해방의 날은 반드시 오니 그날을 준비해야 한다고 하셨지.', 'Mr. Lyuh founded the Brotherhood last August. The day of liberation is sure to come, he said, and we must be ready for it.') }] },
+    { id: 'miner45', sp: 67, name: K('징용에서 돌아온 근육몬', 'Machoke Back from Forced Labor'), x: 29, y: 12, say: [{ text: K('탄광에 끌려갔다가 다쳐서 돌아왔소. 아직 돌아오지 못한 이들이 수없이 많소.', 'I was taken to the coal mines and came back injured. Countless others have not come back yet.') }] },
+    { id: 'aipom45', sp: 190, name: K('에이팜', 'Aipom'), x: 15, y: 21, wander: 3, say: [{ text: K('놋그릇도 숟가락도 다 걷어 갔어. 이제는 나무 숟가락으로 밥을 먹어.', 'They took all the brass bowls and spoons. We eat with wooden spoons now.') }] },
+  ],
+  main: [
+    { do: 'talk', npc: 'radio45', log: K('단파 라디오 속 로토무에게 바깥 소식을 듣자', 'Hear the news from Rotom in the shortwave radio'), say: [
+      { who: 479, name: K('단파 라디오 속 로토무', 'Rotom in the Shortwave Radio'), text: K('지직… 크림반도의 얄타라는 곳에 미국, 영국, 소련의 우두머리 셋이 모였대. 전쟁이 끝난 뒤의 세계를 의논한대.', 'Bzzt... The heads of America, Britain and the Soviet Union have met at a place called Yalta in the Crimea. They are talking over the world after the war.') },
+      { who: 479, name: K('단파 라디오 속 로토무', 'Rotom in the Shortwave Radio'), text: K('그런데 큰일이야. 전쟁에 쓸 쇠가 모자란다고 놋그릇이고 가마솥이고 다 걷어다 공출 창고에 쌓아 놨어. 사람들 살림을 되찾아 줄 수 있어?', 'But there is trouble here. They say the war needs metal, so every brass bowl and iron pot was taken and piled up in the requisition depot. Could you get people\'s things back?') }] },
+    { do: 'dungeon', d: 'depot45', log: K('공출 창고에서 빼앗긴 살림살이를 되찾자', 'Win back what was taken, in the requisition depot') },
+    { do: 'talk', npc: 'ally45', log: K('건국동맹 연락원 엘레이드에게 알리자', 'Tell Brotherhood Courier Gallade'), say: [
+      { who: 475, name: K('건국동맹 연락원 엘레이드', 'Brotherhood Courier Gallade'), text: K('고맙소. 숟가락 하나까지 걷어 가는 걸 보니 저들도 막바지요.', 'Thank you. When they take even the spoons, they are near the end.') },
+      { who: 475, name: K('건국동맹 연락원 엘레이드', 'Brotherhood Courier Gallade'), text: K('그런데 순사들이 광장의 강철 거인까지 녹여 쓰겠다고 벼르고 있소. 점자가 새겨진 그 거인 말이오. 건드려서는 안 될 것 같소만….', 'But the constables mean to melt down even the steel giant in the square, the one carved with braille. I have a feeling it should not be touched....') }] },
+    { do: 'scene', say: [
+      { who: 'narr', text: K('얄타에서 미국의 루스벨트는 한국을 강대국들이 한동안 맡아 다스리자는 신탁 통치 생각을 스탈린에게 꺼냈다. 그 자리에 한국 사람은 없었다.', 'At Yalta Roosevelt put to Stalin his idea of a trusteeship, the great powers administering Korea for a time. No Korean was in the room.') },
+      { who: CELEBI, name: K('세레비', 'Celebi'), text: K('먼 곳에서 세 거인이 이 땅의 앞날을 이야기하고 있어… 그 소리에 답하듯 광장의 강철 거인이 깨어나려 해!', 'Far away, three giants are talking about this land\'s future... and as if in answer, the steel giant in the square is about to wake!') },
+      { who: CELEBI, name: K('세레비', 'Celebi'), text: K('강철만이 아니야. 바위의 거인과 얼음의 거인도 가까이 와 있어. 광장의 거인에게 가 보자!', 'And not steel alone. The giants of rock and of ice are close by too. Let\'s go to the giant in the square!') }] },
+    { do: 'battle', d: 'yalta45', npc: 'registeel', log: K('마을의 강철 거인에게 말을 걸어, 2층에서 깨어난 레지스틸과 레지락을 함께 진정시키자 (이어서 레지아이스)', 'Speak to the steel giant in town and, on floor 2, calm Registeel and Regirock together (then Regice)'),
+      say: [{ who: 'narr', text: K('순사들이 쇠망치를 들고 강철 거인을 에워쌌다. 거인의 점자가 희미하게 빛나고, 쇠붙이 포켓몬들이 그 둘레로 몰려든다…!', 'Constables with hammers have ringed the steel giant. Its braille begins to glow faintly, and metal Pokémon come crowding round it...!') }] },
+  ],
+  outro: [
+    { who: 'narr', text: K('세 거인이 잠잠해지자 경성의 겨울밤도 조용해졌다. 그러나 얄타의 약속대로 소련은 8월에 전쟁에 뛰어들었고, 한반도는 곧 둘로 나뉘게 된다.', 'As the three giants grew still, the winter night of Gyeongseong grew quiet too. But as promised at Yalta the Soviet Union entered the war in August, and the peninsula would soon be divided in two.') },
+    { who: 'narr', text: K('나라의 앞날을 남의 손에만 맡겨 둘 수는 없었다. 경성의 건국동맹도, 먼 충칭의 임시정부도 스스로 맞을 해방을 준비하고 있었다.', 'The land\'s future could not be left in others\' hands alone. The Brotherhood in Gyeongseong and the Provisional Government in far-off Chongqing were both preparing for a liberation of their own making.') },
+  ],
+  side: [
+    { id: 'ey1', title: K('빼앗긴 놋그릇', 'The Brass Bowls They Took'), kind: 'collect', item: 'brassware', n: 3, d: 'depot45', reward: { money: 2400, exp: 2400 },
+      desc: K('공출 창고에 쌓인 놋그릇 가운데 우리 집 것 3개를 찾아 주세요. 대대로 써 온 그릇이에요.', 'Please find our 3 brass bowls among those piled in the requisition depot. My family has used them for generations.') },
+    { id: 'ey2', title: K('방공호의 주뱃', 'Zubat in the Shelters'), kind: 'defeat', sp: 41, n: 5, d: 'shelter45', reward: { money: 2200, exp: 2200 },
+      desc: K('공습 때 숨을 방공호에 주뱃이 가득해요. 5마리를 쫓아 주세요.', 'The shelters we hide in during air raids are full of Zubat. Please drive off 5 of them.') },
+  ],
+};
+
+export const ERA_POTSDAM = {
+  year: 1945, years: K('1945 7월', 'Jul 1945'), title: K('포츠담 선언', 'The Potsdam Declaration'), sub: K('다시 확인된 독립의 약속', 'The promise of independence, reaffirmed'),
+  card: { set: T.temple, mons: [486, 377, 378, 379] }, artProps: [], inn: 242, shop: 52, occupied: true,
+  templeOpen: () => S.step >= ERA_POTSDAM.main.findIndex((s) => s.d === 'snowtemple'), // the temple on the map once the story comes to it, whoever is in the team
+  town: {
+    name: K('청진 (1945 여름)', 'Chongjin (summer 1945)'), bgm: 'dp_city02', bgmN: 'dp_city02', biome: 'coast', landmark: null, pearl: 'C09', // Snowpoint's harbour in summer: a northern port near the temple
+    houses: ['choga', 'western', 'choga', 'hanok'], props: ['crates', 'logs', 'jars', 'pole'], ships: ['boat'],
+  },
+  world: 'road_e',
+  intro: [
+    K('1945년 5월, 독일이 항복했다. 7월, 베를린 곁 포츠담에 미국·영국·소련의 지도자들이 다시 모였다.', 'In May 1945 Germany surrendered. In July the leaders of the US, Britain and the USSR met again, at Potsdam beside Berlin.'),
+    K('7월 26일, 미국·영국·중국은 일본에 무조건 항복을 요구하는 포츠담 선언을 발표했다. 한국을 독립시키겠다던 카이로 선언의 약속도 다시 확인되었다.', 'On July 26 the US, Britain and China issued the Potsdam Declaration, demanding Japan\'s unconditional surrender. It reaffirmed the Cairo Declaration\'s promise of Korean independence.'),
+    K('그러나 일본은 선언을 받아들이지 않았다. 한반도에서는 마지막 한 사람까지 전쟁에 끌어가려는 준비가 이어지고 있었다.', 'But Japan did not accept it. On the Korean peninsula the preparations went on to drag the very last person into the war.'),
+  ],
+  nodes: [
+    { id: 'town', name: K('청진', 'Chongjin'), lon: 129.78, lat: 41.78 },
+    { id: 'gaema45', name: K('개마고원 산길', 'Kaema Plateau Trail'), lon: 128.95, lat: 41.2, d: 'gaema45' },
+    { id: 'tumen45', name: K('두만강 기슭', 'Banks of the Tumen'), lon: 129.55, lat: 42.5, d: 'tumen45' },
+    { mark: true, name: K('→ 포츠담', '→ Potsdam'), lon: 124.3, lat: 39.6, text: K('1945년 7월 26일의 포츠담 선언 제8항은 "카이로 선언은 이행될 것"이라고 밝혔다. 카이로 선언은 한국을 자유롭고 독립된 나라로 만들겠다는 약속이었다.', 'Paragraph 8 of the Potsdam Declaration of July 26, 1945 stated that "the terms of the Cairo Declaration shall be carried out". The Cairo Declaration had promised that Korea would become free and independent.') },
+    { mark: true, name: K('→ 시안 · 한국광복군', '→ Xi\'an: the Korean Liberation Army'), lon: 124.2, lat: 36.4, text: K('한국광복군은 중국 시안에서 미국 전략 정보국(OSS)과 함께 국내로 들어갈 작전을 훈련했다. 8월에 일본이 항복하면서 작전은 실행되지 못했다.', 'In Xi\'an, China, the Korean Liberation Army trained with the American OSS for an operation to enter Korea. Japan surrendered in August before it could be carried out.') },
+  ],
+  dungeons: {
+    gaema45: { name: K('개마고원 산길', 'Kaema Plateau Trail'), tiles: T.mountain, floors: 3, lv: [53, 57], mons: [74, 75, 95, 207, 215, 215, 216, 227, 246, 247], bgm: 'dp_road_a',
+      boss: { sp: 217, lv: 61, bgm: 'ba_gym', say: [
+        { who: 217, text: K('크아앙! 산길 한가운데를 링곰이 막아섰다! 산을 깎아 내는 소리에 잔뜩 성이 나 있다!', 'Graaah! Ursaring blocks the middle of the mountain trail! The noise of the mountain being cut away has made it furious!') },
+        { who: 'partner', text: K('동지들이 지나갈 길이야! 링곰을 진정시키자!', 'Our friends have to pass this way! Let\'s calm Ursaring!') }],
+      after: [{ who: 217, text: K('…크릉. (링곰이 숲 쪽으로 물러났다. 산길이 다시 열렸다.)', '...Grrm. (Ursaring backs away into the forest. The trail is open again.)') }] } },
+    tumen45: { name: K('두만강 기슭', 'Banks of the Tumen'), tiles: T.plain, floors: 3, lv: [52, 56], mons: [54, 55, 60, 61, 118, 119, 183, 184, 194, 195], bgm: 'dp_road_c' },
+    // (Snowpoint Temple and Regigigas, the era's last quest: addPostWar)
+  },
+  npcs: [
+    { id: 'agent45', sp: 257, name: K('광복군 연락원 번치코', 'Liberation Army Courier Blaziken'), x: 22, y: 15, say: [{ text: K('광복군은 시안에서 미군과 함께 국내로 들어갈 훈련을 하고 있소. 우리 손으로 해방을 맞기 위해서요.', 'In Xi\'an the Liberation Army is training with the Americans to enter the country. So that we may meet liberation with our own hands.') }] },
+    { id: 'docker45', sp: 62, name: K('부두 노동자 강챙이', 'Dockworker Poliwrath'), x: 10, y: 16, say: [{ text: K('쌀도 쇠도 사람도 이 부두에서 배에 실려 나갔소. 이제는 실어 갈 것도 남지 않았소.', 'Rice, metal and people were all shipped out from these docks. Now there is nothing left to ship.') }] },
+    { id: 'teacher45', sp: 178, name: K('야학 선생 네이티오', 'Night-School Teacher Xatu'), x: 29, y: 12, say: [{ text: K('몰래 가르치던 우리글을 떳떳이 가르칠 날이 머지않았구나.', 'The day is not far off when I can teach our own letters openly, not in secret.') }] },
+    { id: 'gull45', sp: 278, name: K('갈모매', 'Wingull'), x: 15, y: 21, wander: 3, say: [{ text: K('끼룩! 두만강 너머에 소련 군대가 모여들고 있대!', 'Kyuu! They say the Soviet army is gathering beyond the Tumen!') }] },
+  ],
+  main: [
+    { do: 'talk', npc: 'agent45', log: K('광복군 연락원 번치코와 이야기하자', 'Talk to Liberation Army Courier Blaziken'), say: [
+      { who: 257, name: K('광복군 연락원 번치코', 'Liberation Army Courier Blaziken'), text: K('포츠담 선언 소식은 들었소? 일본은 버티고 있지만 끝이 머지않았소.', 'Have you heard of the Potsdam Declaration? Japan is holding out, but the end is not far off.') },
+      { who: 257, name: K('광복군 연락원 번치코', 'Liberation Army Courier Blaziken'), text: K('국내로 들어올 동지들이 지나갈 북쪽 산길을 살펴야 하오. 개마고원 산길을 사나운 포켓몬이 막고 있다 하오.', 'We must see to the northern mountain trail our comrades will take into the country. They say a fierce Pokémon is blocking the Kaema Plateau trail.') }] },
+    { do: 'dungeon', d: 'gaema45', log: K('개마고원 산길을 끝까지 살피자', 'Scout the Kaema Plateau trail to its end') },
+    { do: 'talk', npc: 'teacher45', log: K('야학 선생 네이티오와 이야기하자', 'Talk to Night-School Teacher Xatu'), say: [
+      { who: 178, name: K('야학 선생 네이티오', 'Night-School Teacher Xatu'), text: K('선언문 여덟째 조항에 "카이로 선언은 이행될 것"이라고 적혀 있다는구나. 한국을 자유롭고 독립된 나라로 만들겠다던 그 약속 말이다.', 'They say the eighth paragraph of the declaration reads "the terms of the Cairo Declaration shall be carried out". The promise, that is, to make Korea free and independent.') },
+      { who: 178, name: K('야학 선생 네이티오', 'Night-School Teacher Xatu'), text: K('약속은 남이 했지만, 그날을 맞을 준비는 우리가 해야지.', 'Others made the promise, but getting ready for that day is ours to do.') }] },
+    { do: 'scene', say: [
+      { who: 'narr', text: K('포츠담에 모인 세 나라는 독일과 폴란드의 국경을 새로 그었다. 지도 위의 땅이 통째로 서쪽으로 옮겨졌다.', 'The three powers at Potsdam drew the borders of Germany and Poland anew. On the map, whole lands were moved to the west.') },
+      { who: CELEBI, name: K('세레비', 'Celebi'), text: K('…땅이 울려. 대륙을 밧줄로 끌어 옮겼다는 거인, 레지기가스가 북쪽 선단신전에서 깨어나려 해!', '...The ground is humming. Regigigas, the giant said to have towed the continents with ropes, is about to wake in Snowpoint Temple to the north!') },
+      { who: CELEBI, name: K('세레비', 'Celebi'), text: K('신전의 문은 레지락·레지아이스·레지스틸 셋이 함께 있어야 열려. 마을의 동료 명부에서 셋을 팀에 넣고 가자!', 'The temple door opens only with Regirock, Regice and Registeel together. Put the three in the team from the companion roster in town, and let\'s go!') }] },
+    { do: 'dungeon', d: 'snowtemple', log: K('레지락·레지아이스·레지스틸을 팀에 넣고 선단신전에서 레지기가스를 만나자', 'With Regirock, Regice and Registeel in the team, meet Regigigas in Snowpoint Temple') },
+  ],
+  outro: [
+    { who: 'narr', text: K('8월 6일과 9일, 히로시마와 나가사키에 원자 폭탄이 떨어졌다. 8월 8일에는 소련이 일본에 전쟁을 선포했다.', 'On August 6 and 9 atomic bombs fell on Hiroshima and Nagasaki. On August 8 the Soviet Union declared war on Japan.') },
+    { who: 'narr', text: K('포츠담 선언이 나온 지 스무 날 뒤, 일본은 마침내 선언을 받아들였다. 광복의 날이 눈앞에 와 있었다.', 'Twenty days after the Potsdam Declaration, Japan at last accepted it. The day of liberation was at hand.') },
+  ],
+  side: [
+    { id: 'ep1', title: K('숨겨 둔 우리말 교본', 'The Hidden Korean Primers'), kind: 'collect', item: 'hangulbook', n: 3, d: 'tumen45', reward: { money: 2600, exp: 2600 },
+      desc: K('야학에서 쓸 우리말 교본 3권을 두만강 기슭 움막에 숨겨 두었어요. 찾아다 주세요.', 'Three Korean primers for the night school are hidden in a hut on the banks of the Tumen. Please bring them back.') },
+    { id: 'ep2', title: K('산길의 포푸니', 'Sneasel on the Trail'), kind: 'defeat', sp: 215, n: 5, d: 'gaema45', reward: { money: 2400, exp: 2400 },
+      desc: K('산길에서 짐을 채 가는 포푸니 5마리를 쫓아 주세요.', 'Drive off 5 Sneasel that snatch packs on the mountain trail.') },
+  ],
+};
 
 // ---------------------------------------------------------------- the Sky Pillar (1988)
 // 1988's last quest (1.43; from 1.5 to 1.42 a side place that rose once Groudon and Kyogre had clashed in Seoul, 1950,

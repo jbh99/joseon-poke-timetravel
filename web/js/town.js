@@ -10,7 +10,7 @@ import { questMenu, partyMenu, rosterMenu, itemMenu, trackerText, onTalk, boardM
 
 // occupied towns (1905-1944) have constables on patrol (Town.patrols); the independence army's base and the
 // Provisional Government in Chongqing (police: false) are out of their reach
-export const policed = (era, t) => era.year >= 1905 && era.year < 1945 && t.police !== false;
+export const policed = (era, t) => ((era.year >= 1905 && era.year < 1945) || !!era.occupied) && t.police !== false; // (occupied: 1945's two eras before the liberation, 1.44)
 const TOLL = 500, PATROLS = 3; // the constables' demand, and how many pairs walk a town
 let police = null; // the patrols of the town you are in, kept while a fight with one of them plays out (Town.policeFight)
 export let BLD = {};
@@ -1103,7 +1103,14 @@ export class Town {
       if (npc.role === 'shop') return this.shopMenu(npc);
       if (npc.role === 'tm') return this.tmMenu(npc);
       if (npc.role === 'board') return boardMenu(npc);
-      if (npc.role === 'regi') return this.regiTalk(npc);
+      if (npc.role === 'regi') {
+        // Yalta's last quest is the town's giant itself (1.44): until the story comes to it, it sleeps on (waking it
+        // alone before would leave that quest nobody to speak to); at that step it is the quest's own NPC
+        const k = this.era.main.findIndex((s) => s.do === 'battle' && s.npc === npc.id);
+        if (k >= 0 && S.step < k) return say([{ who: 'narr', text: tr('점자가 새겨진 강철 거인이 우뚝 서 있다. 아직은 깊이 잠들어 있는 듯하다.', 'A steel giant carved with braille stands tall. For now it seems fast asleep.') }]);
+        if (k >= 0 && S.step === k) return onTalk(npc, this);
+        return this.regiTalk(npc);
+      }
       if (npc.role === 'lati') return this.latiTalk();
       if (npc.role === 'meteor') return this.meteorTalk();
       if (npc.role === 'police') return this.policeTalk(npc.pair);

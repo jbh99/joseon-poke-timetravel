@@ -89,7 +89,7 @@ export async function checkAll(opts = {}) {
       if (d.mid && d.mid.floor >= d.floors) bad(tag, `${id} mid-boss floor ${d.mid.floor} not before the last floor ${d.floors}`);
       if (!d.stages && d.floors > 4) bad(tag, `${id} has ${d.floors} floors (every dungeon ends at floor 4 at most)`); // since 1.8
       for (const b of bosses) for (const sg of [b.sig, ...[].concat(b.revive || []).map((r) => r.sig)].filter(Boolean)) {
-        for (const u of sg.use.flat()) if (!u?.name || !['roar', 'rend', 'shadow', 'blades', 'pulse', 'void', 'sweep', 'storm', 'rain', 'hidden', 'wave'].includes(u.kind)) bad(tag, `${id} signature move ${u?.name} of unknown kind ${u?.kind}`);
+        for (const u of sg.use.flat()) if (!u?.name || !['roar', 'rend', 'shadow', 'blades', 'pulse', 'void', 'sweep', 'storm', 'rain', 'hidden', 'wave', 'chase'].includes(u.kind)) bad(tag, `${id} signature move ${u?.name} of unknown kind ${u?.kind}`);
         if (!Array.isArray(sg.at) || !sg.at.length) bad(tag, `${id} signature move without HP marks`);
       }
       // the world line's map rules (1.19): a dungeon ends on floor 3, its boss a legend or one of the 600-total lines
@@ -120,7 +120,7 @@ export async function checkAll(opts = {}) {
       const seen = new Set([t.py * t.W + t.px]), q = [[t.px, t.py]];
       const free = (x, y) => x >= 0 && y >= 0 && x < t.W && y < t.H && !t.solid[y][x] && !t.onGate(x, y) && !t.npcs.some((n) => n.role !== 'police' && n.x === x && n.y === y); // constables walk on
       // constables: three pairs in every town from 1905 to 1944 but the base and Chongqing, none anywhere else
-      const cops = t.npcs.filter((n) => n.role === 'police').length, want = e.year >= 1905 && e.year < 1945 && (kind === 2 ? e.town2 : e.town).police !== false ? 6 : 0;
+      const cops = t.npcs.filter((n) => n.role === 'police').length, want = ((e.year >= 1905 && e.year < 1945) || e.occupied) && (kind === 2 ? e.town2 : e.town).police !== false ? 6 : 0;
       if (cops !== want) bad(`${e.year} town${kind}`, `${cops} constables (want ${want})`);
       while (q.length) {
         const [x, y] = q.shift();

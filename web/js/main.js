@@ -5,6 +5,7 @@ import { initData, initSaves, S, save, load, newGame, saves, Mon, readSave, save
 import { ERAS, STARTERS, CELEBI, QITEMS, CELEBI_INTRO, TELE_TUT, EN_EXTRA, FACTIONS, FACTION_TALK, FACTION_PICK, KOREA_LAST } from './content.js';
 import { SIG, SP_SIG } from './content_k.js';
 import { initReport } from './report.js';
+import { initHof } from './hof.js';
 import { EN, LANG, tr, setLang, bindStory, initLang, onLang, swapText } from './i18n.js';
 import { Town, setBuildings, setPearl, setBW, townSets, townPictures } from './town.js';
 import { initPmd, tileSet, portraitImage, spriteReady } from './pmd.js';
@@ -234,6 +235,7 @@ async function boot() {
   initNetUI();
   initCloud();
   initReport();
+  initHof();
   const status = document.getElementById('status');
   try {
     await Promise.all([

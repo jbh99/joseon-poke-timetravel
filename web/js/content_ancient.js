@@ -239,16 +239,16 @@ export const ANCIENT = [
           { who: 99, text: K('철컥철컥! 당나라 함대가 지나가는 이 바다는 이제 내 바다다!', 'Clack clack! The sea the Tang fleet sails is mine now!') },
           { who: 'partner', text: K('설인귀의 함대가 오기 전에 바닷길을 지키자!', 'Hold the sea lane before Xue Rengui\'s fleet arrives!') }],
           after: [{ who: 99, text: K('…철컥. 바다는 누구의 것도 아니었지. 비켜 주마.', '...Clack. The sea never belonged to anyone. I\'ll move aside.') }] } },
-      daewangam: { name: K('대왕암', 'Daewangam Rock'), tiles: T.sea, floors: 3, lv: [11, 15], water: true, legend: true, mons: [120, 121, 222, 226, 170, 171], bgm: 'd_lake',
+      daewangam: { name: K('대왕암', 'Daewangam Rock'), tiles: T.sea, floors: 3, lv: [11, 15], water: true, mons: [120, 121, 222, 226, 170, 171], bgm: 'd_lake',
         tint: 'rgba(120,170,255,0.08)',
-        boss: { sp: 249, lv: 24, lvMin: 17, lvUp: 4, hp: 1.8, atk: 0.85, bgm: 'ba_secret2', moves: [177, 94, 56, 239],
-          tele: { name: K('에어로블라스트', 'Aeroblast'), every: 4, dmg: 0.3, pats: ['pinwheel', 'far', 'ring', 'blocks'], type: 2 },
+        // its keeper is a sea dragon (Kingdra) since 1.44; up to 1.43 Lugia, which the user found far too early here: it
+        // waits at the Right Naval Base of 1592 now, and only for a team Ho-Oh has joined (content.js LUGIA)
+        boss: { sp: 230, lv: 19, bgm: 'ba_gym', moves: [56, 406, 59, 97],
           say: [
-            { who: 'narr', text: K('파도가 갈라지고, 바위 아래 깊은 바다에서 은빛 날개가 떠올랐다!', 'The waves part, and silver wings rise from the deep below the rock!') },
-            { who: 249, name: K('루기아', 'Lugia'), text: K('…죽어서 바다의 용이 되어서라도 나라를 지키겠다는 임금이 있다. 그 마음을 지키는 것이 나의 일.', '...There is a king who vows to become a sea dragon after death to guard his land. Keeping that wish is my task.') },
-            { who: 'partner', text: K('바다의 수호신 루기아야! 우리 마음도 보여 주자!', 'Lugia, guardian of the sea! Let\'s show it our resolve!') }],
-          after: [{ who: 249, name: K('루기아', 'Lugia'), text: K('…좋다. 너희의 여행이 이 바다처럼 길고 깊기를.', '...Good. May your journey be as long and deep as this sea.') }],
-          join: K('루기아가 조용히 날개를 내렸다. 너희와 함께 바다를 건너고 싶어 한다!', 'Lugia quietly lowers its wings. It wants to cross the seas with you!') } },
+            { who: 'narr', text: K('파도가 갈라지고, 바위 아래 깊은 바다에서 푸른 용이 떠올랐다!', 'The waves part, and a blue dragon rises from the deep below the rock!') },
+            { who: 230, name: K('킹드라', 'Kingdra'), text: K('…죽어서 바다의 용이 되어서라도 나라를 지키겠다는 임금이 있다. 그 바위는 내가 지킨다.', '...There is a king who vows to become a sea dragon after death to guard his land. I keep his rock.') },
+            { who: 'partner', text: K('대왕암을 지키는 바다의 용이야! 우리 마음도 보여 주자!', 'A sea dragon guarding Daewangam! Let\'s show it our resolve!') }],
+          after: [{ who: 230, name: K('킹드라', 'Kingdra'), text: K('…좋다. 너희의 여행이 이 바다처럼 길고 깊기를.', '...Good. May your journey be as long and deep as this sea.') }] } },
     },
     npcs: [
       { id: 'hwarang676', sp: 237, name: K('화랑 카포에라', 'Hwarang Hitmontop'), x: 22, y: 15, say: [{ text: K('화랑은 산과 강을 다니며 몸과 마음을 닦는다. 세속오계를 잊지 않지!', 'Hwarang train body and mind in the hills and rivers. We never forget the five precepts!') }] },

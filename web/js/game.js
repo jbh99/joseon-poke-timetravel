@@ -352,7 +352,7 @@ const SAVE_KEY = 'joseon-poke-save-v1', slotKey = (slot) => (slot === 'normal' ?
 export const slotOf = (o) => (SLOTS.includes(o?.slot) ? o.slot : o?.flags?.challengeLost ? 'challenge' : SLOTS.includes(o?.mode) ? o.mode : 'normal');
 // v2 added six eras before 1392: older saves move forward by that many eras (levels are lifted on load, see quests.liftLevels);
 // v3 added 1940 in front of 1945, so a save in 1945 or the Korean War moves one era on
-export const SAVE_V = 10;
+export const SAVE_V = 11;
 const OLD_ERA_SHIFT = 6, ERA_1940 = 15;
 // v4 put 1905 between 1887 and 1919 (index 13), and opened the Korean War (v3 index 17) with the battle for Seoul
 const ERA_1905 = 13, WAR_V3 = 17, WAR_NEW_STEPS = 2;
@@ -405,12 +405,30 @@ function migrateV10(o) {
   move(o); move(o.koreaAt); move(o.worldAt);
   o.wander = null;
 }
+// v11 (1.44): two eras stand before the liberation in the Korean line (1945 Yalta, 1945 Potsdam; v10's 17 and 18 are
+// theirs now), so every place from the liberation on moves two eras on, and with it the flags of a missed legend met
+// there. 1636 has a last quest more (the lake guardians): a journey standing at that era's end has it still to do,
+// its gate shut again. The plan of missed legends is made again.
+const ERA_1945_V10 = 17, ERA_1636 = 9, MAIN_1636_V10 = 4;
+function migrateV11(o) {
+  const move = (p) => {
+    if (!p || !Number.isInteger(p.era)) return;
+    if (p.era >= ERA_1945_V10) p.era += 2;
+    else if (p.era === ERA_1636 && p.step >= MAIN_1636_V10) { p.step = MAIN_1636_V10; p.eraClear = false; }
+  };
+  move(o); move(o.koreaAt); move(o.worldAt);
+  const met = Object.keys(o.flags || {}).map((k) => /^(wander_\d+_)(\d+)$/.exec(k)).filter((m) => m && +m[2] >= ERA_1945_V10).map((m) => [m[0], m[1] + (+m[2] + 2), o.flags[m[0]]]);
+  for (const [k] of met) delete o.flags[k];
+  for (const [, k, v] of met) o.flags[k] = v;
+  o.wander = null;
+}
 // A save as stored is also read without being loaded: the title's lists (its year, its ★), the town warmed up behind
 // the title, the cloud's panel. One from before 1.43 has its places moved for them here, once (V10; its text stays
 // as it is, and parseSave then leaves the places alone)
-const V10 = Symbol('v10');
+const V10 = Symbol('v10'), V11 = Symbol('v11');
 function current(o) {
   if (o && !o[V10] && Number.isInteger(o.v) && o.v >= 3 && o.v < 10) { migrateV10(o); o[V10] = true; }
+  if (o && !o[V11] && Number.isInteger(o.v) && o.v >= 3 && o.v < 11) { migrateV11(o); o[V11] = true; } // (1.44, after V10's)
   return o;
 }
 // party: [leader, partner, optional recruit]; roster: recruits waiting in town. over: a Challenge lost on a version up to
@@ -551,6 +569,7 @@ export function parseSave(o, eras = Infinity) {
   if (v < 7) migrateV7([...party, ...roster]);
   if (v < 8) migrateV8(s);
   if (v < 10 && !o[V10]) migrateV10(s);
+  if (v < 11 && !o[V11]) migrateV11(s);
   // v9 (1.13): the ending waits for Kyurem too. 1.13 and 1.14 marked a journey that had opened it with Arceus alone
   // (flags.oldEnding) and let it keep that ending; since 1.15 every journey needs Kyurem (quests.js endingOpen)
   if (isObj(s.flags)) delete s.flags.oldEnding;

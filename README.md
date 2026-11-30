@@ -121,22 +121,24 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 |---|---|---|---|---|
 | 612 | 살수대첩 | 평양성 / 살수 나루 | 요동 들판, 살수(해전) | 성원숭, 메깅 |
 | 660 | 황산벌 전투 | 사비성 / 웅진성 | 황산벌, 부소산성, 평양성(668, 고구려 최후의 전투) | 켄타로스, 나인테일, 보스로라 |
-| 676 | 나당 전쟁 | 서라벌 / 감포 바닷가 | 매소성, 기벌포(해전) | **썬더**, 킹크랩 · 루기아(선택) |
+| 676 | 나당 전쟁 | 서라벌 / 감포 바닷가 | 매소성, 기벌포(해전) | **썬더**, 킹크랩 · 킹드라(대왕암, 선택) |
 | 1019 | 귀주대첩 | 개경 / 서경 | 흥화진 냇물(해전), 귀주 벌판 | 대짱이, **앤테이** |
 | 1232 | 대몽 항쟁 | 강도(강화) / 충주성 | 처인성, 황룡사 | 프테라, **파이어** |
 | 1388 | 위화도 회군 | 개경 · 고려 말 / 남원 운봉 | 진포(해전), 황산, 위화도 | 대포무노, 다탱구, **프리져** |
 | 1392 | 조선 건국 | 한양 / 개경 · 옛 도읍 | 인왕산 숲길 | **라이코** |
 | 1443 | 훈민정음 | 한양 · 집현전 | 집현전 서고 | **칠색조** |
-| 1592 | 임진왜란 | 여수 · 전라좌수영 / 한산도 통제영 | 한산도 · 울돌목 · 노량 (모두 해전) | 갸라도스 · 아그놈(전라 우수영, 선택) |
-| 1636 | 병자호란 | 남한산성 / 강화도 | 눈보라 산길 | 맘모꾸리 · 스이쿤(얼음 신전, 선택) |
-| 1794 | 수원 화성 | 수원 화성 | 숙지산 채석장 | 거대코뿌리 · 유크시(규장각, 선택) |
+| 1592 | 임진왜란 | 여수 · 전라좌수영 / 한산도 통제영 | 한산도 · 울돌목 · 노량 (모두 해전) | 갸라도스 · 루기아(전라 우수영, 선택: 칠색조가 동료가 된 뒤에만) |
+| 1636 | 병자호란 | 남한산성 / 강화도 | 눈보라 산길, **얼어붙은 송파 나루(마지막 퀘스트)** | 맘모꾸리, **아그놈 + 유크시(한꺼번에) → 엠라이트** · 스이쿤(얼음 신전, 선택) |
+| 1794 | 수원 화성 | 수원 화성 | 숙지산 채석장 | 거대코뿌리 |
 | 1866 | 병인양요 · 신미양요 | 강화도 | 정족산성, 광성보 | **가디안**, 자포코일 · 크레세리아(선택) |
 | 1887 | 대한제국 | 한성 / 제물포 항구 | 건청궁 발전소 | 에레키블, **메타그로스** · 지라치(선택) |
 | 1905 | 을사늑약 | 한성(1905) | 경운궁 중명전 · 헤이그 특사(이야기) | **뮤츠**(2페이즈) |
-| 1919 | 3·1 운동 | 경성 / 아우내 장터 | 경성 뒷골목 | **디아루가** · 엠라이트(탑골 공원, 선택) |
+| 1919 | 3·1 운동 | 경성 / 아우내 장터 | 경성 뒷골목 | **디아루가** |
 | 1920 | 독립군 | 독립군 기지(만주) / 용정 | 청산리 골짜기 | 핫삼 · 히드런(선택) |
 | 1940 | 민족 말살 통치 | 경성(1940) / 충칭 · 임시정부 | 반전세계 | **기라티나** |
-| 1945 | 광복 | 서울 | 시간의 틈 · 얄타·포츠담 회담과 분단(이야기) · 진영 선택 | **펄기아** |
+| 1945 2월 | 얄타 회담 | 경성(1945 겨울) | 공출 창고, **마을의 강철 거인(마지막 퀘스트)** | 보스로라, **레지스틸 + 레지락(한꺼번에) → 레지아이스** |
+| 1945 7월 | 포츠담 선언 | 청진(1945 여름) | 개마고원 산길, **선단신전(마지막 퀘스트)** | 링곰, **레지기가스** |
+| 1945 | 광복 | 서울 | 시간의 틈 · 분단(이야기) · 진영 선택 | **펄기아** |
 | 1950 | 한국 전쟁 | 진영에 따라 다름 | 서울 시가전, 낙동강, 해전, 장진호, 판문점 | 그란돈/가이오가, **한카리아스**, **보만다** |
 | 1979 | 10·26과 12·12 | 서울(1979) | 12월 12일 밤의 서울(마을 전투), 청계천 판자촌 | **다크라이** |
 | 1988 | 서울 올림픽 | 서울(1988) | 한강 성화 봉송로, **하늘기둥(1988년의 마지막 퀘스트)** | **레쿠쟈 → 테오키스** |
@@ -320,6 +322,17 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 - 방장의 화면과 소리가 친구에게 실시간으로 전송됩니다. 던전에서는 친구가 파트너(P2)와 세 번째 동료(P3)를 직접 조종합니다 (방향키 이동: 누르고 있으면 계속 걷습니다, Z 공격, QWER 기술, A 쉬기). 소리는 각자 **소리** 버튼으로 끄고 켭니다. 최대 2명까지 참가할 수 있습니다.
 - 친구가 나가면 그 포켓몬은 다시 자동으로 움직입니다. 저장은 방장의 게임에만 남습니다.
 - WebRTC(PeerJS 공개 서버)로 연결하므로 두 사람 모두 인터넷이 필요합니다. 회사·학교처럼 방화벽이 강한 네트워크에서는 연결이 안 될 수 있습니다.
+
+### 바뀐 점 (1.44)
+
+- **일반 보스 체력 +20%**: 전설도 600족도 아닌 보스의 체력이 20% 늘었습니다. 해전의 보스는 그대로입니다.
+- **해전은 3층까지**: 한국 이야기의 해전은 모두 3층이고(한산도 · 울돌목 · 노량이 4층에서 3층으로), 3층에서는 메인 퀘스트가 아닐 때도 언제나 보스를 만납니다.
+- **뮤츠**: 각성(2페이즈)한 뒤의 **사이코브레이크**는 예고 칸 없이 가장 멀리 있는 동료에게 날아가 반드시 맞습니다(체력 85% · 65% · 40% · 20%에서 한 번씩). 각성한 뮤츠의 체력이 절반 아래로 내려가면 한마디를 하고 **자기재생**으로 잃은 체력의 30%를 한 번 되찾습니다. 1페이즈에서는 사이코브레이크를 쓰지 않습니다.
+- **1636 병자호란의 마지막 퀘스트**: 얼어붙은 송파 나루(3층)의 1층은 보통 층이고, 2층에서 **아그놈과 유크시를 한꺼번에** 상대합니다(둘 다 능력 10% 낮음). 둘을 진정시키면 3층에서 **엠라이트**(체력 20% 높음)가 기다립니다. 셋 다 동료가 될 수 있고, 예전 자리(전라 우수영 · 규장각 · 탑골 공원)에는 더 나오지 않습니다.
+- **새 시대 2개: 1945 얄타 회담 · 1945 포츠담 선언** (1940년과 광복 사이, 꽃잎 24장): 얄타에서는 마을의 강철 거인에게 말을 걸면 1층(보통 층)을 지나 2층에서 **레지스틸과 레지락이 한꺼번에** 깨어나고, 둘이 쓰러진 자리에 능력이 20% 높은 **레지아이스**가 이어서 나타납니다. 포츠담에서는 레지락 · 레지아이스 · 레지스틸을 팀에 넣고 선단신전에 가서 **레지기가스**를 만나는 것이 마지막 퀘스트입니다. 그때 동료가 되지 않은 거인에게는 예전처럼 다시 도전할 수 있습니다. 레지의 장소는 모두 2층에서 보스를 만납니다(마을의 강철 거인도 1층에서 2층으로).
+- **루기아는 칠색조 다음에**: 676년 대왕암에 나오던 루기아는 1592년 전라 우수영으로 옮겼고, **칠색조가 동료가 된 뒤에만** 나타납니다. 대왕암은 킹드라가 지킵니다.
+- **명예의 전당 순위표**: 엔딩을 처음 보면 이름(ID)을 적어 순위표에 올립니다. 난이도가 높은 순, 같은 난이도에서는 엔딩까지 걸린 시간이 짧은 순입니다. 욕설이 들어간 이름은 쓸 수 없습니다. 타이틀 메뉴의 **명예의 전당**에서 언제든 볼 수 있습니다. 순위표는 이 기기에 저장된 기록입니다(다른 사람과 공유되는 온라인 순위표는 아닙니다).
+- **이전 기록**: 1.43까지의 기록은 그대로 이어집니다. 광복 이후와 세계 시대에 있던 기록은 같은 시대에서 이어지고, 1636년을 끝낸 채 서 있던 기록은 새 마지막 퀘스트부터 이어집니다. 이미 지나간 시대의 세 호수의 신과 레지는 예전처럼 다음 시대에 다시 나타나거나 광복 이후의 곁가지 장소에서 만날 수 있습니다.
 
 ### 바뀐 점 (1.43)
 
@@ -642,7 +655,7 @@ docs/screenshots/       README 스크린샷
 
 ## English
 
-**Pokémon Joseon Time Travel** is an unofficial, non-commercial Mystery Dungeon-style fan game. With Celebi, you travel through twenty-two eras of Korean history, from Goguryeo's Battle of Salsu (612) to the foreign-exchange crisis of 1997, and win back the twenty-two petals of the Flower of Time. After liberation (1945) a separate **world line** opens: 21 eras of world history, from the Convention of Peking (1860) to the end of the Second World War, set in the real towns of Pokémon Black.
+**Pokémon Joseon Time Travel** is an unofficial, non-commercial Mystery Dungeon-style fan game. With Celebi, you travel through twenty-four eras of Korean history, from Goguryeo's Battle of Salsu (612) to the foreign-exchange crisis of 1997, and win back the twenty-four petals of the Flower of Time. After liberation (1945) a separate **world line** opens: 21 eras of world history, from the Convention of Peking (1860) to the end of the Second World War, set in the real towns of Pokémon Black.
 
 - **Play**: https://joseon-poke-timetravel.netlify.app or https://jbh99.github.io/joseon-poke-timetravel/ in a desktop browser (phones get on-screen buttons). The **English / 한국어** button switches the language live.
 - **Controls**:
@@ -655,6 +668,7 @@ docs/screenshots/       README 스크린샷
   - The First World War: 1914 Sarajevo (Nacrene City): Scolipede, **Shaymin** · 1914 the Marne, Paris (Nimbasa City): **Keldeo**, **Shaymin** · 1915 Gallipoli (Nuvema Town): **Manaphy**, Gigalith · 1916 Verdun and the Somme (Icirrus City): **Cobalion** (two phases), **Genesect** · 1916 Jutland, Scapa Flow (Driftveil City): **Tornadus** (Therian Forme), Chandelure · 1918 the Armistice, Compiègne (Accumula Town): **Virizion** (two phases), **Victini**, **Mew** (optional) · 1919 the Paris Peace Conference, Versailles (Striaton City): **Meloetta**, **Shaymin**.
   - The Second World War: 1939 Danzig (Nacrene City): Emboar, **Cobalion** (two phases) · 1940 Dunkirk (Driftveil City): Sawk, **Keldeo** (two phases), **Phione** (optional) · 1940 the Blitz, London (Mistralton City): **Tornadus** (Therian Forme), and **Reshiram** in a town battle, rising twice · 1941 Moscow (Opelucid City): **Landorus** (Therian Forme), Darmanitan (two phases) · 1942 Pearl Harbor and Midway, Honolulu (Undella Town): **Manaphy**, Volcarona (two phases) · 1942 Leningrad (Nacrene City): Haxorus, **Meloetta** (two phases) · 1942 El Alamein, Alexandria (Undella Town): **Landorus** (Therian Forme), **Victini** (two phases) · 1943 Stalingrad and Kursk (Icirrus City): **Terrakion** (two phases), **Genesect** (two phases) · 1944 Normandy (Nuvema Town): **Zekrom**, rising twice, Samurott · 1944 Leyte Gulf, Tacloban (Undella Town): **Thundurus** (Therian Forme), **Manaphy** · 1945 Berlin (Lacunosa Town): Hydreigon, and the last quest, **Kyurem** in three phases (Black and White Kyurem).
 - **Features**:
+  - 1.44: ordinary bosses (neither legends nor the 600-total lines) have 20% more HP, naval battles' aside. The Korean line's naval battles are all three floors deep and meet their boss on the third on every run. Awakened Mewtwo's Psystrike flies at the companion farthest away and cannot be dodged, and below half HP it uses Recover once for 30% of the HP it has lost. 1636 ends with a new last quest: Azelf and Uxie at once (stats 10% lower), then Mesprit (20% more HP); they no longer wait in their old lairs. Two new eras stand before the liberation, 1945 Yalta and 1945 Potsdam (twenty-four eras): Yalta's last quest is Registeel and Regirock at once, then Regice (20% stronger); Potsdam's is Regigigas in Snowpoint Temple, with the three in the team. Lugia moves from 676 to 1592 and appears only once Ho-Oh has joined. A Hall of Fame table (this device's records) ranks finished journeys by difficulty, then by time, under a name the player types; names that curse are refused. Saves from 1.43 carry on in the same era.
   - 1.43: the Korean line goes on to 1997. Two new eras follow 1979: 1988, the Seoul Olympics, whose last quest is the Sky Pillar (Rayquaza, then Deoxys; it no longer rises after 1950's battle for Seoul and stands nowhere before 1988), and 1997, the foreign-exchange crisis, where Mt. Coronet and Arceus (1979's last quest up to 1.42) end the story; the Boss Tower moves there too. The ending still needs Arceus and Kyurem. Saves from 1.42 carry on: a place on the world line stays in its era, and a journey that stood before Mt. Coronet or had met Arceus stands at 1979's end with the gate open. A notice points out Latias and Latios once, in the first town where they wait.
   - 1.42: the Challenge mode is taken out. Three difficulties are left; a journey started as a Challenge stays on the Continue list as "Old Challenge" and plays on as an ordinary Normal journey (one saved inside a dungeon run goes on from its last town), and one already lost stays ended. Fixed: starting a difficulty over while its last save was not in the cloud yet brought the older cloud copy back; a recruit who joined as the last of the team fell did not stop the run's loss; the petal's Exp. arrived after the autosave; the 1920 spy hunt's suspects were missing until the base was entered anew; a naval battle with no Water type of your own set out without asking.
   - 1.41: a boss no longer announces a blast with no tile at all (and leaves itself open for it) when the one teammate in reach cannot be marked and the others stand far off; the run's result is told also when the town's arrival save is written while it is still going up.

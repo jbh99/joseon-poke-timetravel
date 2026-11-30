@@ -1,7 +1,7 @@
 // Core: canvas, input, assets, UI drawing, dialogue, scene stack.
 export const VW = 480, VH = 270, TILE = 24;
 // the game's version (a bug report would name it, report.js): goes up with versionName in mobile/android/app/build.gradle
-export const VERSION = '1.43';
+export const VERSION = '1.44';
 // G.W: how wide the world is drawn, in game pixels. VW everywhere but on a touch screen wider than 16:9, where the
 // field runs on under the button column to the screen's edge (1.28; fit below). The UI keeps to the left VW of it.
 export const G = { S: 2, W: VW, time: 0, real: 0, dt: 0, speed: 1, scene: null, overlays: [], touchL: 0 };
@@ -169,7 +169,7 @@ addEventListener('blur', () => { input.down.clear(); input.repeatAt = {}; });
 // a co-op guest, who watches the host's game (G.guest, netui.js). Whoever opens or closes one says so here (1.31: each
 // wrote G.paused itself, and a guest closing the guide or the cloud panel set its own game going under the host's
 // picture, every press played twice)
-const PANELS = ['guide', 'mp', 'cloud', 'report', 'ask'];
+const PANELS = ['guide', 'mp', 'cloud', 'report', 'ask', 'hof'];
 export function repause() { G.paused = !!G.guest || PANELS.some((id) => { const el = document.getElementById(id); return !!el && !el.hidden; }); }
 const press = (k) => { if (G.paused || G.menuOpen) return; if (!input.down.has(k)) input.pressed.add(k); input.down.add(k); }; // the guide, the search box or a phone's Menu panel is open
 // keeps a finger's pointer on the control it started on; capture can be refused (the pointer already ended), which is harmless

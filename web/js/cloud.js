@@ -344,7 +344,8 @@ const current = () => st.choice?.slot || playing() || saves()[0]?.slot || 'norma
 // the save that went further (era, then time played) is the one offered first
 // (a copy's era as this version counts them: one written before 1.43 says nothing of its version, and its world eras
 // stand two further on now, game.js migrateV10)
-function eraOf(m) { return +m.era + (!m.v && +m.era >= 20 ? 2 : 0); }
+// (and one from before 1.44, v 10 or none, has everything from the liberation on two eras further again: migrateV11)
+function eraOf(m) { const a = +m.era + (!m.v && +m.era >= 20 ? 2 : 0); return a + ((+m.v || 10) < 11 && a >= 17 ? 2 : 0); }
 const ahead = (a, b) => eraOf(a) - eraOf(b) || +a.playtime - +b.playtime;
 function say(msg) { st.msg = msg; }
 function explain(e) {

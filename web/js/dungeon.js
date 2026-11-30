@@ -4,7 +4,7 @@ import { playBgm, sfx, cry, jingle } from './audio.js';
 import { S, DEX, Mon, useMove, expGain, typeMult, addItem, ITEMS, STATUS_NAME, STAT_NAME, TYPE_COLORS, recruit, ROSTER_MAX, LEGENDS, PSEUDO, mode, save, moveDesc, moveReach, dexMark, PHYS_REACH, LINE_REACH, BASIC_REACH, isArea, HEAL_MOVE, statOf, roomLeft } from './game.js';
 import { QITEMS, TELE_TUT, ERAS, KOREA_LAST } from './content.js';
 import { SP_SIG, SP_BGM } from './content_k.js';
-import { era, mainStep, activeSides, noteKill, lines, gainExpFor, shareExp, itemMenu, partyMenu, questMenu, settingsMenu, quitItem, wanderBoss, foeLevels, crewLevel, lairDone, spyTick, midWaiting } from './quests.js';
+import { era, mainStep, activeSides, noteKill, lines, gainExpFor, shareExp, itemMenu, partyMenu, questMenu, settingsMenu, quitItem, wanderBoss, foeLevels, crewLevel, lairDone, spyTick, midWaiting, waits } from './quests.js';
 import { drawMon, monHead, Town, PEARL, objInView } from './town.js';
 import { tr, iga } from './i18n.js';
 import { openPokedex } from './pokedex.js';
@@ -19,15 +19,17 @@ const faceName = (d) => (d[0] > 0 ? 'right' : d[0] < 0 ? 'left' : null);
 const RECRUIT_RATE = 0.35; // wild Pokémon asking to join after fainting (shiny: 70%; legendaries: always)
 // Boss tiers. Legends (birds, lake trio, Lugia, the Sinnoh legends...) are a tier above: +3 levels, 3.2x HP, harder hits,
 // bigger telegraphed blasts, shorter openings and a second blast phase. The 600-total lines (Garchomp, Salamence, Metagross,
-// Tyranitar, Dragonite) fight at 85% of the legend tier. From 1200 on, ordinary bosses carry 30% more HP.
+// Tyranitar, Dragonite) fight at 85% of the legend tier. From 1200 on, ordinary bosses carry 30% more HP, and since
+// 1.44 every ordinary boss ashore a fifth more again (ORDINARY_HP; a naval battle's stays as it was).
 // The final boss sets its own numbers.
 const LEGEND_TIER = { up: 3, hp: 3.2, atk: 1.2, cap: 0.38, blast: 1.25, stagger: 1, phase2: true };
 const PSEUDO_TIER = { up: 2, hp: 3.2 * 0.85, atk: 1.2 * 0.85, cap: 0.38 * 0.85, blast: 1.25 * 0.85, stagger: 1, phase2: true };
-function bossTier(b) {
+const ORDINARY_HP = 1.2;
+function bossTier(b, d) {
   if (b.final) return { up: 0, hp: 1, atk: 1, cap: 0.3, blast: 1, stagger: 2 };
   if (LEGENDS.has(b.sp)) return LEGEND_TIER;
   if (PSEUDO.has(b.sp) || b.pseudo) return PSEUDO_TIER; // b.pseudo: a world quest's strong boss in a 600-total line's place (1.25)
-  return { up: 0, hp: era().year >= 1200 ? 1.3 : 1, atk: 1, cap: 0.3, blast: 1, stagger: 2 };
+  return { up: 0, hp: (era().year >= 1200 ? 1.3 : 1) * (d?.water ? 1 : ORDINARY_HP), atk: 1, cap: 0.3, blast: 1, stagger: 2 };
 }
 // a boss's battle music: its species' own where the games have one (content_k.js SP_BGM), else its fight's
 const bossBgm = (b) => SP_BGM[b.sp] || b.bgm || 'ba_gym';
@@ -151,7 +153,11 @@ export class Dungeon {
     if (def.water) this.boardCrew(o.crew); // first: the foes' levels go by the crew, a returning legend's as well
     this.wander = wanderBoss(dId); // a legend missed in an earlier era, waiting on the last floor (where no other boss waits)
     // a run of stages starts at the first one still to beat (the finale's guardians stay beaten)
-    this.floor = this.startFloor = o.floor || 1 + Math.max(0, (def.stages || []).findIndex((st) => !(st.flag && S.flags[st.flag])));
+    // (a stage that is an ordinary floor, st.wild, 1.44: the way to the bosses of the stage after it, walked whenever
+    // those are still to beat)
+    let first = Math.max(0, (def.stages || []).findIndex((st) => !st.wild && !(st.flag && S.flags[st.flag])));
+    while (first > 0 && def.stages[first - 1].wild) first--;
+    this.floor = this.startFloor = o.floor || 1 + first;
     this.msgs = [];
     this.pops = [];
     this.queue = [];
@@ -211,15 +217,19 @@ export class Dungeon {
     // a lair keeps its legend until it has joined; a legend's lair that is the story's own quest (Meloetta, Victini,
     // Genesect, Zekrom) has it on the story run whatever came before (1.20: the first three are met in an earlier quest
     // too, where they may have joined already; then they fight again without offering to join, content_wboss.js once)
-    if (d.legend) return d.boss && this.floor === d.floors && (this.main || !lairDone(this.dId)) ? [d.boss] : [];
+    // (a keeper that follows another legend, Lugia after Ho-Oh, is not there before that one has joined: quests.js waits)
+    if (d.legend) return d.boss && !waits(d.boss) && this.floor === d.floors && (this.main || !lairDone(this.dId)) ? [d.boss] : [];
     if (this.wander && this.floor === this.def.floors) return [this.wander];
+    // a naval battle of the Korean line meets its boss on the last floor (the third) on every run, the story's or not (1.44)
+    if (d.water && d.boss && S.era <= KOREA_LAST && this.floor === d.floors) return [d.boss];
     if (!this.main) return d.mid && this.floor === d.mid.floor && midWaiting(this.dId) ? [d.mid] : [];
     return d.boss && this.floor === d.floors ? [d.boss] : [];
   }
   get bossDef() { return this.bossDefs[0] || null; }
   get bossFloor() { return !!this.bossDef; }
   // a dungeon made of fixed stages (the Arceus finale, the Boss Tower): what this floor is
-  get stage() { return this.def.stages?.[this.floor - 1] || null; }
+  // (st.wild, 1.44: an ordinary floor of wild Pokémon before a stage's bosses, built and played like any other floor)
+  get stage() { const st = this.def.stages?.[this.floor - 1]; return st && !st.wild ? st : null; }
   get title() { return this.stage?.name ? `${this.def.name} · ${this.stage.name}` : this.def.name; }
 
   // ---------------------------------------------------------------- generation
@@ -341,7 +351,7 @@ export class Dungeon {
   // (b.wander) fights at exactly its new dungeon's level. The second of a pair charges its first blast later.
   spawnBoss(b, [x, y], i = 0) {
     const avg = Math.round((S.party[0].lv + S.party[1].lv) / 2);
-    const t = bossTier(b), [, top, scaled] = foeLevels(this.def), up = b.wander ? 0 : t.up;
+    const t = bossTier(b, this.def), [, top, scaled] = foeLevels(this.def), up = b.wander ? 0 : t.up;
     let lv = b.wander ? b.lv : clamp(avg + (b.lvUp ?? 2) + up, (b.lvMin ?? b.lv - 5) + up, b.lv + up) + mode().lv;
     if (scaled && !b.wander) lv = Math.max(lv, top + up);
     if (this.def.water && !b.wander) lv = top; // a naval battle's boss stands where its foes do, above the crew (1.18)
@@ -1234,6 +1244,11 @@ export class Dungeon {
       this.msg(c.msg, COL.red);
       if (c.line) say(lines(c.line));
     }, 0.5);
+    if (c.heal) { // Recover (1.44, Awakened Mewtwo below half): once, a share of the HP it has lost
+      const n = Math.round((e.mon.maxhp - e.mon.hp) * c.heal);
+      e.mon.hp = Math.min(e.mon.maxhp, e.mon.hp + n);
+      this.step(() => { sfx('heal'); this.pop(e, `+${n}`, COL.green); this.msg(tr(`${e.mon.name}이(가) 자기재생으로 HP를 ${n} 회복했다!`, `${e.mon.name} used Recover and regained ${n} HP!`), COL.red); }, 0.5);
+    }
     // minions are weaker than the floor's regular foes; a phase without its own (summonSp) calls the dungeon's, and a
     // dungeon with none (the finale, the Boss Tower) has nobody to call
     const pool = c.summonSp || this.def.mons || [];
@@ -1476,6 +1491,21 @@ export class Dungeon {
         }
       }), beside()));
       return sg.tell ? tell(...sg.tell(m.name)) : tell(`${m.name}의 ${sg.name}! 땅이 갈라지며 바위 칼날이 솟아오르려 한다!`, `${m.name}'s ${sg.name}! The ground splits as stone blades rise!`);
+    }
+    if (sg.kind === 'chase') { // Psystrike (1.44): it flies at whoever of the team stands farthest from it and strikes at once: no tile to step off
+      const far = (a) => Math.max(Math.abs(a.x - e.x), Math.abs(a.y - e.y));
+      const own = team.filter((a) => !a.army), pool = own.length ? own : team;
+      if (!pool.length) return;
+      const t = pool.reduce((a, b) => (far(b) > far(a) ? b : a));
+      tell(`${m.name}의 ${sg.name}! 가장 멀리 있는 ${t.mon.name}에게 날아든다! 피할 수 없다!`, `${m.name}'s ${sg.name}! It flies at ${t.mon.name}, the farthest away! There is no dodging it!`);
+      this.step(() => {
+        if (!t.alive || !e.alive) return;
+        if (far(t) > 1) { const [nx, ny] = this.freeNear(t.x, t.y); if (nx !== t.x || ny !== t.y) { e.x = nx; e.y = ny; } }
+        e.face = [Math.sign(t.x - e.x), Math.sign(t.y - e.y) || 1];
+        this.shake = 0.5; this.boltsAt([t.y * W + t.x]);
+        this.hitNow(t, e, pow, sg.name, null, null, TYPE_COLORS[sg.type]);
+      }, 0.45);
+      return;
     }
     if (sg.kind === 'pulse') { // waves in all eight directions, from the ring around it outward
       blast(() => this.sigTiles(e, (add) => { for (const [dx, dy] of DIRS8) for (let i = 2; i < 16; i++) add(e.x + dx * i, e.y + dy * i); }));
@@ -1762,13 +1792,20 @@ export class Dungeon {
     this.stageDone = true;
     this.flames.clear(); this.drops = []; // the fire goes out with the one that lit it
     playBgm(b.tele ? 'win_poke' : 'win_gym', 0.3);
-    const coming = b.next && !S.flags['got_' + b.next.sp]; // decided once, so what it says and who comes down agree
+    const coming = b.next && (b.next.always || !S.flags['got_' + b.next.sp]); // decided once, so what it says and who comes down agree
     await say(lines((b.next && !coming ? b.afterAlone : b.after) || []));
     if (mid) S.flags['mid_' + this.dId] = true;
     if (this.def.legend) S.flags['legend_' + this.dId] = true;
     if (b.wander) S.flags[`wander_${b.sp}_${S.era}`] = true; // met in this era; if it stays behind again, it moves on to the next
     if (st?.flag) S.flags[st.flag] = true;
     await this.prize();
+    // the other of a pair, fallen before this one (1.44; the Boss Tower's pairs say nothing and never join): its words,
+    // and its wish to come along, in the order they fell
+    for (const o of this.bosses) if (o !== e && !o.alive) {
+      await say(lines(o.def.after || []));
+      if (o.def.joinMoves) o.mon.moves = o.def.joinMoves.map((id) => ({ id }));
+      if (!o.def.noJoin) await this.offerRecruit(o.mon, o.def.join);
+    }
     if (b.joinMoves) e.mon.moves = b.joinMoves.map((id) => ({ id })); // it comes with the moves it was holding back
     if (!b.noJoin) await this.offerRecruit(e.mon, b.join);
     const J = this.def.battle?.join; // a town battle won: the side's own legend asks to come along, with its orb
@@ -1800,7 +1837,7 @@ export class Dungeon {
     this.stageDone = false;
     this.bosses = [this.spawnBoss(b, this.nearestOpen(e.x, e.y))];
     this.boss = this.bosses[0];
-    this.bossIntro = true;
+    this.bossIntro = true; this.keeperUp = true; // (its own words, not the stage's: update)
     this.lightFx = { t: 1 }; this.shake = 0.6; sfx('heal');
     this.msg(tr('모두의 HP와 PP가 회복되었다!', "Everyone's HP and PP are restored!"), COL.green);
   }
@@ -1992,7 +2029,8 @@ export class Dungeon {
       this.bossIntro = false; this.latch = null; this.tapDir = null; this.restTap = false;
       const b = this.boss.def;
       playBgm(bossBgm(b), 0.4); cry(b.sp);
-      const L = lines(this.stage?.say || b.say || []); // a Boss Tower floor introduces its pair in its own words
+      const L = lines((this.keeperUp ? null : this.stage?.say) || b.say || []); // a Boss Tower floor introduces its pair in its own words
+      this.keeperUp = false;
       if (this.boss.teleSet && !S.flags.teleTut) { S.flags.teleTut = true; L.push(...lines(TELE_TUT)); }
       say(L);
       return;

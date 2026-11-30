@@ -56,9 +56,15 @@ export function lairDone(dId) {
 // run), but never a place that holds a legend of its own: no map shows two. The plan is fixed when the era is first
 // entered, so a legend keeps its dungeon all era; one met but left behind again moves on to the era after (as does one
 // that found no free place).
-const legendBosses = (d) => [d.mid, d.boss].filter((b) => b && LEGENDS.has(b.sp) && !b.final && !b.noWander);
+// (a stage's legends too, 1.44: the lake guardians of 1636's last quest; never the Boss Tower's. `base`: the legend as it
+// fights anywhere else, where a quest gives it other numbers)
+const stageBosses = (d) => (d.tower ? [] : (d.stages || []).flatMap((st) => [].concat(st.bosses || st.boss || [])));
+const legendBosses = (d) => [d.mid, d.boss, ...stageBosses(d)].filter((b) => b && LEGENDS.has(b.sp) && !b.final && !b.noWander).map((b) => b.base || b);
 const holdsLegend = (d) => !!d.legend || !!d.stages || [d.mid, d.boss].some((b) => b && LEGENDS.has(b.sp)); // a lair's keeper, legend or not, holds its last floor
 const joined = (sp) => S.flags['got_' + sp] || [...S.party, ...(S.homeParty || []), ...S.roster].some((m) => m.sp === sp);
+// a legend that shows itself only once another has joined (b.follows; 1.44: Lugia after Ho-Oh): until then it is neither
+// in its lair nor missed
+export const waits = (b) => !!b?.follows && !joined(b.follows);
 // Every world era comes after all the Korean ones in ERAS, so a lower index does not put a Korean era behind the team. On the
 // world line the eras it has not reached yet, and the one it walked out of with quests left (the Time Gate is open from 1945
 // on, 1.26), are still ahead, and a legend of theirs has not been missed (1.27)
@@ -70,7 +76,7 @@ function wanderPlan() {
   if (S.wander?.era === S.era) return S.wander.at;
   const e = era(), missed = [], seen = new Set();
   for (let i = 0; i < S.era; i++) if (!stillAhead(i)) for (const d of Object.values(ERAS[i].dungeons)) for (const b of legendBosses(d)) {
-    if (!seen.has(b.sp) && !joined(b.sp)) missed.push(b.sp);
+    if (!seen.has(b.sp) && !joined(b.sp) && !waits(b)) missed.push(b.sp);
     seen.add(b.sp);
   }
   const story = (id) => e.main.some((s) => s.do === 'dungeon' && s.d === id);
@@ -107,9 +113,9 @@ export function wanderBoss(dId) {
 // (Tyranitar keeps White Horse Hill as a lair, but it is no legend).
 export function legendsAt(dId) {
   const d = era().dungeons[dId], out = [];
-  if (d.legend) { if (!lairDone(dId) && LEGENDS.has(d.boss.sp)) out.push(d.boss.sp); return out; }
+  if (d.legend) { if (d.boss && !lairDone(dId) && LEGENDS.has(d.boss.sp) && !waits(d.boss)) out.push(d.boss.sp); return out; }
   if (d.tower) return out; // the Boss Tower's legends are there every visit
-  if (d.stages) return d.stages.filter((st) => st.boss && !(st.flag && S.flags[st.flag])).map((st) => st.boss.sp); // the finale's still to beat
+  if (d.stages) return d.stages.filter((st) => !(st.flag && S.flags[st.flag])).flatMap((st) => [].concat(st.bosses || st.boss || [])).map((b) => b.sp); // the finale's still to beat
   const w = wanderAt(dId);
   if (w) out.push(w);
   if (d.mid && LEGENDS.has(d.mid.sp) && !S.flags['mid_' + dId]) out.push(d.mid.sp); // met on a visit after the story run

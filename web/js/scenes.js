@@ -8,6 +8,7 @@ import { drawMon, BLD, townPictures } from './town.js';
 import { tileSet, paintTerrain, iconPath } from './pmd.js';
 import { openPokedex } from './pokedex.js';
 import { tr, EN, LANG, setLang } from './i18n.js';
+import { openHof, pending } from './hof.js';
 
 // Backdrops are painted from PMD Blue Rescue Team chunk sets: a clearing ringed by the set's walls, a pond,
 // and Pokémon of the era wandering across it.
@@ -49,7 +50,8 @@ export class Title {
     if (this.reopen || (!this.started && (input.hit('ok') || input.hit('cancel') || input.tap(0, 0, VW, VH)))) {
       if (!this.reopen) sfx('confirm');
       this.started = true; this.reopen = false;
-      const items = [{ label: tr('새로운 여행', 'New journey'), fn: () => this.newGame() }, { label: 'Language / 언어', right: EN ? 'English' : '한국어', fn: () => setLang(EN ? 'ko' : 'en') }];
+      // (the Hall of Fame's table, 1.44: closing it opens this menu again)
+      const items = [{ label: tr('새로운 여행', 'New journey'), fn: () => this.newGame() }, { label: tr('명예의 전당', 'Hall of Fame'), fn: () => openHof({ onClose: () => { this.reopen = true; } }) }, { label: 'Language / 언어', right: EN ? 'English' : '한국어', fn: () => setLang(EN ? 'ko' : 'en') }];
       const list = saves();
       // one journey continues at once; several (one per difficulty) are picked from a list, the one played last on top
       // journeys put aside by a new one of their difficulty (1.20) can be played again
@@ -384,7 +386,10 @@ export class WorldMap {
       if (n.mark) return say([{ who: 'narr', text: `【${n.name}】 ${n.text}` }]);
       if (n.id === 'town' || n.town) return fadeTo(() => G.goTown(n.town || 1));
       const d = this.e.dungeons[n.d];
-      if (d.needs && !d.needs.every((sp) => S.party.some((m) => m.sp === sp))) return say([{ who: 'narr', text: d.needsText }]);
+      // (one of them that joined and was released since cannot be brought, and is not asked for: 1.44, where the
+      // temple is a story quest and must not be shut for good)
+      const gone = (sp) => !!S.flags['got_' + sp] && ![...S.party, ...S.roster].some((m) => m.sp === sp);
+      if (d.needs && !d.needs.every((sp) => S.party.some((m) => m.sp === sp) || gone(sp))) return say([{ who: 'narr', text: d.needsText }]);
       // the Boss Tower: from its first floor, or from above the highest floor cleared on an earlier visit
       const top = d.tower ? S.flags.towerTop || 0 : 0;
       if (top) return say([{ who: 'narr', text: tr(`${d.name} (${d.floors}층)에 들어갈까? 지난번에 ${top}층까지 올랐다.`, `Enter the ${d.name}? (${floorsEn(d.floors)}) Last time you cleared floor ${top}.`),
@@ -535,6 +540,7 @@ const hofX = (i) => VW / 2 + (i - (S.party.length - 1) / 2) * (S.party.length > 
 export class Ending {
   enter() {
     setPref('ended', true);
+    this.rec = pending(); // the Hall of Fame's line (hof.js, 1.44): the time played as the ending begins, for a journey not entered yet
     playBgm('ending', 1.5);
     tileSet(41); tileSet(33);
     this.t = 0; this.phase = 0;
@@ -560,12 +566,13 @@ export class Ending {
     this.t += dt;
     const go = input.hit('ok') || !!input.tap(0, 0, VW, VH);
     if (this.phase === 0 && (this.t > this.credits.length * 2.2 + 8 || go)) { this.phase = 1; this.t = 0; playBgm('halloffame'); S.party.forEach((m) => cry(m.sp)); }
-    else if (this.phase === 1 && this.t > 2 && go) fadeTo(() => setScene(new Title()));
+    // the Hall of Fame's table (hof.js, 1.44): a journey's first ending is asked its name there; closing it leads to the title
+    else if (this.phase === 1 && this.t > 2 && go) { this.phase = 2; openHof({ rec: this.rec, toTitle: true, onClose: () => fadeTo(() => setScene(new Title())) }); }
   }
   draw(c) {
     drawBackdrop(c, this.phase === 0 ? 41 : 33, this.phase === 0 ? 5 : 9, 1.05 + this.t * 0.002);
     c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(0, 0, G.W, VH);
-    if (this.phase === 1) S.party.forEach((m, i) => { const im = img(`poke/front/${m.sp}${m.shiny ? 's' : ''}.png`); if (ready(im)) c.drawImage(im, Math.floor(G.time * 2) % 2 * im.height, 0, im.height, im.height, hofX(i) - 48, 70, 96, 96); });
+    if (this.phase >= 1) S.party.forEach((m, i) => { const im = img(`poke/front/${m.sp}${m.shiny ? 's' : ''}.png`); if (ready(im)) c.drawImage(im, Math.floor(G.time * 2) % 2 * im.height, 0, im.height, im.height, hofX(i) - 48, 70, 96, 96); });
   }
   drawUI() {
     if (this.phase === 0) {
@@ -578,7 +585,7 @@ export class Ending {
       S.party.forEach((m, i) => { ui.text(`${m.name}  Lv.${m.lv}`, hofX(i), 176, { align: 'center', bold: true, color: '#fff', shadow: '#000' }); });
       const pt = Math.floor(S.playtime / 60);
       ui.text(tr(`플레이 시간 ${Math.floor(pt / 60)}시간 ${pt % 60}분`, `Play time ${Math.floor(pt / 60)}h ${pt % 60}m`), VW / 2, 210, { align: 'center', size: 9, color: '#fff', shadow: '#000' });
-      ui.text(tr('Z 타이틀로', 'Z to title'), VW / 2, 240, { align: 'center', size: 9, color: '#ddd', shadow: '#000' });
+      ui.text(tr('Z 순위표로', 'Z for the table'), VW / 2, 240, { align: 'center', size: 9, color: '#ddd', shadow: '#000' });
     }
   }
 }
