@@ -2,7 +2,7 @@
 import { G, VW, VH, TILE, img, ready, drawSeen, input, ui, COL, say, openMenu, toast, fade, fadeTo, setScene, clamp, choice, prefs, setPref, touchUI, held } from './core.js';
 import { playBgm, sfx, cry, jingle } from './audio.js';
 import { S, DEX, save, ITEMS, SHOP, addItem, takeItem, countItem, itemDef, FORMES, FORME_NORMAL, TMS, TMS5, tmPrice, tmFits, moveUsable } from './game.js';
-import { ERAS, QITEMS, CELEBI, KOREA_LAST, isWorld, WORLD_FROM } from './content.js';
+import { ERAS, QITEMS, CELEBI, KOREA_LAST, isWorld, LIBERATION } from './content.js';
 import { tr } from './i18n.js';
 import { openPokedex } from './pokedex.js';
 import { hasPmdSprite, pmdFailed, drawPmd, pmdDir, pmdTop, topRow, tileSet, paintTerrain, iconPath } from './pmd.js';
@@ -1109,6 +1109,9 @@ export class Town {
         const k = this.era.main.findIndex((s) => s.do === 'battle' && s.npc === npc.id);
         if (k >= 0 && S.step < k) return say([{ who: 'narr', text: tr('점자가 새겨진 강철 거인이 우뚝 서 있다. 아직은 깊이 잠들어 있는 듯하다.', 'A steel giant carved with braille stands tall. For now it seems fast asleep.') }]);
         if (k >= 0 && S.step === k) return onTalk(npc, this);
+        // (1.45: in that era the giant stays in town whoever has joined, so a fight lost to Regice can be started
+        // again; its quest done and Registeel with the team, it only stands there)
+        if (k >= 0 && S.flags['got_' + npc.sp]) return say([{ who: npc.sp, name: npc.name, text: tr('…삐빗. (강철 거인은 조용히 서서 마을을 지켜보고 있다. 이제 싸울 뜻은 없어 보인다.)', '...Beep. (The steel giant stands quietly, watching over the town. It no longer means to fight.)') }]);
         return this.regiTalk(npc);
       }
       if (npc.role === 'lati') return this.latiTalk();
@@ -1190,8 +1193,9 @@ export class Town {
     c.moveTo(x - 6, y - 6); c.lineTo(x - 2, y - 10); c.lineTo(x + 3, y - 8); c.moveTo(x - 2, y - 10); c.lineTo(x - 1, y - 14); c.moveTo(x + 3, y - 8); c.lineTo(x + 7, y - 11);
     c.stroke();
   }
-  // from 1945 on the way between Korea and the world stays open, this era's quests done or not (1.26)
-  get crossing() { return isWorld() || this.era.year >= WORLD_FROM; }
+  // from the liberation on the way between Korea and the world stays open, this era's quests done or not (1.26;
+  // 1.45: Yalta and Potsdam, 1945 too, come before it and have no way out yet)
+  get crossing() { return isWorld() || S.era >= LIBERATION; }
   gateTalk() {
     if (!eraComplete() && !this.crossing) return say([{ who: 'narr', text: tr('희미하게 빛나는 시간의 문이다. 이 시대의 소원을 이루면 열릴 것 같다.', 'A faintly glowing Time Gate. It should open once this era\'s wish comes true.') }]);
     // the choices: on the Korean line the next era and, from 1945 on, the world; on the world line its next era and the
@@ -1219,7 +1223,7 @@ export class Town {
       text = !last ? tr(`시간의 문이 열렸어! ${next.year}년 "${next.title}"의 시대로 갈까?`, `The Time Gate is open! Shall we go to ${next.year}, the era of "${next.title}"?`)
         : ending ? tr('여기가 여행의 끝이야. 엔딩으로 갈까?', 'This is the end of our journey. Shall we go to the ending?')
         : tr('아르세우스를 만났어! 하지만 엔딩은 아직이야. 바다 건너 세계로 나가, 제2차 세계 대전 끝의 큐레무까지 만나야 해.', 'We met Arceus! But the ending has to wait: out across the sea, Kyurem waits at the end of the Second World War.');
-      if (this.era.year >= WORLD_FROM) {
+      if (S.era >= LIBERATION) {
         opts.push([tr('세계로 (1860 ~ 1945)', 'Out into the world (1860–1945)'), () => G.toWorld()]);
         if (!last || ending) text += tr(' …아니면 바다 건너 세계로 나가 볼래? 베이징 조약부터 두 번의 세계 대전까지, 세계가 겪은 시간이 기다리고 있어.', ' ...Or shall we go out across the sea into the world? From the Convention of Peking to two world wars, the world\'s own history is waiting.');
       }

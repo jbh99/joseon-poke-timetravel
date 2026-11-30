@@ -1,7 +1,8 @@
 // Main / side quest state machine and shared menus (party, items, quest log, board, evolution).
 import { G, VW, VH, ui, COL, say, openMenu, toast, input, img, clamp, prefs, askText, fadeTo, shuffle } from './core.js';
 import { S, DEX, Mon, ITEMS, addItem, takeItem, countItem, itemDef, TYPE_COLORS, STATUS_NAME, ROSTER_MAX, recruit, LEGENDS, mode, MODE_NAMES, save, moveDesc, movePower, MAX_LV, teamPP } from './game.js';
-import { ERAS, QITEMS, FACTIONS, FACTION_TALK, FACTION_PICK, CELEBI, KOREA_LAST, isWorld } from './content.js';
+import { ERAS, QITEMS, FACTIONS, FACTION_TALK, FACTION_PICK, CELEBI, KOREA_LAST, isWorld, LIBERATION } from './content.js';
+import { openHof } from './hof.js';
 import { jingle, sfx, cry, setMuted, setVolume, volume } from './audio.js';
 import { tr, LANG } from './i18n.js';
 import { iconPath } from './pmd.js';
@@ -323,7 +324,9 @@ export async function onTalk(npc, town) {
   if (st?.do === 'talk' && st.npc === npc.id) { await say(lines(st.say)); if (st.gift) giveMons(st.gift); handOver(); return advanceMain(); }
   if (st?.do === 'battle' && st.npc === npc.id) { // the town itself turns into the battlefield
     await say(lines(st.say));
-    return say([{ who: 'narr', text: tr('전투에 나설까? (마을이 그대로 싸움터가 된다)', 'Join the battle? (The town itself becomes the battlefield.)'), choices: tr(['나선다', '아직'], ['Go', 'Not yet']), onChoice: (i) => { if (i === 0) fadeTo(() => G.goDungeon(st.d)); } }]);
+    // (a fight that is a place of its own, Yalta's giants, is not the town's: 1.45)
+    const inTown = !!era().dungeons[st.d]?.battle;
+    return say([{ who: 'narr', text: inTown ? tr('전투에 나설까? (마을이 그대로 싸움터가 된다)', 'Join the battle? (The town itself becomes the battlefield.)') : tr('싸우러 갈까?', 'Go and fight?'), choices: tr(['나선다', '아직'], ['Go', 'Not yet']), onChoice: (i) => { if (i === 0) fadeTo(() => G.goDungeon(st.d)); } }]);
   }
   if (st?.do === 'spy') {
     if (st.npc === npc.id) return spyInformant(npc);
@@ -790,6 +793,10 @@ export function sortieMenu(what, go) {
     onChoice: (i) => { if (i === 0) go(crew); else if (i === 1) crewMenu(what, go, crew.slice()); } }]);
 }
 
+// The difficulty is the journey's own from the liberation on (1.45, the user's word: the Hall of Fame ranks by it, and up
+// to 1.44 it could be raised just before the ending): there, on the world line and once a journey has been out in the
+// world, it can no longer be changed.
+export const modeLocked = () => isWorld() || S.era >= LIBERATION || !!S.worldAt || !!S.koreaAt;
 // settings shared by the town and dungeon menus; each pick reopens the list on the same row
 export function settingsMenu(sel = 0) {
   const again = (i) => () => { G.onPrefs?.(); settingsMenu(i); };
@@ -798,11 +805,14 @@ export function settingsMenu(sel = 0) {
     // the volume: ◀ ▶ turn it by 10 (core.js Menu adj), a press or a tap takes it up by 10 and from 100 back to 0
     { label: tr('소리 크기 ◀ ▶', 'Volume ◀ ▶'), right: () => `${volume()}%`, adj: (d) => setVolume(volume() + d * 10), fn: () => { setVolume(volume() >= 100 ? 0 : volume() + 10); again(1)(); } },
     { label: tr('게임 속도', 'Game speed'), right: tr(`${G.speed}배`, `${G.speed}x`), fn: () => { G.setSpeed?.(G.speed % 3 + 1); again(2)(); } },
-    // Easy / Normal / Hard can be switched any time
-    { label: tr('난이도', 'Difficulty'), right: MODE_NAMES()[S.mode] || MODE_NAMES().normal, fn: () => {
+    // Easy / Normal / Hard can be switched until the liberation (modeLocked)
+    { label: tr('난이도', 'Difficulty'), right: (MODE_NAMES()[S.mode] || MODE_NAMES().normal) + (modeLocked() ? tr(' (고정)', ' (fixed)') : ''), fn: () => {
+      if (modeLocked()) { toast(tr('광복(1945) 이후에는 난이도를 바꿀 수 없어요.', 'The difficulty cannot be changed from the liberation (1945) on.'), COL.red, 3); return again(3)(); }
       const order = ['easy', 'normal', 'hard'];
       S.mode = order[(order.indexOf(S.mode) + 1) % 3]; again(3)();
     } },
+    // the Hall of Fame's table (1.45: here too, not only on the title)
+    { label: tr('명예의 전당', 'Hall of Fame'), fn: () => openHof({ onClose: again(4) }) },
     { label: tr('닫기', 'Close') },
   ], { title: tr('설정', 'Settings'), sel, x: 150, y: 50, w: 190 });
 }

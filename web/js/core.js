@@ -1,7 +1,7 @@
 // Core: canvas, input, assets, UI drawing, dialogue, scene stack.
 export const VW = 480, VH = 270, TILE = 24;
 // the game's version (a bug report would name it, report.js): goes up with versionName in mobile/android/app/build.gradle
-export const VERSION = '1.44';
+export const VERSION = '1.45';
 // G.W: how wide the world is drawn, in game pixels. VW everywhere but on a touch screen wider than 16:9, where the
 // field runs on under the button column to the screen's edge (1.28; fit below). The UI keeps to the left VW of it.
 export const G = { S: 2, W: VW, time: 0, real: 0, dt: 0, speed: 1, scene: null, overlays: [], touchL: 0 };

@@ -352,7 +352,7 @@ const SAVE_KEY = 'joseon-poke-save-v1', slotKey = (slot) => (slot === 'normal' ?
 export const slotOf = (o) => (SLOTS.includes(o?.slot) ? o.slot : o?.flags?.challengeLost ? 'challenge' : SLOTS.includes(o?.mode) ? o.mode : 'normal');
 // v2 added six eras before 1392: older saves move forward by that many eras (levels are lifted on load, see quests.liftLevels);
 // v3 added 1940 in front of 1945, so a save in 1945 or the Korean War moves one era on
-export const SAVE_V = 11;
+export const SAVE_V = 12;
 const OLD_ERA_SHIFT = 6, ERA_1940 = 15;
 // v4 put 1905 between 1887 and 1919 (index 13), and opened the Korean War (v3 index 17) with the battle for Seoul
 const ERA_1905 = 13, WAR_V3 = 17, WAR_NEW_STEPS = 2;
@@ -421,6 +421,12 @@ function migrateV11(o) {
   for (const [k] of met) delete o.flags[k];
   for (const [, k, v] of met) o.flags[k] = v;
   o.wander = null;
+}
+// v12 (1.45): the Right Naval Base of 1592 was Azelf's lair up to 1.43 and is Lugia's since 1.44; a journey that met
+// Azelf there kept the lair's "met" flag, and Lugia never came. The flag goes unless Lugia has joined (one that met
+// Lugia there in 1.44 and left it behind meets it there once more).
+function migrateV12(o) {
+  if (o.flags && typeof o.flags === 'object' && !o.flags.got_249) delete o.flags.legend_usuyeong;
 }
 // A save as stored is also read without being loaded: the title's lists (its year, its ★), the town warmed up behind
 // the title, the cloud's panel. One from before 1.43 has its places moved for them here, once (V10; its text stays
@@ -570,6 +576,7 @@ export function parseSave(o, eras = Infinity) {
   if (v < 8) migrateV8(s);
   if (v < 10 && !o[V10]) migrateV10(s);
   if (v < 11 && !o[V11]) migrateV11(s);
+  if (v < 12) migrateV12(s);
   // v9 (1.13): the ending waits for Kyurem too. 1.13 and 1.14 marked a journey that had opened it with Arceus alone
   // (flags.oldEnding) and let it keep that ending; since 1.15 every journey needs Kyurem (quests.js endingOpen)
   if (isObj(s.flags)) delete s.flags.oldEnding;

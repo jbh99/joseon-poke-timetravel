@@ -145,5 +145,11 @@ export function initHof() {
     if (e.key === 'Enter') { e.preventDefault(); if (st.rec) submit(); else close(); }
     else if (e.key === 'Escape') { e.preventDefault(); close(); }
   });
+  // with nothing in the panel focused (the table opened from a menu) its own listener hears nothing: Esc, X and Enter
+  // close it from anywhere (1.45; a held key that opened it does not)
+  window.addEventListener('keydown', (e) => {
+    if (!hofOpen() || (e.target instanceof Node && panel.contains(e.target)) || e.repeat) return;
+    if (e.key === 'Escape' || e.key === 'x' || e.key === 'X' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); }
+  }, true);
   onLang(render);
 }

@@ -3,7 +3,7 @@ import { G, VW, VH, TILE, img, ready, input, ui, COL, say, openMenu, toast, fade
 import { playBgm, sfx, cry, jingle, preloadBgm } from './audio.js';
 import { S, DEX, newGame, journey, saves, load, save, TYPE_COLORS, MODE_NAMES, LEGENDS, mode, keptSaves, keepJourney, restoreKept, deleteKept, claim } from './game.js';
 import { ERAS, STARTERS, CELEBI, CELEBI_INTRO } from './content.js';
-import { era, mainStep, activeSides, lines, eraComplete, liftLevels, chooseFaction, talkTown, questMenu, rosterMenu, settingsMenu, legendsAt, wanderAt, foeLevels, lairDone, endingOpen, sortieMenu, formationMenu, yearOf, shownYear } from './quests.js';
+import { era, mainStep, activeSides, lines, eraComplete, liftLevels, chooseFaction, talkTown, questMenu, rosterMenu, settingsMenu, legendsAt, wanderAt, foeLevels, lairDone, waits, endingOpen, sortieMenu, formationMenu, yearOf, shownYear } from './quests.js';
 import { drawMon, BLD, townPictures } from './town.js';
 import { tileSet, paintTerrain, iconPath } from './pmd.js';
 import { openPokedex } from './pokedex.js';
@@ -506,9 +506,12 @@ export class WorldMap {
       if (d.water) lines2.push(tr(`[해전] 물 타입만 출전 · 적은 출전 파티 최고 레벨 +${mode().naval}`, `[Naval] Water types only. Foes: the crew's best +${mode().naval}`));
       if (w) lines2.push(tr(`★ 지난 시대에 놓친 ${DEX.species[w].name}이(가) ${fl}층에서 기다린다! (Lv ${hi})`, `★ ${DEX.species[w].name}, missed in an earlier era, waits on floor ${fl}! (Lv ${hi})`));
       // a lair's keeper waits until met; one that is no legend (Tyranitar) is only something strong
-      const keeper = d.legend && !lairDone(n.d), legendary = d.legend && LEGENDS.has(d.boss.sp);
+      // (one that follows another legend, Lugia after Ho-Oh, is not there yet and is not promised: 1.45)
+      const waiting = d.legend && !lairDone(n.d) && waits(d.boss);
+      const keeper = d.legend && !lairDone(n.d) && !waiting, legendary = d.legend && LEGENDS.has(d.boss.sp);
       if (legs) lines2.push(tr(`★ 전설의 포켓몬 ${legs}의 기척이 있다!`, `★ A legendary presence: ${legs}!`));
       else if (keeper) lines2.push(tr('깊은 곳에 강한 기척이 있다…', 'Something strong lurks deep inside...'));
+      else if (waiting) lines2.push(tr(`지금은 고요하다… ${DEX.species[d.boss.follows].name}와(과) 함께 오면…`, `All is still for now... Come with ${DEX.species[d.boss.follows].name}...`));
       else if (d.legend) lines2.push(legendary ? tr('전설의 포켓몬과 이미 만났다', 'Legend already met') : tr(`${DEX.species[d.boss.sp].name}과(와) 이미 만났다`, `Already met ${DEX.species[d.boss.sp].name}`));
       else if (!w && d.boss && mainStep()?.d === n.d) lines2.push(tr('깊은 곳에 강한 기척이 있다…', 'Something strong lurks deep inside...'));
       if (w || keeper) lines2.push(tr('이기면 동료가 될지도…', 'Win and it may join you...'));

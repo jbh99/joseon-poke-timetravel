@@ -2,7 +2,7 @@
 import { G, VW, VH, APP, touchUI, initCanvas, initTouch, padMoves, pollGamepads, input, ui, setScene, fade, fadeTo, holdFade, prepImages, prepped, updateFade, drawToasts, relangToasts, loadJSON, loadImages, loadFonts, toast, COL, prefs, repause, say } from './core.js';
 import { initAudio, unlockAudio, pauseAudio, playBgm, stopBgm, setMuted, setVolume, volume, audioState } from './audio.js';
 import { initData, initSaves, S, save, load, newGame, saves, Mon, readSave, saveOver, outdated } from './game.js';
-import { ERAS, STARTERS, CELEBI, QITEMS, CELEBI_INTRO, TELE_TUT, EN_EXTRA, FACTIONS, FACTION_TALK, FACTION_PICK, KOREA_LAST } from './content.js';
+import { ERAS, STARTERS, CELEBI, QITEMS, CELEBI_INTRO, TELE_TUT, EN_EXTRA, FACTIONS, FACTION_TALK, FACTION_PICK, KOREA_LAST, LIBERATION } from './content.js';
 import { SIG, SP_SIG } from './content_k.js';
 import { initReport } from './report.js';
 import { initHof } from './hof.js';
@@ -81,7 +81,7 @@ G.toWorld = () => fadeTo(() => {
 }, '#fff', 1.2);
 G.toKorea = () => fadeTo(() => {
   S.worldAt = place();
-  const k = S.koreaAt || { era: ERAS.findIndex((e, i) => i <= KOREA_LAST && e.year >= 1945), step: 0, eraClear: false, townKind: 1 };
+  const k = S.koreaAt || { era: LIBERATION, step: 0, eraClear: false, townKind: 1 };
   S.koreaAt = null;
   Object.assign(S, { era: k.era, step: k.step, eraClear: k.eraClear, night: false, lastNode: 'town', townKind: k.townKind || 1, townPos: null });
   G.goTown();
@@ -207,7 +207,7 @@ function initGuide() {
 window.onAndroidBack = () => {
   const ask = document.getElementById('ask'); // the search box closes first
   if (ask) return ask.querySelector('[data-close]').click();
-  const open = ['tmenu', 'guide', 'report', 'mp', 'cloud'].map((id) => document.getElementById(id)).find((el) => !el.hidden);
+  const open = ['tmenu', 'guide', 'report', 'mp', 'cloud', 'hof'].map((id) => document.getElementById(id)).find((el) => !el.hidden);
   if (open) return open.querySelector('[data-close]').click();
   if (G.scene instanceof Title && !G.overlays.length && !G.paused) return window.AndroidHost?.exit();
   dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));

@@ -146,6 +146,9 @@ const ARCEUS_TELE = [
 // second page: Arceus gets back up golden (its shiny colours) with 2/3 of its HP, harder hits and double patterns, and
 // from now on Judgment's orbs of light rain on random spots all over the arena (patterns with 'orbs')
 const JUDGMENT = K('심판의 뭉치', 'Judgment');
+// Extreme Speed (1.45, the user's wish): from its second form on Arceus is beside whoever of the team stands farthest
+// in an instant and strikes at once, a blow that cannot be dodged (dungeon.js sigStart, kind 'chase': Mewtwo's Psystrike)
+const XSPEED = { kind: 'chase', name: K('신속', 'Extreme Speed'), type: 0, dmg: 0.2 };
 const ARCEUS_REVIVE = { hp: 2 / 3, atk: 1.35, shiny: true, cap: 0.34, aura: '#ffd84a',
   msg: K('아르세우스가 쓰러지지 않는다! 온몸이 황금빛으로 물들었다!', 'Arceus refuses to fall! Its whole body turns to gold!'),
   line: [{ who: 493, shiny: true, name: K('아르세우스', 'Arceus'), text: K('…좋다. 이것이 창조의 진짜 모습이다. 마지막까지 버텨 보아라!', '...Very well. This is the true face of creation. Hold out to the very end!') }],
@@ -154,7 +157,8 @@ const ARCEUS_REVIVE = { hp: 2 / 3, atk: 1.35, shiny: true, cap: 0.34, aura: '#ff
     { at: 0.5, name: K('황금 창세', 'Golden Genesis'), orbName: JUDGMENT, every: 1, dmg: 0.68, stagger: 1, pats: ['orbs|target', 'quad|target', 'random|bowtie', 'orbs|ring', 'checker|scope', 'ring|rows', 'orbs|cols', 'star|far', 'cols|near'], type: 17, summon: 2, summonSp: [436, 343],
       msg: K('황금빛 아르세우스가 모든 플레이트를 한꺼번에 해방했다!', 'Golden Arceus unleashes every plate at once!'),
       line: [{ who: 493, shiny: true, name: K('아르세우스', 'Arceus'), text: K('이 빛을 견뎌 낸다면… 너희에게 이 시대의 꽃잎을 맡기겠다.', 'Endure this light... and I will entrust you with this era\'s petal.') }] },
-  ] };
+  ],
+  sig: { use: [XSPEED], at: [0.85, 0.6, 0.35] } };
 // third page: Arceus rises once more with half that HP, Attack +10% and Defense +20%, every plate merged into one
 // (a rainbow aura): Judgment pours down every turn, and three times it swings Hyper Beam round a full circle, Judgment
 // falling all the while (dungeon.js bossTurn); since 1.9 its Hyper Beam hits 40% harder than the move's own
@@ -166,7 +170,8 @@ const ARCEUS_REVIVE3 = { hp: 0.5, atk: 1.1, def: 1.2, shiny: true, cap: 0.36, au
     { at: 0.4, name: K('무한의 심판', 'Endless Judgment'), orbName: JUDGMENT, every: 1, dmg: 0.7, stagger: 1, pats: ['orbs|star', 'orbs|quad', 'checker|cross|orbs', 'ring|x|orbs', 'target|far|orbs'], type: 17, summon: 2, summonSp: [436, 343],
       msg: K('아르세우스의 빛이 끝없이 쏟아진다! 공격이 한층 거세진다!', 'Arceus\'s light pours down without end! Its attacks grow fiercer!') },
   ],
-  sig: { use: [{ ...SIG.beam, dmg: SIG.beam.dmg * 1.4 }], at: [[0.9, 0.6, 0.25]] } };
+  // (Hyper Beam at the same three marks as before, Extreme Speed between and after them: 1.45)
+  sig: { use: [{ ...SIG.beam, dmg: SIG.beam.dmg * 1.4 }, XSPEED], at: [0.9, 0.75, 0.6, 0.42, 0.25, 0.12] } };
 // the final boss sets its own numbers (dungeon.js bossTier): its level follows the team's like any boss's, from Lv 70 up
 // to Lv 180, a long fight where dodging decides everything. A team that already has Arceus (it joined in the 1950
 // finale of older versions) gets no second one.
@@ -355,7 +360,10 @@ export function addPostWar(eras) {
     if (e.noTemple) delete e.dungeons.snowtemple;
     const own = POSTWAR_NODES.filter((n) => !(e.noTemple && n.id === 'snowtemple')).map((n) => (n.id === 'snowtemple' && e.templeOpen ? { ...n, when: () => e.templeOpen() || n.when() } : n));
     for (const nodes of e.nodesS ? [e.nodesS, e.nodesN] : [e.nodes]) nodes.push(...own);
-    for (const npcs of e.south ? [e.south.npcs, e.north.npcs] : [e.npcs]) npcs.push(...POSTWAR_NPCS);
+    // (1.45: where the town's giant is a quest's own NPC, Yalta, it stands there whoever has joined: up to 1.44 it left
+    // once Registeel had joined, and a fight then lost to Regice had nobody to start it again)
+    const own2 = [].concat(e.main || []).some((s) => s.do === 'battle' && s.npc === 'registeel');
+    for (const npcs of e.south ? [e.south.npcs, e.north.npcs] : [e.npcs]) npcs.push(...POSTWAR_NPCS.map((n) => (own2 && n.id === 'registeel' ? { ...n, when: null } : n)));
   }
 }
 
@@ -372,7 +380,11 @@ const REGICE_Y = { ...REGICE, base: REGICE, buff: REGICE_UP, always: true,
   say: [
     { who: 'narr', text: K('두 거인이 쓰러지자 겨울바람이 한곳으로 모여 얼어붙었다. 세 번째 거인이 모습을 드러냈다!', 'As the two giants fall, the winter wind gathers in one place and freezes. A third giant shows itself!') },
     { who: 378, name: K('레지아이스', 'Regice'), text: K('…피이잉… (만 년 얼음으로 된 거인이 형제들 앞을 막아선다. 여느 때보다 차갑고 단단하다!)', '...Peeeng... (The giant of ten-thousand-year ice steps in front of its brothers, colder and harder than ever!)') }] };
-const YALTA_PAIR = [{ ...REGISTEEL, base: REGISTEEL, next: REGICE_Y }, { ...REGIROCK, base: REGIROCK, next: REGICE_Y }];
+// (their words after the fight are this fight's own, 1.45: the side line's speak of brothers still asleep)
+const YALTA_PAIR = [
+  { ...REGISTEEL, base: REGISTEEL, next: REGICE_Y, after: [{ who: 379, name: K('레지스틸', 'Registeel'), text: K('…삐빗. 강철… 지켜 냄… 고마움…', '...Beep. Steel... kept safe... thanks...') }],
+    join: K('레지스틸이 묵직하게 걸어왔다. 함께 가고 싶어 한다!', 'Registeel walks over heavily. It wants to come along!') },
+  { ...REGIROCK, base: REGIROCK, next: REGICE_Y, after: [{ who: 377, name: K('레지락', 'Regirock'), text: K('…쿠웅. (바위 거인이 천천히 무릎을 꿇었다.)', '...Boom. (The giant of rock slowly goes down on one knee.)') }] }];
 
 export const ERA_YALTA = {
   year: 1945, years: K('1945 2월', 'Feb 1945'), title: K('얄타 회담', 'The Yalta Conference'), sub: K('먼 곳에서 정해지는 앞날', 'A future decided far away'),

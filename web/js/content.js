@@ -351,7 +351,7 @@ const JOSEON = [
       { mark: true, name: '압록강', lon: 124.75, lat: 40.25, text: '1636년 12월, 청군이 얼어붙은 압록강을 건넜다.' },
       { mark: true, name: '강화도', lon: 126.45, lat: 37.72, text: '왕실 가족이 피란했던 강화도는 1637년 1월에 함락되었다.' },
       { id: 'icetemple', name: '얼음 신전', lon: 128.05, lat: 37.55, d: 'icetemple' },
-      { id: 'songpa', name: K('얼어붙은 송파 나루', 'The Frozen Songpa Ferry'), lon: 126.82, lat: 37.22, d: 'songpa', when: () => S.step >= ERAS[S.era].main.findIndex((s) => s.d === 'songpa') },
+      { id: 'songpa', name: K('얼어붙은 송파 나루', 'The Frozen Songpa Ferry'), lon: 126.82, lat: 37.22, d: 'songpa', when: () => ERAS[S.era].main[S.step]?.d === 'songpa' }, // (1.45: the quest's own place, gone with it like Mt. Coronet; up to 1.44 it stayed and Mesprit fought again on every visit)
     ],
     dungeons: {
       blizzard: { name: '눈보라 산길', tiles: T.snow, floors: 4, lv: [18, 22], mons: [220, 361, 459, 215, 124, 225], bgm: 'road_snow',
@@ -1052,7 +1052,9 @@ ERAS.forEach((e, i) => { e.id = i + 1; });
 Object.assign(QITEMS, WORLD_QITEMS);
 setQuestItems(QITEMS); // (what a save may hold: game.js parseSave)
 export const isWorld = (i = S.era) => i > KOREA_LAST;
-export const WORLD_FROM = 1945; // the first Korean era whose gate leads out into the world
+// the first Korean era whose gate leads out into the world: the liberation (1.45: by its place, not its year; Yalta
+// and Potsdam are 1945 too and come before it)
+export const LIBERATION = ERAS.findIndex((e, i) => i <= KOREA_LAST && e.year >= 1945 && !e.occupied);
 
 // shown the first time a boss with telegraphed attacks appears
 export const TELE_TUT = [
