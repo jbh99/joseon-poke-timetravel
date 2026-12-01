@@ -301,7 +301,7 @@ export function expGain(foe) { return Math.max(4, Math.floor(foe.data.exp * foe.
 // ---------------------------------------------------------------- items
 export const ITEMS = {
   oran: withText(['오랭열매', 'Oran Berry'], ['HP를 30 회복한다.', 'Restores 30 HP.'], { price: 30, heal: 30 }),
-  sitrus: withText(['자뭉열매', 'Sitrus Berry'], ['HP를 최대치의 55%만큼 회복하고 상태 이상을 고친다.', 'Restores 55% of max HP and cures status problems.'], { price: 120, healPct: 0.55, cure: true }),
+  sitrus: withText(['자뭉열매', 'Sitrus Berry'], ['HP를 최대치의 65%만큼 회복하고 상태 이상을 고친다.', 'Restores 65% of max HP and cures status problems.'], { price: 120, healPct: 0.65, cure: true }),
   rice: withText(['주먹밥', 'Rice Ball'], ['HP를 80 회복하고 상태 이상을 고친다.', 'Restores 80 HP and cures status problems.'], { price: 90, heal: 80, cure: true }),
   // (no item only cures status since 1.10: the Herb is gone, and 'herb' is a quest item now, content.js QITEMS)
   ginseng: withText(['인삼', 'Ginseng'], ['모든 기술의 PP를 회복한다.', 'Restores the PP of every move.'], { price: 220, pp: true }),

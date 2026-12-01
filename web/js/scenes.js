@@ -9,7 +9,7 @@ import { tileSet, paintTerrain, iconPath } from './pmd.js';
 import { openPokedex } from './pokedex.js';
 import { tr, EN, LANG, setLang } from './i18n.js';
 import { openHof, pending } from './hof.js';
-import { secondCredits } from './second.js';
+import { secondCredits, secondNode, secondGo } from './second.js';
 
 // Backdrops are painted from PMD Blue Rescue Team chunk sets: a clearing ringed by the set's walls, a pond,
 // and Pokémon of the era wandering across it.
@@ -290,6 +290,8 @@ export class WorldMap {
     this.mapImg = this.e.map ? `img/map_${this.e.map}.png` : 'img/worldmap.png';
     playBgm(this.e.world);
     this.nodes = this.e.nodes.filter((n) => !n.when || n.when());
+    const s2 = secondNode(this.nodes.find((n) => n.id === 'town')); // the second ending's next year, straight from the map (1.47)
+    if (s2) this.nodes.push(s2);
     this.sel = Math.max(0, this.nodes.findIndex((n) => n.id === (S.lastNode || 'town')));
     const n = this.nodes[this.sel];
     [this.cx, this.cy] = this.camFor(n);
@@ -347,6 +349,7 @@ export class WorldMap {
   }
   tags(n) {
     const st = mainStep(), out = [];
+    if (n.second) out.push('main');
     if (n.d && st?.do === 'dungeon' && st.d === n.d) out.push('main');
     if ((n.id === 'town' || n.town) && ((['talk', 'battle', 'spy'].includes(st?.do) && talkTown(st) === (n.town || 1)) || (eraComplete() && n.id === 'town'))) out.push('main');
     if (n.d && activeSides(n.d).length) out.push('side');
@@ -386,6 +389,7 @@ export class WorldMap {
       S.lastNode = n.id;
       if (n.mark) return say([{ who: 'narr', text: `【${n.name}】 ${n.text}` }]);
       if (n.id === 'town' || n.town) return fadeTo(() => G.goTown(n.town || 1));
+      if (n.second) return void secondGo();
       const d = this.e.dungeons[n.d];
       // (one of them that joined and was released since cannot be brought, and is not asked for: 1.44, where the
       // temple is a story quest and must not be shut for good)
@@ -495,6 +499,7 @@ export class WorldMap {
     if (n.mark) lines2.push(...ui.wrap(n.text, w - 16, 9));
     else if (n.id === 'town') lines2.push(tr('마을: 주막 · 장터 · 방(榜)', 'Town: inn · market · board'), tr('시간의 문이 있는 곳', 'Home of the Time Gate'));
     else if (n.town) lines2.push(tr('마을: 주막 · 장터', 'Town: inn · market'), tr('이 시대의 또 다른 마을', 'Another town of this era'));
+    else if (n.second) lines2.push(...n.info); // the second ending's next year (second.js secondNode)
     else {
       const d = this.e.dungeons[n.d], w = wanderAt(n.d), fl = d.floors;
       const legs = legendsAt(n.d).filter((sp) => sp !== w).map((sp) => DEX.species[sp].name).join(' · ');

@@ -951,6 +951,9 @@ export class Dungeon {
     if (r.dmg > 0 && att.team === 'foe' && def.team === 'ally') r.dmg = Math.max(1, Math.round(r.dmg * mode().dmg)); // difficulty
     // a boss's ordinary hit is capped so the telegraphed blasts stay the real threat (dodging is the skill check)
     if (att.isBoss && def.team === 'ally') r.dmg = Math.min(r.dmg, Math.ceil(D.maxhp * (att.cap ?? att.def.cap ?? 0.3)));
+    // a place whose foes hit softer by its own rule (def.foeDmg: the second ending's legends a tenth, 1.47), after the
+    // cap so that a capped hit is eased as well; their blasts and signature moves likewise (strike, hitNow, Roar of Time)
+    if (r.dmg > 0 && att.team === 'foe' && def.team === 'ally' && this.def.foeDmg) r.dmg = Math.max(1, Math.round(r.dmg * this.def.foeDmg));
     // phased bosses can't be burst past a phase: HP stops at the next threshold until the phase change happens
     const fl = this.phaseFloor(def);
     if (fl && D.hp - r.dmg < fl) { r.dmg = Math.max(0, D.hp - fl); r.shield = true; }
@@ -1404,7 +1407,7 @@ export class Dungeon {
   strike(e, t) {
     const hits = this.ents.filter((a) => a.alive && a.team === 'ally' && t.tiles.has(a.y * W + a.x));
     for (const a of hits) {
-      const d = Math.max(1, Math.round(a.mon.maxhp * t.dmg * mode().dmg * mode().stat)); // a stronger foe's blast hits harder (Hard)
+      const d = Math.max(1, Math.round(a.mon.maxhp * t.dmg * mode().dmg * mode().stat * (this.def.foeDmg || 1))); // a stronger foe's blast hits harder (Hard)
       a.mon.hp = Math.max(0, a.mon.hp - d);
       const sleep = t.sleep && a.mon.hp > 0 && !a.mon.status;
       if (sleep) { a.mon.status = 'slp'; a.sleepT = 2; }
@@ -1606,10 +1609,10 @@ export class Dungeon {
         this.timeFx = { t: 1, x: e.x, y: e.y }; this.shake = 0.7; sfx('warp'); cry(m.sp);
         this.msg(tr(`${m.name}의 ${sg.name}! 시간이 거꾸로 흐른다!`, `${m.name}'s ${sg.name}! Time flows backwards!`), COL.red);
       }, 0.7);
-      const pct = Math.round(sg.cut * 100);
+      const cut = sg.cut * (this.def.foeDmg || 1), pct = Math.round(cut * 100);
       let dealt = 0; // what it really took from the team (a Pokémon can't lose more than it has)
       for (const a of this.ents.filter((x) => x.alive && x.team === 'ally')) {
-        const d = Math.max(1, Math.round(a.mon.maxhp * sg.cut));
+        const d = Math.max(1, Math.round(a.mon.maxhp * cut));
         dealt += Math.min(a.mon.hp, d);
         a.mon.hp = Math.max(0, a.mon.hp - d);
         this.step(() => { a.hurt = 0.4; this.pop(a, String(d), '#8ab4ff'); sfx('hit'); }, 0.08);
@@ -1746,7 +1749,7 @@ export class Dungeon {
   }
   // a hit that comes between turns (falling fire, flames underfoot): its numbers at once, nothing in the turn's queue but a faint
   hitNow(a, e, share, name, status, chance, color) {
-    const m = a.mon, n = Math.max(1, Math.round(m.maxhp * share * mode().dmg * mode().stat));
+    const m = a.mon, n = Math.max(1, Math.round(m.maxhp * share * mode().dmg * mode().stat * (this.def.foeDmg || 1)));
     m.hp = Math.max(0, m.hp - n);
     a.hurt = 0.4; this.pop(a, String(n), color); sfx('hit');
     this.msg(tr(`${m.name}은(는) ${name}에 휘말렸다! ${n} 데미지!`, `${m.name} was caught in ${name}! ${n} damage!`), COL.red);
@@ -2011,7 +2014,7 @@ export class Dungeon {
   }
   afterItem() { this.endTurn(() => {}); }
   // a Revive (quests.js useItem): the fallen teammate gets back up beside the leader; one a run
-  // how many Revives a run here takes (quests.js useItem): one, two against Kyurem (def.revives), any number in the Boss Tower (1.28)
+  // how many Revives a run here takes (quests.js useItem): one, two against Kyurem and in the second ending's fights (def.revives), any number in the Boss Tower (1.28)
   get reviveCap() { return this.def.tower ? Infinity : this.def.revives || 1; }
   reviveMate(m, pct) {
     m.hp = Math.max(1, Math.floor(m.maxhp * pct)); m.status = null; m.stages = {};

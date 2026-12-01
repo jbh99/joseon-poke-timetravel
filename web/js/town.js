@@ -5,7 +5,7 @@ import { S, DEX, save, ITEMS, SHOP, addItem, takeItem, countItem, itemDef, FORME
 import { ERAS, QITEMS, CELEBI, KOREA_LAST, isWorld, LIBERATION } from './content.js';
 import { tr } from './i18n.js';
 import { openPokedex } from './pokedex.js';
-import { secondGate } from './second.js';
+import { secondGate, secondGo, secondTracker } from './second.js';
 import { hasPmdSprite, pmdFailed, drawPmd, pmdDir, pmdTop, topRow, tileSet, paintTerrain, iconPath } from './pmd.js';
 import { questMenu, partyMenu, rosterMenu, itemMenu, trackerText, onTalk, boardMenu, eraComplete, mainStep, settingsMenu, quitItem, sideState, spySuspects, spyActive, spyDue, spyRaid, shownYear, giveMons, forgetMenu, moveInfo, endingOpen, formationMenu } from './quests.js';
 
@@ -969,6 +969,9 @@ export class Town {
     // were placed only when a town was built, so nobody was there to weigh until the team had been away and back)
     if (this.lateNpc && this.kind === 1 && !this.battle && spyActive() && !this.npcs.some((n) => n.role === 'suspect' || n.role === 'caught')) spySuspects().forEach((n) => this.lateNpc(n));
     // a tap or click on the goal (under the place's name) folds it to its title beside that name, and opens it again (kept for next time; 1.28)
+    // (1.47: with the second ending's quest as the goal, a tap on its text goes there without the walk to the gate; its
+    // title line still folds it)
+    if (this.goalGo && input.tap(...this.goalGo) && secondGo()) { sfx('confirm'); return; }
     if (this.goalBox && input.tap(...this.goalBox)) { setPref('goalFold', !prefs.goalFold); sfx('cursor'); }
     // arrows: the one pressed last leads while it is held (holding ← and pressing ↑ turns up; up to 1.13 left beat
     // right beat up beat down), and one pressed while a step plays out, however briefly, takes the next step
@@ -1488,7 +1491,7 @@ export class Town {
     let heads = ui.wrap(head, room - 16, 11, true);
     if (heads.length > 2) heads = [heads[0], ui.fit(heads.slice(1).join(' '), room - 16, 11, true)];
     const label = goal && (mainStep()?.final && !eraComplete() ? tr('★ 최종 퀘스트', '★ Final Quest') : tr('▶ 목표', '▶ Goal'));
-    const fold = goal && prefs.goalFold, more = fold ? tr('펼치기', 'Show') : tr('접기', 'Hide'), tagW = goal ? ui.measure(label, 9, true) + ui.measure(more, 9) + 8 : 0;
+    const fold = goal && prefs.goalFold, s2 = !!goal && !!secondTracker(), more = fold ? (s2 ? tr('출발', 'Go') : tr('펼치기', 'Show')) : tr('접기', 'Hide'), tagW = goal ? ui.measure(label, 9, true) + ui.measure(more, 9) + 8 : 0;
     const sub = ui.fit(this.def.name + (S.night ? tr(' (밤)', ' (night)') : ''), room - 16 - (fold ? tagW + 10 : 0), 9), subW = ui.measure(sub, 9);
     let w = Math.min(room, Math.max(150, subW + 16 + (fold ? tagW + 10 : 0), ...heads.map((l) => ui.measure(l, 11, true) + 16)));
     const lines = goal && !fold ? ui.wrap(goal, Math.max(w, 186) - 16, 9) : [];
@@ -1497,14 +1500,16 @@ export class Town {
     ui.panel(6, 6, w, 18 + heads.length * 12 + (lines.length ? 15 + lines.length * 11 : 0));
     heads.forEach((l, i) => ui.text(l, 14, 12 + i * 12, { bold: true }));
     ui.text(sub, 14, y1, { size: 9, color: COL.ink2 });
-    this.goalBox = null;
+    this.goalBox = this.goalGo = null;
     if (fold) { // beside the place's name
       const x = 14 + subW + 10;
       this.goalBox = [x - 4, y1 - 3, tagW + 8, 14];
+      if (s2) { this.goalGo = this.goalBox; this.goalBox = null; } // (folded, the second ending's goal sets out at a tap: its tag reads "Go")
       ui.text(label, x, y1, { size: 9, color: COL.red, bold: true });
       ui.text(more, x + tagW, y1, { size: 9, color: COL.ink2, align: 'right' });
     } else if (goal) { // under it
       this.goalBox = [6, y2 - 3, w, 15 + lines.length * 11];
+      if (s2) { this.goalBox = [6, y2 - 3, w, 13]; this.goalGo = [6, y2 + 10, w, 2 + lines.length * 11]; } // its title line folds it, its text sets out
       ui.rect(12, y2 - 3, w - 12, 1, COL.paper2);
       ui.text(label, 14, y2, { size: 9, color: COL.red, bold: true });
       ui.text(more, 6 + w - 8, y2, { size: 9, color: COL.ink2, align: 'right' });

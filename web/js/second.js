@@ -7,6 +7,10 @@
 // cleared: dungeon.js cleared). One of them the team does not have asks to join, shiny, whatever the story did with
 // it (dungeon.js offerRecruit). With all of them won the gate leads to the second ending (scenes.js Ending), whose
 // line in the Hall of Fame stands above the first ending's (hof.js).
+// 1.47 (the user's wishes after playing it): what these legends deal is a tenth down (def.foeDmg), a fight takes two
+// Revives (def.revives), a sub-legend's or mythical's second form starts at 60% of its HP (eased), and the next
+// year is reached without walking to the gate: a tap on the goal box in town, the quest menu's row, or its own place
+// on the world map (secondGo, secondNode).
 // The pairs are the user's: Zapdos with Articuno, Moltres with Suicune, Raikou with Entei; Shaymin with Keldeo,
 // Terrakion with Genesect, Cobalion with Virizion, Tornadus with Thundurus, Meloetta with Victini, Landorus with
 // Manaphy, Reshiram with Zekrom. A pair stands in the year of the one the story met there.
@@ -16,7 +20,12 @@ import { ERAS, KOREA_LAST, CELEBI } from './content.js';
 import { tr } from './i18n.js';
 import { endingOpen, eraComplete } from './quests.js';
 
-export const SECOND_LV = 200, SECOND_UP = 1.2, SECOND_UP_TWO = 1.1;
+export const SECOND_LV = 200, SECOND_UP = 1.2, SECOND_UP_TWO = 1.1, SECOND_DMG = 0.9, SECOND_REVIVES = 2, SECOND_HP2 = 0.6;
+// the sub-legendary and the mythical Pokémon, as the main games sort them (the rest of the story's bosses here are the
+// legendary ones proper: Mewtwo, Ho-Oh, Kyogre / Groudon, Rayquaza, Dialga, Palkia, Giratina, Reshiram, Zekrom, Kyurem)
+const SUB = new Set([144, 145, 146, 243, 244, 245, 377, 378, 379, 380, 381, 480, 481, 482, 485, 486, 488, 638, 639, 640, 641, 642, 645]);
+const MYTH = new Set([151, 251, 385, 386, 489, 490, 491, 492, 493, 494, 647, 648, 649]);
+export const lesser = (sp) => SUB.has(sp) || MYTH.has(sp);
 export const SECOND_MOTTO = () => tr('역사를 잊은 민족에게 미래는 없다', 'A people that forgets its history has no future');
 
 // id; the dungeon whose era gives the year and whose floor gives the ground; the foes as [dungeon, species] (species
@@ -134,8 +143,16 @@ function again(b) {
     tele: t && { ...t, at: undefined, msg: undefined, line: undefined, every: Math.max(2, (t.every || 3) - 1), dmg: (t.dmg || 0.34) * 1.15, stagger: 1, first: 2 } };
 }
 // the story's boss as the second ending has it (and whoever comes down after it)
+// a sub-legend's or mythical's second form starts at 60% of the first's HP whatever the story gave it (some rose at
+// full HP, the Therian Formes above it: a form's `buff` raises HP too, so it is divided out); a third form keeps the
+// HP it had, its share of the second's scaled back up
+function eased(revs) {
+  const [r, r3, ...rest] = revs, was = (r.hp ?? 2 / 3) * (r.buff || 1), hp = SECOND_HP2 / (r.buff || 1);
+  return [{ ...r, hp }, ...(r3 ? [{ ...r3, hp: (r3.hp ?? 2 / 3) * was / SECOND_HP2 }] : []), ...rest];
+}
 function twisted(b, up, o = {}) {
   let revive = b.revive || again(b);
+  if (lesser(b.sp)) revive = eased([].concat(revive));
   // Reshiram and Zekrom: two forms, and in the second their telegraphed blasts are charged in the same round, each
   // leaving a way out of the other's (dungeon.js duo); the third form of nothing but ultimates is the story's own
   if (o.duo) revive = [{ ...[].concat(b.revive)[0], together: true }];
@@ -152,7 +169,7 @@ const names = (bs) => bs.map((b) => DEX.species[b.sp].name).join(tr(' · ', ' an
 // the fight as a place of its own: one floor, the story's ground, nobody but the legends
 export function secondDef(q) {
   const { def: h } = host(q.at), bosses = secondFoes(q), year = secondYear(q), n = names(bosses);
-  return { name: tr(`${year}년 · 뒤틀린 역사`, `${year} · History Twisted`), tiles: h.tiles, tint: h.tint, floors: 1, lv: [SECOND_LV, SECOND_LV], mons: [], bgm: h.bgm, revives: h.revives,
+  return { name: tr(`${year}년 · 뒤틀린 역사`, `${year} · History Twisted`), tiles: h.tiles, tint: h.tint, floors: 1, lv: [SECOND_LV, SECOND_LV], mons: [], bgm: h.bgm, revives: Math.max(SECOND_REVIVES, h.revives || 0), foeDmg: SECOND_DMG,
     second: 'e2_' + q.id,
     stages: [{ bosses, say: [
       { who: 'narr', text: tr(q.ko.replace('{n}', n), q.en.replace('{n}', n)) },
@@ -169,14 +186,38 @@ const atAnEnd = () => eraComplete() && (S.era === KOREA_LAST || S.era === ERAS.l
 export function secondTracker() {
   if (!secondOpen() || !atAnEnd() || S.flags.sawEnding2) return null;
   const left = secondLeft(), N = SECOND.length;
-  if (!left.length) return tr(`${SECOND_MOTTO()} · 올바른 역사를 모두 되찾았다! 시간의 문에서 2차 엔딩으로`, `${SECOND_MOTTO()} · All of history set right! To the second ending at the Time Gate`);
-  return tr(`${SECOND_MOTTO()} · 시간의 문에서 과거로 돌아가 올바른 역사를 되찾자 (${N - left.length}/${N} · 다음 ${secondYear(left[0])}년)`,
-    `${SECOND_MOTTO()} · Go back through the Time Gate and set history right (${N - left.length}/${N} · next: ${secondYear(left[0])})`);
+  if (!left.length) return tr(`${SECOND_MOTTO()} · 올바른 역사를 모두 되찾았다! 2차 엔딩으로 ▶ 여기를 누르거나 시간의 문 · 세계 지도에서`, `${SECOND_MOTTO()} · All of history set right! On to the second ending ▶ press here, or at the Time Gate or on the world map`);
+  return tr(`${SECOND_MOTTO()} · 과거로 돌아가 올바른 역사를 되찾자 (${N - left.length}/${N} · 다음 ${secondYear(left[0])}년) ▶ 여기를 누르거나 시간의 문 · 세계 지도에서 출발`,
+    `${SECOND_MOTTO()} · Go back and set history right (${N - left.length}/${N} · next: ${secondYear(left[0])}) ▶ press here, or set out from the Time Gate or the world map`);
 }
 // the quests as a list (the quest menu)
 export function secondList() {
   if (!secondOpen()) return [];
-  return SECOND.map((q) => ({ label: tr(`[2차] ${secondYear(q)}년 · ${names(secondFoes(q))}`, `[2nd] ${secondYear(q)} · ${names(secondFoes(q))}`), right: S.flags['e2_' + q.id] ? tr('되찾음', 'Set right') : tr(`Lv.${SECOND_LV}`, `Lv.${SECOND_LV}`) }));
+  const next = secondLeft()[0]; // the next year's row sets out when picked (1.47)
+  return SECOND.map((q) => ({ label: tr(`[2차] ${secondYear(q)}년 · ${names(secondFoes(q))}`, `[2nd] ${secondYear(q)} · ${names(secondFoes(q))}`),
+    right: S.flags['e2_' + q.id] ? tr('되찾음', 'Set right') : q === next && canGo() ? tr(`▶ 출발 · Lv.${SECOND_LV}`, `▶ Set out · Lv.${SECOND_LV}`) : tr(`Lv.${SECOND_LV}`, `Lv.${SECOND_LV}`), fn: q === next && canGo() ? () => secondGo() : undefined }));
+}
+// without walking to the gate (1.47): the next year asked about, or the second ending once every year is won; false
+// where the second ending is not this journey's business (or is over), and inside a dungeon (the quest menu opens there too)
+const canGo = () => secondOpen() && atAnEnd() && G.scene?.dId === undefined;
+export function secondGo() {
+  if (!canGo()) return false;
+  if (secondLeft().length) { ask(); return true; }
+  if (S.flags.sawEnding2) return false;
+  say([{ who: CELEBI, name: tr('세레비', 'Celebi'), text: tr('올바른 역사를 모두 되찾았어! 2차 엔딩으로 갈까?', 'All of history is set right! Shall we go on to the second ending?'),
+    choices: tr(['2차 엔딩으로', '아직'], ['To the second ending', 'Not yet']), onChoice: (i) => { if (i === 0) G.goEnding2(); } }]);
+  return true;
+}
+// its place on the world map of either end, a little off the town's (scenes.js WorldMap): null when there is nothing to go to
+export function secondNode(town) {
+  if (!secondOpen() || !atAnEnd() || !town) return null;
+  const left = secondLeft();
+  if (!left.length && S.flags.sawEnding2) return null;
+  const N = SECOND.length, n = left.length ? names(secondFoes(left[0])) : '';
+  return { id: 'second', second: true, lon: town.lon + 0.55, lat: town.lat + 0.45,
+    name: left.length ? tr(`뒤틀린 역사 · ${secondYear(left[0])}년`, `History Twisted · ${secondYear(left[0])}`) : tr('2차 엔딩', 'The second ending'),
+    info: left.length ? [tr(`빛깔이 다른 ${n}`, `${n}, in another colour`), tr(`Lv.${SECOND_LV} · 전설의 포켓몬만`, `Lv. ${SECOND_LV} · legendary Pokémon only`), tr(`되찾은 역사 ${N - left.length}/${N}`, `History set right: ${N - left.length}/${N}`)]
+      : [tr('올바른 역사를 모두 되찾았다!', 'All of history is set right!'), tr('2차 엔딩을 볼 수 있다', 'The second ending awaits')] };
 }
 // Celebi at the gate: the next year to go back to, asked once more before the team goes
 function ask() {
