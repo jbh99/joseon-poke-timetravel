@@ -9,6 +9,7 @@ import { tileSet, paintTerrain, iconPath } from './pmd.js';
 import { openPokedex } from './pokedex.js';
 import { tr, EN, LANG, setLang } from './i18n.js';
 import { openHof, pending } from './hof.js';
+import { secondCredits } from './second.js';
 
 // Backdrops are painted from PMD Blue Rescue Team chunk sets: a clearing ringed by the set's walls, a pond,
 // and Pokémon of the era wandering across it.
@@ -541,9 +542,11 @@ export class WorldMap {
 // ---------------------------------------------------------------- ending
 const hofX = (i) => VW / 2 + (i - (S.party.length - 1) / 2) * (S.party.length > 2 ? 140 : 160); // hall-of-fame column centres
 export class Ending {
+  constructor(second = false) { this.second = second; } // the second ending (1.46, second.js): its own credits and its own line in the Hall of Fame
   enter() {
     setPref('ended', true);
-    this.rec = pending(); // the Hall of Fame's line (hof.js, 1.44): the time played as the ending begins, for a journey not entered yet
+    S.flags[this.second ? 'sawEnding2' : 'sawEnding'] = true; // the journey's own mark: the second ending's quests open with the first ending seen
+    this.rec = pending(this.second); // the Hall of Fame's line (hof.js, 1.44): the time played as the ending begins, for a journey not entered yet
     playBgm('ending', 1.5);
     tileSet(41); tileSet(33);
     this.t = 0; this.phase = 0;
@@ -564,6 +567,8 @@ export class Ending {
         'Buildings · turtle ship · panokseon', 'Blender 5.2 procedural models', '', 'World maps', 'Natural Earth', '', 'Font', 'Galmuri (OFL)', '', '',
         'A people that forgets its history has no future', '', '', 'Thank you for playing!']),
     ];
+    if (this.second) this.credits = secondCredits();
+    save();
   }
   update(dt) {
     this.t += dt;
@@ -583,7 +588,7 @@ export class Ending {
       this.credits.forEach((l, i) => ui.text(l, VW / 2, y0 + i * 22, { align: 'center', bold: i === 0, color: i === 0 ? '#ffe9a8' : '#fff', shadow: '#000' }));
     } else {
       ui.text(tr('명예의 전당', 'Hall of Fame'), VW / 2, 24, { align: 'center', bold: true, color: '#ffe9a8', shadow: '#000' });
-      ui.text(tr('612 → 1997, 세계 1860 → 1945 시간여행 완주!', 'Journey from 612 to 1997 and the world from 1860 to 1945 complete!'), VW / 2, 42, { align: 'center', color: '#fff', shadow: '#000' });
+      ui.text(this.second ? tr('2차 엔딩 · 올바른 역사를 모두 되찾았다!', 'The second ending: all of history set right!') : tr('612 → 1997, 세계 1860 → 1945 시간여행 완주!', 'Journey from 612 to 1997 and the world from 1860 to 1945 complete!'), VW / 2, 42, { align: 'center', color: '#fff', shadow: '#000' });
       ui.text(tr(`난이도: ${MODE_NAMES()[S.mode] || MODE_NAMES().normal}`, `Difficulty: ${MODE_NAMES()[S.mode] || MODE_NAMES().normal}`), VW / 2, 56, { align: 'center', size: 9, color: '#ddd', shadow: '#000' });
       S.party.forEach((m, i) => { ui.text(`${m.name}  Lv.${m.lv}`, hofX(i), 176, { align: 'center', bold: true, color: '#fff', shadow: '#000' }); });
       const pt = Math.floor(S.playtime / 60);

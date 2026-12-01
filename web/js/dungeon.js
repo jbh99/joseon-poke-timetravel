@@ -151,7 +151,7 @@ export class Dungeon {
     this.def = def;
     this.main = ['dungeon', 'battle'].includes(mainStep()?.do) && mainStep().d === dId; // a 'battle' step is a run started in town
     if (def.water) this.boardCrew(o.crew); // first: the foes' levels go by the crew, a returning legend's as well
-    this.wander = wanderBoss(dId); // a legend missed in an earlier era, waiting on the last floor (where no other boss waits)
+    this.wander = def.second ? null : wanderBoss(dId); // a legend missed in an earlier era, waiting on the last floor (where no other boss waits)
     // a run of stages starts at the first one still to beat (the finale's guardians stay beaten)
     // (a stage that is an ordinary floor, st.wild, 1.44: the way to the bosses of the stage after it, walked whenever
     // those are still to beat)
@@ -355,12 +355,15 @@ export class Dungeon {
     let lv = b.wander ? b.lv : clamp(avg + (b.lvUp ?? 2) + up, (b.lvMin ?? b.lv - 5) + up, b.lv + up) + mode().lv;
     if (scaled && !b.wander) lv = Math.max(lv, top + up);
     if (this.def.water && !b.wander) lv = top; // a naval battle's boss stands where its foes do, above the crew (1.18)
-    if (b.lvCap) lv = Math.min(lv, b.lvCap); // Arceus follows the team up to Lv 180
+    if (b.lvFix) lv = b.lvFix; // the second ending's legends: Lv 200 whatever the team and the difficulty (1.46)
+    else if (b.lvCap) lv = Math.min(lv, b.lvCap); // Arceus follows the team up to Lv 180
     // b.buff: a boss's own edge on HP and every stat (the finale's three, the town battles' legends), on top of its side's
     const mon = foeMon(b.sp, lv, { boss: true, hpMul: (b.hp || 1.05 + curve() * 0.4) * t.hp * mode().hp, atkMul: (b.atk || 0.9) * t.atk, buff: (b.buff || 1) * (this.def.battle?.foeBuff || 1), moves: b.moves?.map((id) => ({ id })) });
     mon.slowT = b.slow || 0;
+    if (b.shiny) mon.shiny = true; // the second ending's legends stand in another colour (1.46, second.js)
     const e = this.addEnt(mon, x, y, 'foe');
     e.isBoss = true; e.def = b; e.bphase = 1; e.stagger = 0; e.tele = null;
+    e.slowHold = !!b.slow; // Slow Start is counted from the first blow it takes (1.46: up to 1.45 from the moment the floor was entered, so it was over before the team had walked up)
     e.tier = t; e.cap = b.cap ?? t.cap;
     // from Lv 30 on (1.38) a boss the story gives no telegraphed blast has one all the same (autoTele), and a legend
     // whose fight names no signature move uses its species' (content_k.js SP_SIG, twice in a fight)
@@ -776,7 +779,8 @@ export class Dungeon {
   statusSkip(e) {
     const s = e.mon.status;
     if (s === 'slp') { e.sleepT--; if (e.sleepT <= 0) { e.mon.status = null; this.step(() => this.msg(tr(`${e.mon.name}은(는) 잠에서 깼다!`, `${e.mon.name} woke up!`)), 0.15); } else this.step(() => this.msg(tr(`${e.mon.name}은(는) 쿨쿨 자고 있다.`, `${e.mon.name} is fast asleep.`)), 0.15); }
-    else if (s === 'frz') { if (Math.random() < 0.3) { e.mon.status = null; this.step(() => this.msg(tr(`${e.mon.name}의 얼음이 녹았다!`, `${e.mon.name} thawed out!`)), 0.15); } else this.step(() => this.msg(tr(`${e.mon.name}은(는) 얼어서 움직일 수 없다!`, `${e.mon.name} is frozen solid!`)), 0.15); }
+    else if (s === 'frz') { if (Math.random() < 0.3 || (e.frzT > 0 && --e.frzT <= 0)) { e.mon.status = null; e.frzT = 0; // (frzT: Glaciate's ice thaws for sure after that many turns, 1.46)
+      this.step(() => this.msg(tr(`${e.mon.name}의 얼음이 녹았다!`, `${e.mon.name} thawed out!`)), 0.15); } else this.step(() => this.msg(tr(`${e.mon.name}은(는) 얼어서 움직일 수 없다!`, `${e.mon.name} is frozen solid!`)), 0.15); }
     else this.step(() => this.msg(tr(`${e.mon.name}은(는) 몸이 저려 움직일 수 없다!`, `${e.mon.name} is paralyzed and can't move!`)), 0.15);
   }
   afterStep() {
@@ -955,6 +959,7 @@ export class Dungeon {
     // (a boss's summoned minions stay soft so the telegraphed blasts remain the real test)
     // regular foes hit softer than their stats say: x0.45 in the first era up to x0.9 at the end (bosses keep their own numbers)
     if (att.team === 'foe' && !att.isBoss && r.dmg > 0) r.dmg = Math.max(1, Math.round(r.dmg * (att.summoned ? 0.45 : 0.45 + curve() * 0.45)));
+    if (def.slowHold && att.team === 'ally' && r.dmg > 0) this.slowWake(def);
     const before = D.hp;
     D.hp = Math.max(0, D.hp - r.dmg);
     const dealt = before - D.hp; // what the hit really took: no more than the HP that was left
@@ -1171,12 +1176,18 @@ export class Dungeon {
 
   // ---------------------------------------------------------------- boss patterns
   teleConf(e) { const t = e.teleSet; return Array.isArray(t) ? t[e.bphase - 1] : t; }
+  // Regigigas's Slow Start begins to run out with the first blow the team lands on it (1.46)
+  slowWake(e) {
+    e.slowHold = false;
+    const m = e.mon, n = m.slowT;
+    if (n > 0) this.step(() => this.msg(tr(`${m.name}이(가) 공격을 받고 깨어나기 시작했다! ${n}턴 뒤 본래의 힘이 돌아온다!`, `${m.name} stirs under the blow! Its true power returns in ${n} turns!`), COL.red), 0.15);
+  }
   // lowest HP a boss can drop to for now: a phased boss stops at its next phase's mark until that phase starts (so
   // bossPhase fires), and any boss at its next signature move's mark until the move has gone off (sigTurn)
   phaseFloor(e) {
     if (!e.isBoss) return 0;
     const next = Array.isArray(e.teleSet) && e.teleSet[e.bphase], sig = !e.sigRun?.rain && e.sig?.at[0]; // while fire falls (seconds, not turns) the next mark waits
-    return Math.max(next ? Math.floor(e.mon.maxhp * next.at) : 0, sig ? Math.floor(e.mon.maxhp * sig) : 0);
+    return Math.max(next ? Math.max(1, Math.floor(e.mon.maxhp * next.at)) : 0, sig ? Math.floor(e.mon.maxhp * sig) : 0); // (at least 1: a mark as low as Mewtwo's 3% must still hold it up, 1.46)
   }
   // returns true when the boss spent its turn on its pattern logic
   bossTurn(e) {
@@ -1194,7 +1205,7 @@ export class Dungeon {
       this.sigStep(e);
       if (!e.sigRun || e.def.sigUp) return true; // Reshiram's, Zekrom's and Kyurem's ultimates have the turn to themselves: moves and blasts wait
     }
-    if (m.slowT > 0) { m.slowT--; if (!m.slowT) this.step(() => { this.msg(tr(`${m.name}이(가) 본래의 힘을 되찾았다!`, `${m.name} regained its true power!`), COL.red); this.shake = 0.3; }, 0.3); }
+    if (m.slowT > 0 && !e.slowHold) { m.slowT--; if (!m.slowT) this.step(() => { this.msg(tr(`${m.name}이(가) 본래의 힘을 되찾았다!`, `${m.name} regained its true power!`), COL.red); this.shake = 0.3; }, 0.3); }
     if (e.tele) {
       e.tele.turns--;
       if (e.tele.turns <= 0) { this.unleash(e); return true; }
@@ -1203,18 +1214,32 @@ export class Dungeon {
       return sweep || !e.def.relentless; // relentless bosses keep fighting while the blast charges
     }
     // a pair takes turns with its big attacks: one blast or signature move on the field at a time
-    const other = this.bosses.some((o) => o !== e && o.alive && (o.tele || o.sigRun || o.hidden));
-    if (!sweep && !other && this.sigTurn(e)) return true;
+    // (1.46: two that have both risen again `together`, Yalta's giants in their second form, do not wait for each
+    // other's telegraphed blast; a signature move still waits until nothing of the partner's is out)
+    const busy = this.bosses.some((o) => o !== e && o.alive && (o.tele || o.sigRun || o.hidden));
+    const other = busy && this.bosses.some((o) => o !== e && o.alive && (o.sigRun || o.hidden || (o.tele && !this.duo(e, o))));
+    if (!sweep && !busy && this.sigTurn(e)) return true;
     if (e.stagger > 0) {
       e.stagger--;
       if (!sweep) this.step(() => this.msg(tr(`${m.name}은(는) 지쳐서 숨을 고르고 있다!`, `${m.name} is worn out and catching its breath!`), COL.green), 0.15);
       return true;
     }
     if (--e.teleCD <= 0) {
-      if (!other && this.charge(e)) return true;
+      if (!other && this.charge(e)) { this.chargeWith(e); return true; }
       e.teleCD = 1; // its partner's blast first (or nobody it could fairly mark this turn: charge)
     }
     return sweep;
+  }
+  // two of a pair that have both risen again in a form marked `together` (1.46, Yalta's Registeel and Regirock): their
+  // blasts are charged in the same round, each leaving a way out of the other's (charge)
+  duo(e, o) { return !!(o !== e && e.rev?.together && o.rev?.together); }
+  chargeWith(e) {
+    for (const o of this.bosses) {
+      if (!o.alive || !this.duo(e, o) || o.tele || o.sigRun || o.stagger > 0) continue;
+      // the one whose turn is already over this round charges now (its count goes down from the next round, like
+      // e's); the one still to act charges on its own turn
+      if (this.bosses.indexOf(o) < this.bosses.indexOf(e)) this.charge(o); else o.teleCD = 1;
+    }
   }
   // a last form that does nothing but its ultimates (e.ult, content_wkit.js): one straight after the other, or two at once
   // (a list inside the list)
@@ -1244,14 +1269,16 @@ export class Dungeon {
       this.msg(c.msg, COL.red);
       if (c.line) say(lines(c.line));
     }, 0.5);
-    if (c.heal) { // Recover (1.44, Awakened Mewtwo below half): once, a share of the HP it has lost
-      const n = Math.round((e.mon.maxhp - e.mon.hp) * c.heal);
+    // Recover: c.heal a share of the HP it has lost (1.44), c.healMax a share of its full HP, c.healTo up to that share
+    // of its full HP (1.46, Awakened Mewtwo's two: 40% back with 40% gone, and up to 30% from 3%)
+    if (c.heal || c.healMax || c.healTo) {
+      const M = e.mon, n = c.healTo ? Math.max(0, Math.round(M.maxhp * c.healTo) - M.hp) : c.healMax ? Math.min(M.maxhp - M.hp, Math.round(M.maxhp * c.healMax)) : Math.round((M.maxhp - M.hp) * c.heal);
       e.mon.hp = Math.min(e.mon.maxhp, e.mon.hp + n);
       this.step(() => { sfx('heal'); this.pop(e, `+${n}`, COL.green); this.msg(tr(`${e.mon.name}이(가) 자기재생으로 HP를 ${n} 회복했다!`, `${e.mon.name} used Recover and regained ${n} HP!`), COL.red); }, 0.5);
     }
     // minions are weaker than the floor's regular foes; a phase without its own (summonSp) calls the dungeon's, and a
     // dungeon with none (the finale, the Boss Tower) has nobody to call
-    const pool = c.summonSp || this.def.mons || [];
+    const pool = this.def.second ? [] : c.summonSp || this.def.mons || []; // (the second ending: nobody but the legends)
     for (let i = 0; i < (pool.length ? c.summon || 0 : 0); i++) {
       const [x, y] = this.freeNear(e.x, e.y);
       if (this.entAt(x, y)) continue;
@@ -1326,6 +1353,7 @@ export class Dungeon {
     const P = this.teleConf(e), T = P.mix ? { ...P, ...P.mix[(e.mixN = (e.mixN ?? -1) + 1) % P.mix.length] } : P;
     const allies = this.ents.filter((a) => a.alive && a.team === 'ally'), beam = e.sigRun?.tele?.tiles;
     const lit = T.leave ? [...this.flames.keys()] : []; // a blast that leaves flames: the way out must miss those still burning
+    for (const o of this.bosses) if (o.alive && o.tele && this.duo(e, o)) lit.push(...o.tele.tiles); // and its partner's blast, charged in the same round (1.46)
     let pick = null;
     for (const name of shuffle(T.pats.slice())) {
       const tiles = this.patternTiles(name, e, allies), off = beam || lit.length ? new Set([...tiles, ...(beam || []), ...lit]) : tiles; // the way out must not cross Hyper Beam's band
@@ -1446,7 +1474,9 @@ export class Dungeon {
     }
     if (sg.kind === 'storm') { // lightning, fire or ice for several turns: each turn marks spots, the next turn they strike
       e[slot] = { sg, left: sg.turns || 3, tele: { tiles: this.stormTiles(e, sg, e.sigRun?.tele?.tiles), turns: 1, name: sg.name, dmg: pow, color: TYPE_COLORS[sg.type], fx: 'storm', status: sg.status, statusChance: sg.chance } };
-      return tell(`${m.name}의 ${sg.name}! ${sg.turns || 3}턴 동안 ${iga(sg.what || '공격')} 붉은 칸에 떨어진다!`, `${m.name}'s ${sg.name}! For ${sg.turns || 3} turns ${sg.what || 'it'} will strike the red tiles!`);
+      tell(`${m.name}의 ${sg.name}! ${sg.turns || 3}턴 동안 ${iga(sg.what || '공격')} 붉은 칸에 떨어진다!`, `${m.name}'s ${sg.name}! For ${sg.turns || 3} turns ${sg.what || 'it'} will strike the red tiles!`);
+      if (sg.freezeAll) this.freezeAll(e, sg);
+      return;
     }
     if (sg.kind === 'rain') { // Fusion Flare: for some seconds, whatever the turn, fire falls on the team (updateFire)
       e[slot] = { sg, rain: true, left: sg.secs, next: 0.3, dmg: pow };
@@ -1496,8 +1526,10 @@ export class Dungeon {
       const far = (a) => Math.max(Math.abs(a.x - e.x), Math.abs(a.y - e.y));
       const own = team.filter((a) => !a.army), pool = own.length ? own : team;
       if (!pool.length) return;
-      const t = pool.reduce((a, b) => (far(b) > far(a) ? b : a));
-      tell(`${m.name}의 ${sg.name}! 가장 멀리 있는 ${t.mon.name}에게 날아든다! 피할 수 없다!`, `${m.name}'s ${sg.name}! It flies at ${t.mon.name}, the farthest away! There is no dodging it!`);
+      // (sg.aim 'near', 1.46: Regigigas's Crush Grip closes on the nearest instead, in words of its own)
+      const t = pool.reduce((a, b) => ((sg.aim === 'near' ? far(b) < far(a) : far(b) > far(a)) ? b : a));
+      if (sg.tell) tell(...sg.tell(m.name, t.mon.name));
+      else tell(`${m.name}의 ${sg.name}! 가장 멀리 있는 ${t.mon.name}에게 날아든다! 피할 수 없다!`, `${m.name}'s ${sg.name}! It flies at ${t.mon.name}, the farthest away! There is no dodging it!`);
       this.step(() => {
         if (!t.alive || !e.alive) return;
         if (far(t) > 1) { const [nx, ny] = this.freeNear(t.x, t.y); if (nx !== t.x || ny !== t.y) { e.x = nx; e.y = ny; } }
@@ -1615,6 +1647,12 @@ export class Dungeon {
     }
     e[slot] = null;
     return false;
+  }
+  // Kyurem's Glaciate (1.46, the user's word): as it is let loose the whole team freezes over. The ice of it holds for
+  // sg.freezeAll of a Pokémon's turns at most (statusSkip), so the first strike of the storm lands on everyone
+  freezeAll(e, sg) {
+    for (const a of this.ents) if (a.alive && a.team === 'ally') { a.mon.status = 'frz'; a.frzT = sg.freezeAll; }
+    this.step(() => { sfx('weak'); this.shake = 0.4; this.msg(tr(`${sg.name}의 냉기에 모두 얼어붙었다!`, `${sg.name} freezes everyone solid!`), COL.red); }, 0.4);
   }
   // a signature move has run its course: its user catches its breath, once the other of two at once is over too
   sigOver(e, slot) {
@@ -1873,7 +1911,10 @@ export class Dungeon {
   // a defeated Pokémon may ask to join (always for bosses; RECRUIT_RATE for wild ones)
   offerRecruit(mon, text) {
     if (roomLeft() <= 0) return Promise.resolve(); // no room on the team or in the roster (at sea, counting the crew's recruits)
-    if (LEGENDS.has(mon.sp) && S.flags['got_' + mon.sp]) return Promise.resolve(); // a legend joins once, wherever it came first (1.27)
+    // the second ending's legends (1.46): one the team does not have asks to join, whatever the story did with it;
+    // one it has does not
+    const twisted = !!this.def.second, mine = twisted && [...S.party, ...S.roster, ...(S.homeParty || [])].some((m) => m.sp === mon.sp);
+    if (mine || (!twisted && LEGENDS.has(mon.sp) && S.flags['got_' + mon.sp])) return Promise.resolve(); // a legend joins once, wherever it came first (1.27)
     const name = DEX.species[mon.sp].name;
     return new Promise((res) => say([{ who: mon.sp, shiny: mon.shiny, name, text: text || tr(`쓰러졌던 ${name}이(가) 일어나 동료가 되고 싶은 듯 이쪽을 바라보고 있다!`, `${name} got back up and is looking at you. It seems to want to join you!`), choices: tr(['동료로 맞이한다', '보내 준다'], ['Welcome it aboard', 'Let it go']), cancel: false, onChoice: (i) => { // X mashed through battle text must not wave a recruit away
       if (i) return;
@@ -1889,6 +1930,10 @@ export class Dungeon {
     if (this.done) return;
     this.done = true;
     G.pendingClear = this.dId;
+    if (this.def.second) { // a quest of the second ending is won when its run is cleared, whoever came down last (1.46)
+      S.flags[this.def.second] = true; S.money += 3000;
+      return this.result(tr('뒤틀린 역사를 바로잡았다! 올바른 역사가 제자리로 돌아왔다. 보상 3000냥', 'History is set right! What truly happened is back in its place. Reward: 3000 nyang'), true);
+    }
     if (this.def.police) return this.result(tr('순사들을 혼쭐내 쫓아 버렸다!', 'You sent the constables packing!'), true); // their coins are the reward
     const bonus = Math.round((this.def.battle ? 4 : this.def.floors) * (40 + S.era * 15) / 10) * 10; // clear reward grows with depth and era
     S.money += bonus;
@@ -1957,6 +2002,7 @@ export class Dungeon {
         // much, or is blocked (up to 1.26 it showed its full 20 whatever it took, and lifted a boss below its mark back up to it)
         const fl = this.phaseFloor(hit), real = fl ? Math.max(0, Math.min(dmg, hit.mon.hp - fl)) : dmg;
         hit.mon.hp = Math.max(0, hit.mon.hp - real);
+        if (real && hit.slowHold) this.slowWake(hit);
         if (real) this.step(() => { hit.hurt = 0.3; this.pop(hit, String(real), '#fff'); sfx('hit'); }, 0.2);
         else this.step(() => { this.pop(hit, tr('막음', 'Block'), '#ffe9a8'); this.msg(tr(`빛의 장막이 ${hit.mon.name}을(를) 감싸 공격을 막았다!`, `A veil of light around ${hit.mon.name} blocked the attack!`), COL.blue); sfx('weak'); }, 0.2);
         if (hit.mon.hp <= 0) this.faint(hit, p);
@@ -2540,7 +2586,7 @@ export class Dungeon {
         : b.tele && beam ? [tr(`[!] ${beam.name} + ${b.tele.name} — 붉은 칸 밖으로!`, `[!] ${beam.name} + ${b.tele.name} — leave the red tiles!`), '#ff5a3a']
           : tele ? [tr(`[!] ${tele.name} — 붉은 칸 밖으로! ${tele.turns}턴 뒤`, `[!] ${tele.name} — leave the red tiles! ${tele.turns} turn(s)`), tele.turns <= 1 ? '#ff5a3a' : '#ffb070']
           : b.stagger > 0 ? [tr(`빈틈! 받는 피해 1.5배 (${b.stagger}턴)`, `Opening! Takes 1.5x damage (${b.stagger})`), '#8ff0a0']
-            : m.slowT > 0 ? [tr(`아직 제 힘을 내지 못한다 (${m.slowT}턴)`, `Not at full power yet (${m.slowT})`), '#c8d8ff'] : null;
+            : m.slowT > 0 ? [b.slowHold ? tr(`아직 제 힘을 내지 못한다 (공격을 받으면 ${m.slowT}턴)`, `Not at full power yet (${m.slowT} turns once it is hit)`) : tr(`아직 제 힘을 내지 못한다 (${m.slowT}턴)`, `Not at full power yet (${m.slowT})`), '#c8d8ff'] : null;
     if (!note) return;
     const tw = ui.measure(note[0], 9) + 16, nx = clamp(bx + w / 2, 186 + tw / 2, VW - 6 - tw / 2); // clear of the party panel
     ui.panel(nx - tw / 2, ny, tw, 16, { accent: false, fill: '#2a1414' });

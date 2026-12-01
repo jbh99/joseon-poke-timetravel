@@ -64,6 +64,7 @@ G.nextEra = () => fadeTo(() => {
   setScene(new EraCard());
 }, '#fff', 1.2);
 G.goEnding = () => fadeTo(() => setScene(new Ending()), '#fff', 0.8);
+G.goEnding2 = () => fadeTo(() => setScene(new Ending(true)), '#fff', 0.8); // the second ending (second.js)
 // The world line (content_world.js): from a Korean era from 1945 on, its quests done or not (1.26), out into the world
 // where the team left it (its first era, 1860, the first time), and back from the world to the Korean era it came from.
 // Each line keeps its place (S.koreaAt, S.worldAt) while the team is on the other. Only the first way out has the card

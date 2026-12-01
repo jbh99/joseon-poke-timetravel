@@ -12,7 +12,8 @@ const KEY = 'joseon-poke-hof', MAX = 50;
 export const NAME_MIN = 2, NAME_MAX = 12;
 const RANK = { hard: 0, normal: 1, easy: 2 };
 // the table's order: difficulty, then time, then whoever came first
-export const order = (a, b) => (RANK[a.mode] ?? 1) - (RANK[b.mode] ?? 1) || a.time - b.time || (a.at || 0) - (b.at || 0);
+// (1.46: a journey's second ending is a line of its own, flags.hof2, above every first ending's)
+export const order = (a, b) => (b.second ? 1 : 0) - (a.second ? 1 : 0) || (RANK[a.mode] ?? 1) - (RANK[b.mode] ?? 1) || a.time - b.time || (a.at || 0) - (b.at || 0);
 
 // ---------------------------------------------------------------- names
 // A name: 2 to 12 letters of Korean, Latin letters, digits, spaces and . _ - ; spaces at the ends dropped, runs of them one.
@@ -54,19 +55,19 @@ export function records() {
   const by = new Map();
   for (const r of stored()) by.set(r.id, r);
   let carried = [];
-  try { carried = [...saves().map((x) => x.o), ...keptSaves().map((k) => k.o), S].map((o) => o?.flags?.hof).filter(isRec); } catch (e) { /* a save that cannot be read has no line */ }
+  try { carried = [...saves().map((x) => x.o), ...keptSaves().map((k) => k.o), S].flatMap((o) => [o?.flags?.hof, o?.flags?.hof2]).filter(isRec); } catch (e) { /* a save that cannot be read has no line */ }
   for (const r of carried) if (!by.has(r.id) && !nameError(r.name)) by.set(r.id, r);
   return [...by.values()].sort(order).slice(0, MAX);
 }
 // this journey's record: the one it carries, or (its ending reached for the first time) one to be named
-export function pending() {
-  if (isRec(S.flags.hof)) return null;
-  return { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`, name: '', mode: MODE_NAMES()[S.mode] ? S.mode : 'normal', time: Math.round(S.playtime || 0), at: Date.now(), v: VERSION,
+export function pending(second = false) {
+  if (isRec(S.flags[second ? 'hof2' : 'hof'])) return null;
+  return { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`, name: second && isRec(S.flags.hof) ? S.flags.hof.name : '', second: second || undefined, mode: MODE_NAMES()[S.mode] ? S.mode : 'normal', time: Math.round(S.playtime || 0), at: Date.now(), v: VERSION,
     team: S.party.map((m) => [m.sp, m.lv]) };
 }
 function enter(rec, name) {
   const r = { ...rec, name: cleanName(name) };
-  S.flags.hof = r;
+  S.flags[r.second ? 'hof2' : 'hof'] = r;
   const list = stored().filter((x) => x.id !== r.id); list.push(r); list.sort(order);
   store(list);
   save();
@@ -82,8 +83,9 @@ function render() {
   if (!panel || panel.hidden) return;
   $('hof-title').textContent = tr('명예의 전당', 'Hall of Fame');
   const list = records(), N = MODE_NAMES();
-  $('hof-intro').textContent = st.rec ? tr(`여행을 끝까지 마쳤어요! 난이도 ${N[st.rec.mode]}, 걸린 시간 ${timeText(st.rec.time)}. 순위표에 올릴 이름을 적어 주세요.`, `You saw the journey through! Difficulty ${N[st.rec.mode]}, time ${timeText(st.rec.time)}. Type a name for the table.`)
-    : tr('엔딩을 본 여행의 기록이에요. 난이도가 높은 순, 같은 난이도에서는 걸린 시간이 짧은 순이에요. (이 기기의 기록)', 'Journeys seen through to the ending: the higher difficulty first, then the shorter time. (This device\'s records)');
+  $('hof-intro').textContent = st.rec?.second ? tr(`2차 엔딩까지 마쳤어요! 난이도 ${N[st.rec.mode]}, 걸린 시간 ${timeText(st.rec.time)}. 순위표에 올릴 이름을 적어 주세요.`, `You saw the second ending! Difficulty ${N[st.rec.mode]}, time ${timeText(st.rec.time)}. Type a name for the table.`)
+    : st.rec ? tr(`여행을 끝까지 마쳤어요! 난이도 ${N[st.rec.mode]}, 걸린 시간 ${timeText(st.rec.time)}. 순위표에 올릴 이름을 적어 주세요.`, `You saw the journey through! Difficulty ${N[st.rec.mode]}, time ${timeText(st.rec.time)}. Type a name for the table.`)
+    : tr('엔딩을 본 여행의 기록이에요. 2차 엔딩이 먼저, 그다음 난이도가 높은 순, 걸린 시간이 짧은 순이에요. (이 기기의 기록)', 'Journeys seen through to the ending: second endings first, then the higher difficulty, then the shorter time. (This device\'s records)');
   $('hof-ask').hidden = !st.rec;
   $('hof-name').placeholder = tr(`이름 또는 ID (${NAME_MIN}~${NAME_MAX}자)`, `Name or ID (${NAME_MIN}-${NAME_MAX} characters)`);
   $('hof-ok').textContent = tr('등록', 'Enter');
@@ -92,12 +94,12 @@ function render() {
   $('hof-close').hidden = !!st.rec; // a name first
   const body = $('hof-rows'); body.textContent = '';
   const head = document.createElement('tr');
-  for (const h of tr(['순위', '이름', '난이도', '시간', '날짜'], ['#', 'Name', 'Difficulty', 'Time', 'Date'])) { const th = document.createElement('th'); th.textContent = h; head.appendChild(th); }
+  for (const h of tr(['순위', '이름', '엔딩', '난이도', '시간', '날짜'], ['#', 'Name', 'Ending', 'Difficulty', 'Time', 'Date'])) { const th = document.createElement('th'); th.textContent = h; head.appendChild(th); }
   body.appendChild(head);
   list.forEach((r, i) => {
     const row = document.createElement('tr'), d = new Date(r.at || 0);
     if (r.id === st.mine) row.className = 'mine';
-    for (const cell of [String(i + 1), r.name, N[r.mode] || r.mode, timeText(r.time), r.at ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : '']) { const td = document.createElement('td'); td.textContent = cell; row.appendChild(td); }
+    for (const cell of [String(i + 1), r.name, r.second ? tr('2차', '2nd') : tr('1차', '1st'), N[r.mode] || r.mode, timeText(r.time), r.at ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : '']) { const td = document.createElement('td'); td.textContent = cell; row.appendChild(td); }
     body.appendChild(row);
   });
   $('hof-none').hidden = list.length > 0;
@@ -126,8 +128,8 @@ function close() {
 export function openHof(o = {}) {
   const panel = $('hof');
   if (!panel) return o.onClose?.();
-  st.rec = o.rec || null; st.mine = o.rec ? null : (isRec(S.flags?.hof) ? S.flags.hof.id : null); st.msg = ''; st.bad = false; st.onClose = o.onClose || null; st.toTitle = !!o.toTitle;
-  $('hof-name').value = '';
+  st.rec = o.rec || null; st.mine = o.rec ? null : (isRec(S.flags?.hof2) ? S.flags.hof2.id : isRec(S.flags?.hof) ? S.flags.hof.id : null); st.msg = ''; st.bad = false; st.onClose = o.onClose || null; st.toTitle = !!o.toTitle;
+  $('hof-name').value = o.rec?.name || ''; // (a second ending's line starts from the name the first was entered under)
   panel.hidden = false; repause(); input.down.clear(); input.pressed.clear(); render(); panel.scrollTop = 0;
   if (st.rec && !touchUI) $('hof-name').focus(); // (a phone's keyboard comes up when the field is touched)
 }

@@ -3,6 +3,7 @@ import { G, VW, VH, ui, COL, say, openMenu, toast, input, img, clamp, prefs, ask
 import { S, DEX, Mon, ITEMS, addItem, takeItem, countItem, itemDef, TYPE_COLORS, STATUS_NAME, ROSTER_MAX, recruit, LEGENDS, mode, MODE_NAMES, save, moveDesc, movePower, MAX_LV, teamPP } from './game.js';
 import { ERAS, QITEMS, FACTIONS, FACTION_TALK, FACTION_PICK, CELEBI, KOREA_LAST, isWorld, LIBERATION } from './content.js';
 import { openHof } from './hof.js';
+import { secondTracker, secondList } from './second.js';
 import { jingle, sfx, cry, setMuted, setVolume, volume } from './audio.js';
 import { tr, LANG } from './i18n.js';
 import { iconPath } from './pmd.js';
@@ -411,6 +412,8 @@ async function pickQuest(q) {
 
 export function trackerText() {
   if (eraComplete()) {
+    const s2 = secondTracker(); // the second ending's quest, at either end once the ending has been seen (1.46)
+    if (s2) return s2;
     const done = tr('여행 완료! 시간의 문에서 세레비와 이야기하자', 'Journey complete! Talk to Celebi at the Time Gate');
     if (S.era === KOREA_LAST) return endingOpen() ? done : tr('아르세우스를 만났다! 시간의 문으로 세계에 나가 큐레무를 만나자', 'You met Arceus! Go out into the world through the Time Gate and meet Kyurem');
     if (isWorld() && S.era === ERAS.length - 1) return endingOpen() ? done : tr('세계 여행 완료! 시간의 문에서 한국으로 돌아가자', 'World journey complete! Head back to Korea through the Time Gate');
@@ -886,5 +889,6 @@ export function questMenu() {
     out.push({ label: tr(`[의뢰] ${q.title}`, `[Request] ${q.title}`), right: s === 'done' ? tr('끝남', 'Closed') : s === 'ready' ? tr('보고하기', 'Report') : sideProgress(q), desc: q.desc });
   }
   if (out.length === 1) out.push({ label: tr('맡은 의뢰가 없다. 광장의 방(榜)을 확인하자.', 'No requests taken. Check the notice board in the square.') });
+  if (eraComplete() && (S.era === KOREA_LAST || S.era === ERAS.length - 1)) out.push(...secondList()); // the second ending's years (1.46)
   openMenu(out, { title: tr(`${shownYear()}년 · ${era().title}`, `${shownYear()} · ${era().title}`), desc: true, x: 20, y: 30, w: 440, toggle: 'quest' });
 }

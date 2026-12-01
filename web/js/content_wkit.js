@@ -314,7 +314,7 @@ export const KYUREM = { sp: 646, lv: 180, lvMin: 72, lvUp: 2, lvCap: 180, hp: GR
     { at: 0.33, name: K('얼다세계', 'Glaciate'), every: 1, dmg: 0.6, stagger: 1, pats: ['quad', 'random', 'checker|bars', 'ring|stripes', 'far'], type: 15,
       msg: K('도시가 통째로 얼어붙는다! 공격이 한층 거세진다!', 'The whole city freezes over! The attacks grow fiercer!') },
   ],
-  sig: { use: [WSIG.glaciate], at: SIG_AT2[0] },
+  sig: { use: [{ ...WSIG.glaciate, freezeAll: 1 }], at: SIG_AT2[0] }, // (1.46, the user's word: Glaciate freezes the whole team as it is let loose, dungeon.js freezeAll)
   revive: [
     { hp: 2 / 3, atk: 1.35, cap: 0.42 * TOP, aura: '#3a46ff', tint: 'black', rename: K('블랙큐레무', 'Black Kyurem'), bgm: 'ba_secret2',
       msg: K('큐레무가 검은 번개를 끌어안았다! 2페이즈, 이상의 힘을 삼킨 블랙큐레무다!', 'Kyurem embraces black lightning! Phase two: Black Kyurem, the power of ideals swallowed!'),

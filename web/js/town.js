@@ -5,6 +5,7 @@ import { S, DEX, save, ITEMS, SHOP, addItem, takeItem, countItem, itemDef, FORME
 import { ERAS, QITEMS, CELEBI, KOREA_LAST, isWorld, LIBERATION } from './content.js';
 import { tr } from './i18n.js';
 import { openPokedex } from './pokedex.js';
+import { secondGate } from './second.js';
 import { hasPmdSprite, pmdFailed, drawPmd, pmdDir, pmdTop, topRow, tileSet, paintTerrain, iconPath } from './pmd.js';
 import { questMenu, partyMenu, rosterMenu, itemMenu, trackerText, onTalk, boardMenu, eraComplete, mainStep, settingsMenu, quitItem, sideState, spySuspects, spyActive, spyDue, spyRaid, shownYear, giveMons, forgetMenu, moveInfo, endingOpen, formationMenu } from './quests.js';
 
@@ -1228,6 +1229,10 @@ export class Town {
         if (!last || ending) text += tr(' …아니면 바다 건너 세계로 나가 볼래? 베이징 조약부터 두 번의 세계 대전까지, 세계가 겪은 시간이 기다리고 있어.', ' ...Or shall we go out across the sea into the world? From the Convention of Peking to two world wars, the world\'s own history is waiting.');
       }
     }
+    // the second ending (1.46, second.js): at either end with the ending open, the way back into the past, and its
+    // own ending once every year is set right
+    const sec = ending && eraComplete() && (S.era === KOREA_LAST || S.era === ERAS.length - 1) ? secondGate() : null;
+    if (sec) { opts.splice(1, 0, [sec.label, sec.fn]); text += sec.text; }
     opts.push([tr('아직', 'Not yet'), () => {}]);
     say([{ who: CELEBI, name: tr('세레비', 'Celebi'), text, choices: opts.map((o) => o[0]), onChoice: (i) => opts[i]?.[1]() }]);
   }

@@ -23,16 +23,20 @@ const MEWTWO = { sp: 150, lv: 54, lvMin: 47, lvUp: 4, hp: 3.06, atk: 1.04, cap: 
   ],
   // second page: Mewtwo rises again, its held-back power let loose (no sprite exists for a Mega form: aura + name).
   // 1.44: Psystrike is this page's own, and no blast any more: it flies at the one farthest away and cannot be dodged
-  // (dungeon.js sigStart 'chase'), four times down its bar; below half it speaks and uses Recover once, a third (30%) of
-  // the HP it has lost (bossPhase heal)
+  // (dungeon.js sigStart 'chase'), four times down its bar. 1.46 (the user's numbers): it uses Recover twice, with two
+  // fifths of its HP gone for two fifths of its full HP, and on the point of falling, at 3%, up to 30% (bossPhase
+  // healMax / healTo; phaseFloor holds it at each mark). 1.44 had one, below half, for 30% of the HP it had lost
   revive: { hp: 0.5, atk: 1.2, cap: 0.4, form: K('각성', 'Awakened'), aura: '#b46cff',
     msg: K('뮤츠가 쓰러지지 않는다! 억눌려 있던 힘이 한꺼번에 터져 나왔다!', 'Mewtwo will not fall! All the power it held back bursts out at once!'),
     line: [{ who: 150, name: K('뮤츠', 'Mewtwo'), text: K('…좋다. 이것이 내 진짜 힘이다. 그래도 너희의 뜻이 꺾이지 않는지 보겠다!', '...Very well. This is my true strength. Let us see whether your will still holds!') }],
     tele: [
       { name: K('사이코쇼크', 'Psyshock'), every: 2, dmg: 0.42, stagger: 1, pats: ['star|ring', 'checker|blocks', 'quad', 'target|far', 'rows|cone'], type: 14, first: 2 },
-      { at: 0.5, name: K('미래예지', 'Future Sight'), every: 2, dmg: 0.46, stagger: 1, pats: ['random|ring', 'quad|target', 'checker|pinwheel', 'stripes|near'], type: 14, summon: 1, summonSp: [64, 97], heal: 0.3,
+      { at: 0.6, name: K('미래예지', 'Future Sight'), every: 2, dmg: 0.46, stagger: 1, pats: ['random|ring', 'quad|target', 'checker|pinwheel', 'stripes|near'], type: 14, summon: 1, summonSp: [64, 97], healMax: 0.4,
         line: [{ who: 150, name: K('뮤츠', 'Mewtwo'), text: K('…아직이다. 나는 쓰러지려고 만들어진 것이 아니다. 이 몸은 몇 번이고 다시 일어선다!', '...Not yet. I was not made to fall. This body rises again, as many times as it must!') }],
         msg: K('각성한 뮤츠가 온 궁궐의 시간을 비튼다! 공격이 더욱 거세진다!', 'Awakened Mewtwo bends the very time of the palace! Its attacks grow fiercer still!') },
+      { at: 0.03, name: K('미래예지', 'Future Sight'), every: 2, dmg: 0.46, stagger: 1, pats: ['random|ring', 'quad|target', 'checker|pinwheel', 'stripes|near'], type: 14, healTo: 0.3,
+        line: [{ who: 150, name: K('뮤츠', 'Mewtwo'), text: K('…아직… 끝나지 않았다. 남은 힘을 모두 끌어모은다!', '...Not... over yet. I gather every last bit of strength I have!') }],
+        msg: K('쓰러지기 직전의 뮤츠가 마지막 힘을 끌어모은다!', 'On the point of falling, Mewtwo gathers the last of its strength!') },
     ],
     sig: { use: [{ kind: 'chase', name: K('사이코브레이크', 'Psystrike'), type: 14, dmg: 0.24 }], at: [0.85, 0.65, 0.4, 0.2] } },
   say: [
@@ -322,12 +326,39 @@ const REGICE = REGI(378, K('레지아이스', 'Regice'), [58, 59, 85, 63], { nam
   say: [{ who: 378, name: K('레지아이스', 'Regice'), text: K('…피이잉… (만 년 얼음으로 된 거인이 차가운 숨을 내뿜는다!)', '...Peeeng... (A giant of ten-thousand-year ice breathes out a freezing breath!)') }],
   after: [{ who: 378, name: K('레지아이스', 'Regice'), text: K('…피잉. 셋이 모이면, 선단의 신전에서 거인이 깨어난다.', '...Peeng. When the three gather, the giant wakes in the Snowpoint temple.') }],
   join: K('레지아이스가 차가운 빛을 거두었다. 함께 가고 싶어 한다!', 'Regice dims its icy light. It wants to come along!') });
-const REGIGIGAS = { sp: 486, lv: 64, lvMin: 58, lvUp: 4, hp: 2.0, atk: 0.9, cap: 0.36, slow: 5, retry: true, noWander: true, bgm: 'ba_secret2', moves: [276, 5, 8, 9],
+// 1.46 (the user's word): each of the three rises once more, with three fifths of its HP, harder blows and a faster
+// blast of wider shapes. `together`: Yalta's two, once both stand in this form, charge their blasts in the same round
+// (dungeon.js duo, chargeWith). Regice's holds wherever it is fought (the ice cave, Yalta's third, the Boss Tower).
+const regiUp = (sp, ko, en, aura, tele, lineKo, lineEn) => ({ hp: 0.6, atk: 1.15, aura, together: true, tele: { every: 2, dmg: 0.4, stagger: 1, first: 2, ...tele },
+  msg: K(`${ko}의 점자가 붉게 타오른다! 쓰러지지 않고 다시 일어선다!`, `${en}'s braille burns red! It will not fall, and rises again!`),
+  line: [{ who: sp, name: K(ko, en), text: K(lineKo, lineEn) }] });
+REGISTEEL.revive = regiUp(379, '레지스틸', 'Registeel', '#c8d4e8', { name: K('메탈버스트', 'Metal Burst'), pats: ['lattice|ring', 'rings|rows', 'checker', 'cols|near'], type: 8 },
+  '…삐빗… 삐비빗! 강철… 한계… 해제…', '...Beep... bee-beep! Steel... limit... released...');
+REGIROCK.revive = regiUp(377, '레지락', 'Regirock', '#d8a060', { name: K('원시의힘', 'Ancient Power'), pats: ['near|cone', 'blocks|rows', 'bombs', 'far|cross'], type: 5 },
+  '…쿠웅! 쿠우웅! (부서진 바위가 다시 몸에 붙는다!)', '...Boom! Booom! (The broken rocks fly back onto its body!)');
+REGICE.revive = regiUp(378, '레지아이스', 'Regice', '#9ce0ff', { name: K('냉동빔', 'Ice Beam'), pats: ['cols|ring', 'stripes|near', 'pinwheel', 'checker|rows'], type: 15 },
+  '…피이이잉! (금이 간 얼음이 순식간에 다시 얼어붙는다!)', '...Peeeeeng! (The cracked ice freezes over again in an instant!)');
+// Regigigas in three forms (1.46, the user's word): a quarter stronger in HP and every stat (buff), Slow Start
+// counted from the first blow it takes (dungeon.js slowHold), and in its last form Crush Grip closes on the nearest
+// of the team at once, a blow that cannot be dodged (sigStart 'chase', aim 'near'); before that Crush Grip is its
+// species' blades, which can be stepped off (content_k.js SP_SIG)
+const CRUSH = { kind: 'chase', aim: 'near', name: K('묵사발', 'Crush Grip'), type: 0, dmg: 0.26,
+  tell: (name, who) => [`${name}의 묵사발! 거대한 손이 ${who}을(를) 움켜쥔다! 피할 수 없다!`, `${name}'s Crush Grip! A giant hand closes on ${who}! There is no dodging it!`] };
+const GIGAS_2 = { hp: 0.6, atk: 1.2, aura: '#ffe08a',
+  msg: K('레지기가스가 쓰러지지 않는다! 세 형제의 점자가 한꺼번에 빛난다!', 'Regigigas will not fall! The braille of the three brothers lights up all at once!'),
+  line: [{ who: 486, name: K('레지기가스', 'Regigigas'), text: K('……아직이다. 대륙을 끌어 옮긴 힘은 이제부터다.', '......Not yet. The strength that towed the continents begins now.') }],
+  tele: { name: K('기가임팩트', 'Giga Impact'), every: 3, dmg: 0.42, stagger: 1, first: 2, pats: ['frame|near', 'bars|ring', 'rows|far', 'blocks'], type: 0 } };
+const GIGAS_3 = { hp: 1, atk: 1.1, cap: 0.38, aura: '#ff6a4a',
+  msg: K('레지기가스가 또다시 일어선다! 거대한 손이 온 신전을 움켜쥐려 한다!', 'Regigigas rises yet again! Its giant hands reach to grip the whole temple!'),
+  line: [{ who: 486, name: K('레지기가스', 'Regigigas'), text: K('……이것이 마지막이다. 거인의 손아귀에서 벗어나 보아라!', '......This is the last. Break free of a giant\'s grip, if you can!') }],
+  tele: { name: K('거인의 손바닥', 'Giant\'s Palm'), every: 2, dmg: 0.44, stagger: 1, first: 2, pats: ['frame|cross', 'near|bars', 'checker', 'pinwheel|far'], type: 0 },
+  sig: { use: [CRUSH], at: [0.85, 0.6, 0.38, 0.15] } };
+const REGIGIGAS = { sp: 486, lv: 64, lvMin: 58, lvUp: 4, hp: 2.0, atk: 0.9, cap: 0.36, slow: 5, buff: 1.25, revive: [GIGAS_2, GIGAS_3], retry: true, noWander: true, bgm: 'ba_secret2', moves: [276, 5, 8, 9],
   tele: { name: K('거인의 손바닥', 'Giant\'s Palm'), every: 4, dmg: 0.36, pats: ['frame', 'near', 'bars', 'rows'], type: 0 },
   say: [
     { who: 'narr', text: K('세 거인이 신전 바닥의 점자 앞에 나란히 섰다. 얼음 아래 잠들어 있던 거대한 몸이 천천히 눈을 떴다.', 'The three giants stand side by side before the braille on the temple floor. The vast body asleep beneath the ice slowly opens its eyes.') },
     { who: 486, name: K('레지기가스', 'Regigigas'), text: K('……대륙을 끌어 옮긴 거인이 깨어났다. 처음에는 힘이 다 돌아오지 않았지만, 곧 그 힘이 돌아올 것이다!', '......The giant that towed the continents has woken. Its strength hasn\'t fully returned yet, but it soon will!') },
-    { who: 'partner', text: K('레지기가스는 처음 몇 턴 동안만 느려! 그때 최대한 공격하자!', 'Regigigas is only slow for the first few turns! Hit it as hard as we can then!') }],
+    { who: 'partner', text: K('레지기가스는 처음 공격을 받고 나서 몇 턴 동안만 느려! 그때 최대한 공격하자!', 'Regigigas is only slow for a few turns after the first hit it takes! Hit it as hard as we can then!') }],
   after: [{ who: 486, name: K('레지기가스', 'Regigigas'), text: K('……세 형제를 이끌어 온 자들이여. 거인의 힘을 너희에게 빌려주마.', '......You who led the three brothers here. I will lend you a giant\'s strength.') }],
   join: K('레지기가스가 거대한 몸을 굽혔다. 함께 가고 싶어 한다!', 'Regigigas bends its enormous body. It wants to come along!') };
 
