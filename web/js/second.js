@@ -7,6 +7,8 @@
 // cleared: dungeon.js cleared). One of them the team does not have asks to join, shiny, whatever the story did with
 // it (dungeon.js offerRecruit). With all of them won the gate leads to the second ending (scenes.js Ending), whose
 // line in the Hall of Fame stands above the first ending's (hof.js).
+// 1.48 (the user's wish): only the legends proper ask to join (the sub-legendary and mythical ones do not), and they
+// do whether or not the team has the story's own one: only a shiny one of the kind stands in the way.
 // 1.47 (the user's wishes after playing it): what these legends deal is a tenth down (def.foeDmg), a fight takes two
 // Revives (def.revives), a sub-legend's or mythical's second form starts at 60% of its HP (eased), and the next
 // year is reached without walking to the gate: a tap on the goal box in town, the quest menu's row, or its own place
@@ -156,13 +158,24 @@ function twisted(b, up, o = {}) {
   // Reshiram and Zekrom: two forms, and in the second their telegraphed blasts are charged in the same round, each
   // leaving a way out of the other's (dungeon.js duo); the third form of nothing but ultimates is the story's own
   if (o.duo) revive = [{ ...[].concat(b.revive)[0], together: true }];
-  return { ...b, lvFix: SECOND_LV, buff: (b.buff || 1) * up, shiny: true, noWander: true, retry: true, wander: false, once: false, noJoin: false,
+  return { ...b, lvFix: SECOND_LV, buff: (b.buff || 1) * up, shiny: true, noWander: true, retry: true, wander: false, once: false, noJoin: lesser(b.sp), // (1.48: only the legends proper ask to join)
     say: [], after: [], afterAlone: undefined, join: undefined, revive,
     next: b.next ? twisted({ ...b.next, always: true }, up) : o.next ? twisted({ ...o.next, always: true }, up) : undefined };
 }
+// (1.48: a lair of the story may change who waits in it with what has joined -- the Sky Pillar is Deoxys's alone once
+// Rayquaza has joined and Deoxys has not -- and a journey in that state could not find 1988's Rayquaza: its quest
+// list, that quest and the second ending's credits threw. The lairs are read as they first stood: with the story's
+// marks of who has joined set aside.)
+function unmet(fn) {
+  const f = S.flags;
+  S.flags = Object.fromEntries(Object.entries(f).filter(([k]) => !k.startsWith('got_')));
+  try { return fn(); } finally { S.flags = f; }
+}
 export function secondFoes(q) {
-  const up = q.up || SECOND_UP, next = q.next && bossIn(host(q.next[0]).def, q.next[1]);
-  return q.foes.map(([d, sp]) => twisted(bossIn(host(d).def, sp), up, { duo: q.duo, next }));
+  return unmet(() => {
+    const up = q.up || SECOND_UP, next = q.next && bossIn(host(q.next[0]).def, q.next[1]);
+    return q.foes.map(([d, sp]) => twisted(bossIn(host(d).def, sp), up, { duo: q.duo, next }));
+  });
 }
 export const secondYear = (q) => ERAS[host(q.at).i].year;
 const names = (bs) => bs.map((b) => DEX.species[b.sp].name).join(tr(' · ', ' and '));
@@ -225,7 +238,7 @@ function ask() {
   const intro = S.flags.e2Told ? [] : [
     { ...who, text: tr('큰일이야! 우리가 지나온 시간이 흔들리고 있어. 누군가 과거를 고쳐 쓰고 있어!', 'Something is terribly wrong! The time we travelled through is shaking. Someone is rewriting the past!') },
     { ...who, text: tr('우리가 만났던 전설의 포켓몬들이 다른 빛깔로 물들어서, 그 시대의 기억을 하나씩 지우고 있어. 역사를 잊은 민족에게 미래는 없어!', 'The legendary Pokémon we met have turned another colour, and they are wiping out the memory of their eras one by one. A people that forgets its history has no future!') },
-    { ...who, text: tr(`과거로 돌아가서 올바른 역사를 되찾자. 뒤틀린 전설들은 모두 Lv.${SECOND_LV}에, 전보다 훨씬 강해. 다른 포켓몬은 나오지 않으니까, 전설하고만 싸우면 돼. 우리 팀에 없는 전설은 이기면 동료가 되어 줄지도 몰라!`, `Let us go back into the past and set history right. Every twisted legend is Lv. ${SECOND_LV} and far stronger than before. No other Pokémon will be there: only the legends. And one we do not have may join us if we win!`) }];
+    { ...who, text: tr(`과거로 돌아가서 올바른 역사를 되찾자. 뒤틀린 전설들은 모두 Lv.${SECOND_LV}에, 전보다 훨씬 강해. 다른 포켓몬은 나오지 않으니까, 전설하고만 싸우면 돼. 전설의 포켓몬은 이기면 그 빛깔 그대로 동료가 되어 줄 거야! (준전설과 환상의 포켓몬은 따라오지 않아.)`, `Let us go back into the past and set history right. Every twisted legend is Lv. ${SECOND_LV} and far stronger than before. No other Pokémon will be there: only the legends. A legendary Pokémon we beat will join us in that colour! (The sub-legendary and mythical ones will not.)`) }];
   S.flags.e2Told = true;
   say([...intro, { ...who, text: tr(`${year}년으로 돌아갈까? 빛깔이 다른 ${n} (Lv.${SECOND_LV})이(가) 기다리고 있어. (${SECOND.length - secondLeft().length + 1}/${SECOND.length})`, `Shall we go back to ${year}? ${n} (Lv. ${SECOND_LV}), in another colour, ${def.stages[0].bosses.length > 1 ? 'are' : 'is'} waiting. (${SECOND.length - secondLeft().length + 1}/${SECOND.length})`),
     choices: tr(['돌아간다', '아직'], ['Go back', 'Not yet']), onChoice: (i) => { if (i === 0) fadeTo(() => G.goDungeon('e2_' + q.id, def)); } }]);

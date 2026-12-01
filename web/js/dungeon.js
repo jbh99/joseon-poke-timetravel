@@ -1269,7 +1269,7 @@ export class Dungeon {
     if (c.forme !== undefined) e.mon.forme = c.forme; // Deoxys changes Forme mid-fight (every Forme has the same HP)
     this.step(() => {
       this.shake = 0.6; sfx('super'); cry(e.mon.sp);
-      this.msg(c.msg, COL.red);
+      if (c.msg) this.msg(c.msg, COL.red);
       if (c.line) say(lines(c.line));
     }, 0.5);
     // Recover: c.heal a share of the HP it has lost (1.44), c.healMax a share of its full HP, c.healTo up to that share
@@ -1914,9 +1914,10 @@ export class Dungeon {
   // a defeated Pokémon may ask to join (always for bosses; RECRUIT_RATE for wild ones)
   offerRecruit(mon, text) {
     if (roomLeft() <= 0) return Promise.resolve(); // no room on the team or in the roster (at sea, counting the crew's recruits)
-    // the second ending's legends (1.46): one the team does not have asks to join, whatever the story did with it;
-    // one it has does not
-    const twisted = !!this.def.second, mine = twisted && [...S.party, ...S.roster, ...(S.homeParty || [])].some((m) => m.sp === mon.sp);
+    // the second ending's legends (1.46): one asks to join whatever the story did with it. 1.48: whether or not the
+    // team has the story's own one -- only a shiny one of its kind stands in the way (the sub-legendary and mythical
+    // ones never come here: second.js twisted sets noJoin)
+    const twisted = !!this.def.second, mine = twisted && [...S.party, ...S.roster, ...(S.homeParty || [])].some((m) => m.sp === mon.sp && m.shiny);
     if (mine || (!twisted && LEGENDS.has(mon.sp) && S.flags['got_' + mon.sp])) return Promise.resolve(); // a legend joins once, wherever it came first (1.27)
     const name = DEX.species[mon.sp].name;
     return new Promise((res) => say([{ who: mon.sp, shiny: mon.shiny, name, text: text || tr(`쓰러졌던 ${name}이(가) 일어나 동료가 되고 싶은 듯 이쪽을 바라보고 있다!`, `${name} got back up and is looking at you. It seems to want to join you!`), choices: tr(['동료로 맞이한다', '보내 준다'], ['Welcome it aboard', 'Let it go']), cancel: false, onChoice: (i) => { // X mashed through battle text must not wave a recruit away

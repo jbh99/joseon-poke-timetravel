@@ -322,7 +322,8 @@ export const KYUREM = { sp: 646, lv: 180, lvMin: 72, lvUp: 2, lvCap: 180, hp: GR
       sig: { use: [WSIG.fusionFlare, WSIG.bolt, WSIG.flare, WSIG.fusionBolt], at: [0.88, 0.72, 0.56, 0.4, 0.24] },
       tele: [
         { name: K('프리즈볼트', 'Freeze Shock'), every: 2, dmg: 0.5, stagger: 1, pats: ['rows', 'cols', 'frame', 'far', 'diamond'], type: 13, first: 2 },
-        { at: 0.5, name: K('프리즈볼트', 'Freeze Shock'), every: 1, dmg: 0.56, stagger: 1, pats: ['checker|bowtie', 'rows|scope', 'quad', 'star|near'], type: 13, summon: 2, summonSp: [604, 523] },
+        { at: 0.5, name: K('프리즈볼트', 'Freeze Shock'), every: 1, dmg: 0.56, stagger: 1, pats: ['checker|bowtie', 'rows|scope', 'quad', 'star|near'], type: 13, summon: 2, summonSp: [604, 523],
+          msg: K('블랙큐레무의 검은 번개가 한층 거세진다! 프리즈볼트가 쉴 새 없이 쏟아진다!', "Black Kyurem's black lightning grows fiercer! Freeze Shock comes without a pause!") }, // (1.48: it had none, and the log said "undefined")
       ] },
     { hp: 0.5, atk: 1.1, def: 1.2, cap: 0.44 * TOP, shiny: true, aura: '#fff4e0', tint: 'white', rename: K('화이트큐레무', 'White Kyurem'), bgm: 'vs_kyurem',
       msg: K('큐레무가 하얀 불꽃을 두르고 다시 일어섰다! 3페이즈, 화이트큐레무가 두 궁극기를 한꺼번에 쓴다!', 'Kyurem rises again wrapped in white fire! Phase three: White Kyurem uses two ultimates at once!'),
