@@ -892,6 +892,7 @@ export class Dungeon {
     const mvs = att.mon.moves[k];
     const mv = DEX.moves[mvs.id];
     mvs.pp--;
+    if (att.isBoss && att.rev?.chaseMoves?.includes(mvs.id) && this.chaseMove(att, mvs.id)) return;
     const targets = this.skillTargets(att, mvs.id), t0 = targets[0];
     const dist = t0 && t0 !== att ? Math.max(Math.abs(t0.x - att.x), Math.abs(t0.y - att.y)) : 0;
     // (a physical move that finds no one shows its line too, where it has one: 4 tiles, a boss's 3; 1.27)
@@ -908,6 +909,24 @@ export class Dungeon {
     // a boss's own move that burns on where it landed (Ho-Oh's Sacred Fire, 1.36; def.trail: move id → the flames it leaves)
     const trail = att.isBoss && att.def.trail?.[mvs.id];
     if (trail) this.leaveFlames(att, targets.filter((t) => t.team === 'ally').map((t) => t.y * W + t.x), { name: mv.name, leave: trail });
+  }
+  // A later form's own move that chases (1.49, the user's word: Rayquaza's Extreme Speed from its second form on; the
+  // form's chaseMoves): the boss is beside whoever of the team stands farthest in an instant, as Arceus is (sigStart
+  // 'chase'), and the move lands for sure with the damage of the move itself. False when there is nobody to fly at.
+  chaseMove(att, mvId) {
+    const mv = DEX.moves[mvId], far = (a) => Math.max(Math.abs(a.x - att.x), Math.abs(a.y - att.y));
+    const team = this.ents.filter((a) => a.alive && !a.hidden && a.team === 'ally'), own = team.filter((a) => !a.army), pool = own.length ? own : team;
+    if (!pool.length) return false;
+    const t = pool.reduce((a, b) => (far(b) > far(a) ? b : a));
+    this.step(() => {
+      if (!t.alive || !att.alive) return;
+      if (far(t) > 1) { const [nx, ny] = this.freeNear(t.x, t.y); if (nx !== t.x || ny !== t.y) { att.x = nx; att.y = ny; } }
+      att.face = [Math.sign(t.x - att.x), Math.sign(t.y - att.y) || 1]; att.atkT = G.time;
+      this.shake = 0.4; this.flash = { e: att, t: 0.2, color: TYPE_COLORS[mv.type] }; sfx('confirm');
+      this.msg(tr(`${att.mon.name}의 ${mv.name}! 가장 멀리 있는 ${t.mon.name}에게 날아든다! 피할 수 없다!`, `${att.mon.name}'s ${mv.name}! It flies at ${t.mon.name}, the farthest away! There is no dodging it!`), COL.red);
+    }, 0.3);
+    this.resolve(att, t, mvId, true);
+    return true;
   }
   // a plain attack (also by walking into a foe): it turns to its target, and one from afar (1.37: up to 3 tiles, a
   // boss's 2) shows its way; the team's land for sure, as their moves do
@@ -954,6 +973,9 @@ export class Dungeon {
     // a place whose foes hit softer by its own rule (def.foeDmg: the second ending's legends a tenth, 1.47), after the
     // cap so that a capped hit is eased as well; their blasts and signature moves likewise (strike, hitNow, Roar of Time)
     if (r.dmg > 0 && att.team === 'foe' && def.team === 'ally' && this.def.foeDmg) r.dmg = Math.max(1, Math.round(r.dmg * this.def.foeDmg));
+    // a form that no single hit takes more than a share of (1.49, the user's word: Rayquaza's last form has no mark to stop
+    // at, and one move of a strong team's ended it)
+    if (def.isBoss && def.rev?.hold && r.dmg > 0) r.dmg = Math.min(r.dmg, Math.ceil(D.maxhp * def.rev.hold));
     // phased bosses can't be burst past a phase: HP stops at the next threshold until the phase change happens
     const fl = this.phaseFloor(def);
     if (fl && D.hp - r.dmg < fl) { r.dmg = Math.max(0, D.hp - fl); r.shield = true; }
@@ -1251,6 +1273,10 @@ export class Dungeon {
       for (const slot of ['sigRun', 'sigRun2']) if (e[slot]) this.sigStep(e, slot);
       return true;
     }
+    // (1.49: the last walls of Dragon Ascent are still flying when its seconds run out; the next ultimate waits for
+    // them. Up to 1.48 it began at once, so each step taken to a wall's gap was a turn of meteors or of Hyper Beam's
+    // band too, and both landed together)
+    if (this.drops.some((d) => d.e === e && !d.hit)) return true;
     for (const sg of [].concat(e.ult.use[e.ult.k++ % e.ult.use.length])) this.sigStart(e, sg);
     return true;
   }
@@ -1809,6 +1835,7 @@ export class Dungeon {
     if (r.buff) m.buff *= r.buff; // every stat and HP at once (the Forces of Nature's Therian Forme, content_wkit.js therian)
     m.hp = m.maxhp;
     if (r.def) m.defMul = (m.defMul || 1) * r.def;
+    m.delta = !!r.delta; // Delta Stream (game.js useMove)
     m.status = null; m.stages = {}; m.slowT = 0; m.typeOverride = r.types || (r.typeTo != null ? [r.typeTo] : null); // r.types: a form's two types (Zen Mode)
     if (r.moves) m.moves = r.moves.map((id) => ({ id, pp: m.maxPP(id) })); // a form that fights with moves of its own
     if (r.shiny) e.shiny = m.shiny = true;

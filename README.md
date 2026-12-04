@@ -171,13 +171,13 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 
 | 연도 | 사건 | 마을 (블랙의 마을) | 던전 | 보스 |
 |---|---|---|---|---|
-| 1914 | 사라예보 사건 | 사라예보 (칠보시티) | 라틴 다리 골목, 발칸 산길 | 펜드라, **쉐이미** |
-| 1914 | 마른 전투 | 파리 (뇌문시티) | 마른 강 전선, 무인 지대 | **케르디오**, **쉐이미** |
-| 1915 | 갈리폴리 전투 | 갈리폴리 (마름꽃마을) | 다르다넬스 해협(해전), 안작 만 절벽 | **마나피**, 기가이어스 |
+| 1914 | 사라예보 사건 | 사라예보 (칠보시티) | 라틴 다리 골목, 발칸 산길 | 펜드라, **뮤** |
+| 1914 | 마른 전투 | 파리 (뇌문시티) | 마른 강 전선, 무인 지대 | **케르디오**, 너트령 |
+| 1915 | 갈리폴리 전투 | 갈리폴리 (마름꽃마을) | 다르다넬스 해협(해전), 안작 만 절벽 | 늑골라, 기가이어스 |
 | 1916 | 베르됭과 솜 | 베르됭 (설화시티) | 두오몽 요새, 솜 강 참호 | **코바르온 (2페이즈)**, **게노세크트** |
 | 1916 | 유틀란트 해전 | 스캐파 플로 (물풍경시티) | 북해의 안개(해전), 유틀란트 해전(해전) | **토네로스 (영물폼)**, 샹델라 |
 | 1918 | 휴전 | 콩피에뉴 (넝쿨마을) | 콩피에뉴 숲, 마지막 날의 전선 · 아르곤 숲 깊은 곳(선택) | **비리디온 (2페이즈)**, **비크티니** · **뮤** |
-| 1919 | 파리 강화 회의 | 파리 · 베르사유 (성신시티) | 거울의 방, 센 강 다리 밑 | **메로엣타**, **쉐이미** |
+| 1919 | 파리 강화 회의 | 파리 · 베르사유 (성신시티) | 거울의 방, 센 강 다리 밑 | **메로엣타**, 드레디어 |
 
 ### 제2차 세계 대전 (1939–1945)
 
@@ -187,18 +187,18 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 | 1940 | 됭케르크 철수 | 됭케르크 (물풍경시티) | 됭케르크 방파제, 영국 해협(해전) · 이제르 강 물길(선택) | 타격귀, **케르디오 (2페이즈)** · **피오네** |
 | 1940 | 런던 대공습 | 런던 (궐수시티) | 비긴 힐 비행장, 대공습의 밤(마을 전투) | **토네로스 (영물폼)**, **레시라무 (두 번 일어섬)** |
 | 1941 | 모스크바 전투 | 모스크바 (쌍용시티) | 라스푸티차의 진흙길, 모스크바 근교 설원 | **랜드로스 (영물폼)**, 불비달마 (2페이즈) |
-| 1942 | 진주만과 미드웨이 | 호놀룰루 (물결마을) | 진주만(해전), 미드웨이 해전(해전) | **마나피**, 불카모스 (2페이즈) |
+| 1942 | 진주만과 미드웨이 | 호놀룰루 (물결마을) | 진주만(해전), 미드웨이 해전(해전) | 워글, 불카모스 (2페이즈) |
 | 1942 | 레닌그라드 포위전 | 레닌그라드 (칠보시티) | 라도가 호수 얼음길, 얼어붙은 연주회장 | 액스라이즈, **메로엣타 (2페이즈)** |
 | 1942 | 엘알라메인 전투 | 알렉산드리아 (물결마을) | 「악마의 정원」 지뢰밭, 모래 언덕의 V 유적 | **랜드로스 (영물폼)**, **비크티니 (2페이즈)** |
 | 1943 | 스탈린그라드와 쿠르스크 | 스탈린그라드 (설화시티) | 트랙터 공장, 프로호롭카 전차 평원 | **테라키온 (2페이즈)**, **게노세크트 (2페이즈)** |
 | 1944 | 노르망디 상륙 작전 | 노르망디 · 바이외 (마름꽃마을) | 해협 위의 폭풍, 오마하 해변 | **제크로무 (두 번 일어섬)**, 대검귀 |
-| 1944 | 레이테 만 해전 | 타클로반 · 레이테 (물결마을) | 수리가오 해협(해전), 사마르 앞바다(해전) | **볼트로스 (영물폼)**, **마나피** |
+| 1944 | 레이테 만 해전 | 타클로반 · 레이테 (물결마을) | 수리가오 해협(해전), 사마르 앞바다(해전) | **볼트로스 (영물폼)**, 저리더프 |
 | 1945 | 제2차 세계 대전의 끝 | 베를린 (보배마을) | 얼어붙은 폐허, **얼어붙은 도시(마을 전투, 최종 퀘스트)** | 삼삼드래, **큐레무 (3페이즈)** |
 
 (선택)은 메인 퀘스트와 상관없이 들어가는 전설의 둥지입니다(1.20부터 뮤 · 피오네 두 곳). 굵은 글씨는 전설 · 환상의 포켓몬이고, 나머지는 5세대의 강자들과 600족 삼삼드래입니다. (2페이즈) · (영물폼) · (3페이즈)는 모습을 바꿔 다시 일어서는 보스이고, 같은 포켓몬이 다른 시대에 한 번 더 나올 때는 한 가지 모습으로 싸웁니다(토네로스 · 볼트로스 · 랜드로스 · 코바르온 · 테라키온 · 비리디온은 두 번 모두 두 모습으로). 세계 모드의 던전은 1.19부터 모두 **3층**이 끝이고, 그 3층에서 보스가 기다립니다.
 
 ### 세계 모드의 전설과 최종 보스
-- **퀘스트 보스 (1.20)**: 세계 모드의 퀘스트 보스는 **5세대(블랙)의 전설 · 준전설 · 환상의 포켓몬**입니다. 레시라무 · 제크로무 · 큐레무는 한 번, 나머지 열(비크티니 · 코바르온 · 테라키온 · 비리디온 · 케르디오 · 토네로스 · 볼트로스 · 랜드로스 · 메로엣타 · 게노세크트)은 두 시대에 한 번씩 나오고, 처음 이긴 곳에서 동료가 될 수 있습니다(이미 동료면 다시 동료가 되지 않음). 5세대 600족 **삼삼드래**는 1945년 얼어붙은 폐허에서 한 번만 나오고(1.25), 다른 강한 자리는 샹델라 · 타격귀 · 기가이어스 · 두빅굴 · 염무왕 · 대검귀(두 번) · 펜드라 · 액스라이즈와 2페이즈의 불비달마(달마폼) · 불카모스, 남는 자리는 4세대 환상의 포켓몬 **쉐이미 · 마나피**(4번씩)가 맡습니다. 1.19까지 세계 모드에 나오던 전설 중 칠색조 · 라이코 · 앤테이는 한국 시대의 퀘스트(1443 · 1392 · 1019)로, 뮤 · 피오네는 둥지로 옮겼고, 나머지는 한국 시대에서 만납니다.
+- **퀘스트 보스 (1.20)**: 세계 모드의 퀘스트 보스는 **5세대(블랙)의 전설 · 준전설 · 환상의 포켓몬**입니다. 레시라무 · 제크로무 · 큐레무는 한 번, 나머지 열(비크티니 · 코바르온 · 테라키온 · 비리디온 · 케르디오 · 토네로스 · 볼트로스 · 랜드로스 · 메로엣타 · 게노세크트)은 두 시대에 한 번씩 나오고, 처음 이긴 곳에서 동료가 될 수 있습니다(이미 동료면 다시 동료가 되지 않음). 5세대 600족 **삼삼드래**는 1945년 얼어붙은 폐허에서 한 번만 나오고(1.25), 다른 강한 자리는 샹델라 · 타격귀 · 기가이어스 · 두빅굴 · 염무왕 · 대검귀(두 번) · 펜드라 · 액스라이즈와 2페이즈의 불비달마(달마폼) · 불카모스, 남는 여덟 자리는 1.49부터 **쉐이미**(1860) · **마나피**(1894) · **뮤**(1914 사라예보)가 한 번씩, 나머지 다섯은 5세대 포켓몬 너트령 · 늑골라 · 드레디어 · 워글 · 저리더프가 한 번씩 맡습니다(1.48까지는 쉐이미 · 마나피가 4번씩). 1.19까지 세계 모드에 나오던 전설 중 칠색조 · 라이코 · 앤테이는 한국 시대의 퀘스트(1443 · 1392 · 1019)로, 뮤 · 피오네는 둥지로 옮겼고, 나머지는 한국 시대에서 만납니다.
 - **5세대 전설의 2페이즈**: 전용기를 쓰면 몇 턴 동안 맵 곳곳의 붉은 칸에 번개 · 불꽃 · 바위 · 돌풍이 떨어지거나, 성스러운칼 · 신비의칼처럼 땅이 줄을 따라 갈라집니다. **토네로스 · 볼트로스 · 랜드로스**는 2페이즈에서 **영물폼**으로 바뀌며 **모든 능력치와 HP가 20% 오릅니다**(1.20). 블랙 롬에는 케르디오의 각오의 모습과 영물폼 그림이 없어서(블랙2 · 화이트2에서 처음 나옴), 2페이즈는 같은 모습에 빛과 이름으로 나타냅니다.
 - **레시라무 · 제크로무 (1.19)**: 천관산 펄기아 수치(이야기 때보다 체력 · 공격 30% 높고 모든 능력치 +20%, 내 팀 레벨을 따름)에 체력 · 모든 능력치 · 공격 상한 · 궁극기를 **10% 더한** 스펙으로, 3페이즈로 싸웁니다. 1페이즈는 평범한 기술만, 2페이즈는 평범한 기술과 궁극기, 3페이즈는 궁극기만 계속 씁니다. 이기고 동료가 되면 궁극기 기술을 가지고 옵니다.
   - **레시라무 · 크로스플레임**: **5초 동안** 위에서 불이 내 위치와 근처 동료를 따라 떨어집니다. 붉게 표시된 칸에 떨어지니 멈추지 말고 움직이세요. 턴과 상관없이 실제 시간으로 흐르고, 대화나 메뉴가 열리면 멈춥니다.
@@ -322,6 +322,13 @@ adb install -r mobile\android\app\build\outputs\apk\debug\app-debug.apk
 - 방장의 화면과 소리가 친구에게 실시간으로 전송됩니다. 던전에서는 친구가 파트너(P2)와 세 번째 동료(P3)를 직접 조종합니다 (방향키 이동: 누르고 있으면 계속 걷습니다, Z 공격, QWER 기술, A 쉬기). 소리는 각자 **소리** 버튼으로 끄고 켭니다. 최대 2명까지 참가할 수 있습니다.
 - 친구가 나가면 그 포켓몬은 다시 자동으로 움직입니다. 저장은 방장의 게임에만 남습니다.
 - WebRTC(PeerJS 공개 서버)로 연결하므로 두 사람 모두 인터넷이 필요합니다. 회사·학교처럼 방화벽이 강한 네트워크에서는 연결이 안 될 수 있습니다.
+
+### 바뀐 점 (1.49)
+
+- **레쿠쟈 3페이즈 (화룡점정)**: 강한 기술 한 번에 쓰러지던 것을 고쳤습니다. 체력이 15% 늘었고, **델타스트림**이 비행 타입의 약점을 지웁니다(얼음 4배 → 2배, 바위 2배 → 1배, 전기 1배 → 0.5배). 한 번의 공격은 최대 체력의 25%까지만 깎습니다.
+- **레쿠쟈의 신속**: 2페이즈(메가레쿠쟈)부터 신속을 쓰면 아르세우스처럼 가장 멀리 있는 동료에게 날아가 반드시 맞힙니다. 3페이즈에서는 큰 기술 사이에 신속이 섞여 나옵니다.
+- **고친 버그**: 화룡점정의 마지막 바람벽이 아직 날아오는 동안 다음 큰 기술(용성군 · 폭풍 · 파괴광선)이 시작되어, 벽을 피해 한 칸 움직일 때마다 그 기술의 턴이 함께 흐르던 것을 고쳤습니다. 이제 벽이 다 지나간 뒤에 시작됩니다.
+- **세계사의 쉐이미 · 마나피는 한 번씩만**: 네 번씩 나오던 쉐이미(1860 원명원)와 마나피(1894 풍도 앞바다)가 한 번씩만 나옵니다. 나머지 여섯 퀘스트는 **뮤**(1914 발칸 산길)와 5세대 포켓몬 너트령(1914 무인 지대) · 늑골라(1915 다르다넬스 해협) · 드레디어(1919 센 강 다리 밑) · 워글(1942 진주만) · 저리더프(1944 사마르 앞바다)가 겹치지 않게 맡습니다.
 
 ### 바뀐 점 (1.48)
 
@@ -696,9 +703,10 @@ docs/screenshots/       README 스크린샷
   - The mouse picks places on the world map, dialogue choices and menu rows; dragging or the wheel scrolls the map.
 - **World line (1860–1945)**: from 1945 on, a Korean era's Time Gate offers "To the world" and a world era's leads back to Korea, at any time and with the era's quests done or not; each line resumes where it was left. Foes start 5 to 7 levels above your strongest Pokémon, and every town is one of Pokémon Black's eleven towns drawn from the ROM's maps (what lies outside the town is drawn dim since 1.12). Bosses in **bold** are legendary and mythical Pokémon, the others Unova's strongest and Hydreigon (600-total); (optional) marks a legend's lair off the main quest.
   - From the Convention of Peking to the Russo-Japanese War: 1860 Peking (Opelucid City): the Burning Yuanmingyuan, the Ussuri Frontier: **Shaymin**, **Virizion** (two phases) · 1894 Weihaiwei (Undella Town): the waters off Pungdo and the Battle of the Yellow Sea (naval): **Manaphy**, Seismitoad · 1904 Port Arthur (Driftveil City): Chemulpo and Tsushima (naval), 203 Meter Hill: Samurott, **Terrakion** (two phases), **Thundurus** (Therian Forme).
-  - The First World War: 1914 Sarajevo (Nacrene City): Scolipede, **Shaymin** · 1914 the Marne, Paris (Nimbasa City): **Keldeo**, **Shaymin** · 1915 Gallipoli (Nuvema Town): **Manaphy**, Gigalith · 1916 Verdun and the Somme (Icirrus City): **Cobalion** (two phases), **Genesect** · 1916 Jutland, Scapa Flow (Driftveil City): **Tornadus** (Therian Forme), Chandelure · 1918 the Armistice, Compiègne (Accumula Town): **Virizion** (two phases), **Victini**, **Mew** (optional) · 1919 the Paris Peace Conference, Versailles (Striaton City): **Meloetta**, **Shaymin**.
-  - The Second World War: 1939 Danzig (Nacrene City): Emboar, **Cobalion** (two phases) · 1940 Dunkirk (Driftveil City): Sawk, **Keldeo** (two phases), **Phione** (optional) · 1940 the Blitz, London (Mistralton City): **Tornadus** (Therian Forme), and **Reshiram** in a town battle, rising twice · 1941 Moscow (Opelucid City): **Landorus** (Therian Forme), Darmanitan (two phases) · 1942 Pearl Harbor and Midway, Honolulu (Undella Town): **Manaphy**, Volcarona (two phases) · 1942 Leningrad (Nacrene City): Haxorus, **Meloetta** (two phases) · 1942 El Alamein, Alexandria (Undella Town): **Landorus** (Therian Forme), **Victini** (two phases) · 1943 Stalingrad and Kursk (Icirrus City): **Terrakion** (two phases), **Genesect** (two phases) · 1944 Normandy (Nuvema Town): **Zekrom**, rising twice, Samurott · 1944 Leyte Gulf, Tacloban (Undella Town): **Thundurus** (Therian Forme), **Manaphy** · 1945 Berlin (Lacunosa Town): Hydreigon, and the last quest, **Kyurem** in three phases (Black and White Kyurem).
+  - The First World War: 1914 Sarajevo (Nacrene City): Scolipede, **Mew** · 1914 the Marne, Paris (Nimbasa City): **Keldeo**, Ferrothorn · 1915 Gallipoli (Nuvema Town): Carracosta, Gigalith · 1916 Verdun and the Somme (Icirrus City): **Cobalion** (two phases), **Genesect** · 1916 Jutland, Scapa Flow (Driftveil City): **Tornadus** (Therian Forme), Chandelure · 1918 the Armistice, Compiègne (Accumula Town): **Virizion** (two phases), **Victini**, **Mew** (optional) · 1919 the Paris Peace Conference, Versailles (Striaton City): **Meloetta**, Lilligant.
+  - The Second World War: 1939 Danzig (Nacrene City): Emboar, **Cobalion** (two phases) · 1940 Dunkirk (Driftveil City): Sawk, **Keldeo** (two phases), **Phione** (optional) · 1940 the Blitz, London (Mistralton City): **Tornadus** (Therian Forme), and **Reshiram** in a town battle, rising twice · 1941 Moscow (Opelucid City): **Landorus** (Therian Forme), Darmanitan (two phases) · 1942 Pearl Harbor and Midway, Honolulu (Undella Town): Braviary, Volcarona (two phases) · 1942 Leningrad (Nacrene City): Haxorus, **Meloetta** (two phases) · 1942 El Alamein, Alexandria (Undella Town): **Landorus** (Therian Forme), **Victini** (two phases) · 1943 Stalingrad and Kursk (Icirrus City): **Terrakion** (two phases), **Genesect** (two phases) · 1944 Normandy (Nuvema Town): **Zekrom**, rising twice, Samurott · 1944 Leyte Gulf, Tacloban (Undella Town): **Thundurus** (Therian Forme), Eelektross · 1945 Berlin (Lacunosa Town): Hydreigon, and the last quest, **Kyurem** in three phases (Black and White Kyurem).
 - **Features**:
+  - 1.49: Rayquaza's last form no longer falls to one strong move: 15% more HP, Delta Stream takes away its Flying type's weaknesses (Ice x4 to x2, Rock x2 to x1, Electric x1 to x0.5), and no single hit takes more than a quarter of its HP; from its second form on its Extreme Speed flies at the farthest of the team and cannot miss, as Arceus's does. Fixed: the next great move began while Dragon Ascent's last walls were still flying, so each step to a wall's gap was a turn of that move too. In the world line Shaymin (1860) and Manaphy (1894) are met once each instead of four times; Mew (1914, the Balkan pass) and Ferrothorn, Carracosta, Lilligant, Braviary and Eelektross hold the six other quests, each once.
   - 1.48: in the second ending a legendary Pokémon you beat joins, shiny, even if you already have the story's own one (not if you have a shiny one); sub-legendary and mythical Pokémon no longer join there. Fixed: the fight log said "undefined" when Black Kyurem reached half HP; on a journey with Rayquaza but without Deoxys the second ending's quest list, its 1988 quest and its credits failed to open.
   - 1.47: the second ending eased: its legends deal 10% less damage all round, its fights take two Revives, sub-legendary and mythical Pokémon start their second phase at 60% HP, and the next year is reached without walking to the gate (press the goal in town, the quest list's row, or "History Twisted" on the world map); the Sitrus Berry restores 65% of max HP (55% before).
   - 1.46: a second ending (once the ending is seen, 23 quests from the Time Gate back into the years of the story's legendary quest bosses, all shiny, Lv. 200, +20%, two phases at least, no other Pokémon; its own line in the Hall of Fame); Kyurem's Glaciate freezes the whole team for a turn; Awakened Mewtwo uses Recover twice (40% of its full HP once 40% is gone, and up to 30% from 3%); Regirock, Registeel and Regice rise again for a second phase, Yalta's two charging their blasts in the same turn once both have; Regigigas is 25% stronger with three phases, its Slow Start is counted from the first hit it takes, and its last phase's Crush Grip cannot be dodged.

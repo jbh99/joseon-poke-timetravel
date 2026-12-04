@@ -99,7 +99,7 @@ export async function checkAll(opts = {}) {
         // (1.20) a quest's boss is one of Pokémon Black's own legends, Hydreigon, or Shaymin or Manaphy where those run out;
         // (1.25) or one of Unova's strongest in a 600-total line's place (b.pseudo)
         const quest = e.main.some((s) => s.d === id), black = d.boss && (d.boss.sp === 494 || (d.boss.sp >= 638 && d.boss.sp <= 649));
-        if (quest && d.boss && !black && !d.boss.pseudo && ![635, 492, 490].includes(d.boss.sp)) bad(tag, `${id}: quest boss ${d.boss.sp} is not of Pokémon Black (nor Hydreigon, Shaymin, Manaphy)`);
+        if (quest && d.boss && !black && !d.boss.pseudo && ![635, 492, 490, 151].includes(d.boss.sp)) bad(tag, `${id}: quest boss ${d.boss.sp} is not of Pokémon Black (nor Hydreigon, Shaymin, Manaphy, Mew)`);
       }
       // one legend to a place (a staged dungeon holds its own on purpose: the finale's three, the Boss Tower's pairs),
       // Regigigas only in the Regi line after 1945, and Darkrai nowhere before 1979

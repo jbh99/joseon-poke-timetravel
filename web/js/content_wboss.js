@@ -37,7 +37,8 @@ const SAY = {
   waves: PT('파도가 몇 턴 동안 붉은 칸을 덮쳐! 배를 잘 몰자!', 'Waves will crash on the red tiles for several turns! Steer carefully!'),
   sword: PT('성스러운칼이 네 방향으로 땅을 가르며 뻗어 나가! 갈라진 줄을 피하자!', 'Its Sacred Sword splits the ground in four directions! Stay off the lines it cuts!'),
 };
-// Shaymin and Manaphy, met in more than one quest
+// Shaymin and Manaphy: one quest each from 1.49 (the user's word; four each up to 1.48). Of the six other quests they
+// held, Mew has one (1914, the Balkan pass) and five of Unova's own, each met nowhere else, the rest
 const SHAYMIN = { sp: 492, moves: [465, 412, 414, 202], use: WSIG.seedFlare, join: K('쉐이미가 꽃을 피우며 다가왔다. 함께 가고 싶어 한다!', 'Shaymin comes over, flowers blooming around it. It wants to come along!') };
 const MANAPHY = { sp: 490, moves: [57, 58, 94, 352], use: WSIG.surf, join: K('마나피가 뱃전으로 헤엄쳐 왔다. 함께 가고 싶어 한다!', 'Manaphy swims up to the side of the boat. It wants to come along!') };
 
@@ -81,12 +82,14 @@ export const WB = {
     [N('골목 그늘 깊은 곳에서 붉은 마디가 스르륵 움직였다. 사람들의 의심과 미움에 이끌린 펜드라가 골목을 차지하고 있다!', "Deep in the shade of the alley, red segments slide past. Drawn by people's suspicion and hatred, Scolipede has taken over the lane!"),
       PT('펜드라는 움직이는 건 뭐든 덮쳐! 골목 사람들이 다치기 전에 멈추자!', 'Scolipede falls on anything that moves! Stop it before the people in the lane get hurt!')],
     [{ who: 545, text: K('…키릭. (펜드라가 긴 몸을 말아 물러나자, 골목에 숨어 있던 사람들이 하나둘 밖으로 나왔다.)', '...Kirik. (Scolipede coils its long body and withdraws, and the people hiding in the lane come out one by one.)') }]),
-  balkan: quest({ ...SHAYMIN, lv: P(3)[1] + 3,
-    tele: blast(K('에너지볼', 'Energy Ball'), 12, ['slash', 'far', 'rows', 'bombs']),
+  balkan: quest({ sp: 151, lv: P(3)[1] + 3, moves: [94, 247, 396, 58], use: WSIG.auraSphere,
+    tele: blast(K('사이코키네시스', 'Psychic'), 14, ['slash', 'far', 'rows', 'bombs']),
     say: [
-      N('동원령으로 가득 찬 산길이 갑자기 꽃과 덩굴로 뒤덮였다. 군화에 짓밟히는 꽃밭을 지키려고 쉐이미가 길을 막아섰다!', 'The pass crowded by the mobilisation is suddenly smothered in flowers and vines. Shaymin has blocked the road to save the meadows from the marching boots!'),
-      { who: 492, text: K('쉐이이이! (꽃밭을 밟고 지나가는 이는 아무도 용서하지 않겠다는 듯하다!)', 'Shayyyy! (It seems set on forgiving no one who tramples the meadow!)') }, SAY.seeds],
-    after: [{ who: 492, text: K('…쉐이. (쉐이미가 덩굴을 거두자, 꽃밭 옆으로 좁은 길이 열렸다. 피난민들이 그 길로 산을 넘었다.)', '...Shay. (Shaymin draws back its vines, and a narrow path opens beside the meadow. Refugees cross the mountains by it.)') }] }),
+      N('동원령으로 가득 찬 산길 위로 분홍빛 포켓몬이 장난스럽게 떠다닌다. 모든 포켓몬의 조상이라는 뮤가, 군화에 쫓기는 산의 포켓몬들을 보이지 않는 힘으로 감싸며 길을 막아섰다!', "Over the pass crowded by the mobilisation a pink Pokémon floats playfully. Mew, said to be the ancestor of all Pokémon, wraps the mountain's Pokémon fleeing the marching boots in an unseen power and bars the road!"),
+      { who: 151, text: K('뮤우! (산길을 지나가려는 이는 누구든 돌려보내겠다는 듯하다!)', 'Mewww! (It seems set on turning back anyone who tries to cross the pass!)') },
+      PT('파동이 여덟 방향으로 뻗어! 줄 밖으로 피하자!', 'Waves shoot out in eight directions! Step off their lines!')],
+    after: [{ who: 151, text: K('…뮤. (뮤가 힘을 거두자, 산길 옆으로 좁은 길이 열렸다. 피난민들이 그 길로 산을 넘었다.)', '...Mew. (Mew lets its power go, and a narrow path opens beside the pass. Refugees cross the mountains by it.)') }],
+    join: K('뮤가 어깨 위를 맴돈다. 함께 가고 싶어 한다!', 'Mew circles your shoulder. It wants to come along!') }),
   // ---------------------------------------------------------------- 1914: the Marne
   marne: quest({ sp: 647, lv: P(4)[1] + 2, moves: [548, 56, 453, 370], use: WSIG.secretSword,
     tele: blast(K('하이드로펌프', 'Hydro Pump'), 11, ['rows', 'rings', 'lattice', 'near']),
@@ -96,19 +99,15 @@ export const WB = {
       PT('신비의 칼이 줄을 따라 와! 갈라지는 줄을 피하자!', 'The Secret Sword comes along lines! Stay off the lines it cuts!')],
     after: [{ who: 647, name: K('케르디오', 'Keldeo'), text: K('…알았어. 너희는 강을 건너는 사람들을 지키려는 거구나. (케르디오가 물살을 잠재우자, 무너지던 다리가 멈추었다.)', '...I see. You want to protect the people crossing the river. (Keldeo calms the current, and the crumbling bridge stops falling.)') }],
     join: K('케르디오가 각오를 다진 얼굴로 다가왔다. 함께 가고 싶어 한다!', 'Keldeo comes over with a resolute face. It wants to come along!') }),
-  noman: quest({ ...SHAYMIN, lv: P(4)[1] + 3, moves: [465, 412, 402, 202],
-    tele: blast(K('에너지볼', 'Energy Ball'), 12, ['blocks', 'far', 'checker', 'cone']),
-    say: [
-      N('철조망과 포탄 구덩이뿐인 무인 지대에 갑자기 붉은 꽃이 피어났다. 꽃밭 한가운데서 쉐이미가 양쪽 참호를 향해 꽃씨를 쏘아 대고 있다.', "Red flowers suddenly bloom in no man's land, a place of wire and shell holes. In the middle of the flowers, Shaymin is shooting seeds at the trenches on both sides."),
-      { who: 492, text: K('쉐이이! (이 꽃밭에 들어오는 이는 누구든 쫓아내겠다는 듯하다!)', 'Shayyy! (It seems set on driving out anyone who comes into its flowers!)') }, SAY.seeds],
-    after: [{ who: 492, text: K('…쉐이. (쉐이미가 잠잠해지자, 양쪽 참호에서 병사들이 꽃밭으로 걸어 나와 서로에게 손을 내밀었다.)', '...Shay. (Shaymin quiets down, and soldiers from both trenches walk out into the flowers and hold out their hands to one another.)') }] }),
+  noman: strong(598, P(4)[1] + 3, [438, 360, 442, 402], blast(K('파워휩', 'Power Whip'), 12, ['blocks', 'far', 'checker', 'cone']),
+    [N('철조망과 포탄 구덩이뿐인 무인 지대. 철조망 사이에 가시투성이 포켓몬이 매달려 있다. 가시 돋친 촉수를 휘두르는 너트령이 양쪽 참호에서 나오는 이를 모두 쳐 내고 있다!', "No man's land, a place of wire and shell holes. A Pokémon covered in spikes hangs among the wire. Ferrothorn, swinging its spiked feelers, strikes at anyone who leaves either trench!"),
+      PT('가시 촉수가 닿는 칸을 피하자! 불꽃 기술이 아주 잘 들어!', 'Keep off the tiles its spiked feelers reach! Fire moves hit it very hard!')],
+    [{ who: 598, text: K('…끼릭. (너트령이 촉수를 거두자, 양쪽 참호에서 병사들이 걸어 나와 서로에게 손을 내밀었다.)', '...Kirik. (Ferrothorn draws in its feelers, and soldiers from both trenches walk out and hold out their hands to one another.)') }]),
   // ---------------------------------------------------------------- 1915: Gallipoli
-  dardanelles: quest({ ...MANAPHY, lv: P(5)[1] + 2,
-    tele: blast(K('하이드로펌프', 'Hydro Pump'), 11, ['stripes', 'cols', 'near', 'pinwheel']),
-    say: [
-      N('기뢰가 깔린 해협 한가운데서 바다가 소용돌이친다. 바다의 왕자 마나피가 기뢰에 놀란 물속 포켓몬들을 지키려고 파도를 일으키고 있다.', 'In the middle of the mined straits the sea swirls. Manaphy, the prince of the sea, is raising waves to shield the water Pokémon frightened by the mines.'),
-      { who: 490, text: K('마나… 피이이! (배가 다가올 때마다 파도를 크게 일으킨다!)', 'Mana... phyyy! (It raises a great wave each time a ship comes near!)') }, SAY.waves],
-    after: [{ who: 490, text: K('…피이. (마나피가 기뢰 사이로 물길을 열어 주었다. 바다에 빠진 이들을 건질 수 있다.)', '...Phyy. (Manaphy opens a channel between the mines. Those in the water can be pulled out.)') }] }),
+  dardanelles: strong(565, P(5)[1] + 2, [127, 444, 453, 89], blast(K('폭포오르기', 'Waterfall'), 11, ['stripes', 'cols', 'near', 'pinwheel']),
+    [N('기뢰가 깔린 해협 한가운데서 바다가 소용돌이친다. 기뢰가 터지는 소리에 성이 난 늑골라가 강철도 부순다는 앞발로 다가오는 배마다 후려치고 있다!', 'In the middle of the mined straits the sea swirls. Enraged by the bursting mines, Carracosta strikes every ship that comes near with flippers said to break steel!'),
+      PT('저 앞발에 맞으면 배가 버티지 못해! 풀 기술이 아주 잘 들어!', 'No ship can take a blow from those flippers! Grass moves hit it very hard!')],
+    [{ who: 565, text: K('…구르르. (늑골라가 기뢰 사이로 물러나자 물길이 열렸다. 바다에 빠진 이들을 건질 수 있다.)', '...Grrr. (Carracosta backs off between the mines and a channel opens. Those in the water can be pulled out.)') }]),
   anzac: strong(526, P(5)[1] + 4, [444, 89, 442, 157], blast(K('스톤에지', 'Stone Edge'), 5, ['cols', 'frame', 'bars', 'far']),
     [N('해안 절벽 위에 바위산 같은 기가이어스가 버티고 섰다. 총성이 멈추지 않는 절벽에서 몸의 수정을 번쩍이며 움직이는 것마다 바위를 쏘아 댄다. 부상병들이 내려갈 수가 없다!', 'Gigalith stands on the coastal cliffs like a hill of rock. On cliffs where the gunfire never stops, its crystals flash and it shoots rocks at anything that moves. The wounded cannot get down!')],
     [{ who: 526, text: K('…쿠구궁. (기가이어스가 절벽 꼭대기로 물러나 앉자, 부상병들이 천천히 해변으로 내려갔다.)', '...Kuguung. (Gigalith settles back on the clifftop, and the wounded slowly make their way down to the beach.)') }]),
@@ -146,12 +145,10 @@ export const WB = {
       PT('노랫소리에 걸리면 잠들어 버려! 발밑의 붉은 칸을 피하자!', "Get caught by the song and you'll fall asleep! Keep off the red tiles!")],
     after: [{ who: 648, name: K('메로엣타', 'Meloetta'), text: K('♪…들렸어요. 먼 나라에서 온 만세 소리가. (노래가 멎자, 갇혀 있던 목소리들이 하나둘 방을 빠져나갔다.)', '♪...I heard it. The cries of "Manse" from a faraway land. (The song stops, and the trapped voices slip out of the hall one by one.)') }],
     join: K('메로엣타가 마지막 음을 길게 끌며 다가왔다. 함께 노래하고 싶어 한다!', 'Meloetta holds its last note long as it comes over. It wants to sing with you!') }),
-  seine: quest({ ...SHAYMIN, lv: P(9)[1] + 4,
-    tele: blast(K('에너지볼', 'Energy Ball'), 12, ['blocks', 'near', 'pinwheel', 'target']),
-    say: [
-      N('다리 밑 그늘에 버려진 서류 더미가 꽃으로 뒤덮였다. 쉐이미가 젖은 종이 위에 꽃을 피우며, 다가오는 이마다 꽃씨를 쏘아 댄다.', 'The pile of discarded papers in the shade under the bridge is covered in flowers. Shaymin is making flowers bloom on the wet paper, shooting seeds at anyone who comes near.'),
-      { who: 492, text: K('쉐이이! (이 꽃밭은 제 둥지라는 듯 서류 더미를 꼭 끌어안는다!)', 'Shayyy! (It hugs the pile of papers tight, as if the flowers were its nest!)') }, SAY.seeds],
-    after: [{ who: 492, text: K('…쉐이. (쉐이미가 꽃을 거두자, 그 아래에서 한국의 청원서 사본이 나왔다. 꽃 덕분에 젖지 않았다.)', '...Shay. (Shaymin draws its flowers back, and a copy of the Korean petition lies beneath them, kept dry by the flowers.)') }] }),
+  seine: strong(549, P(9)[1] + 4, [80, 412, 202, 345], blast(K('꽃잎댄스', 'Petal Dance'), 12, ['blocks', 'near', 'pinwheel', 'target']),
+    [N('다리 밑 그늘에 버려진 서류 더미가 꽃잎으로 뒤덮였다. 드레디어가 젖은 종이 위에서 춤추며, 다가오는 이마다 꽃잎을 휘몰아친다.', 'The pile of discarded papers in the shade under the bridge is covered in petals. Lilligant dances on the wet paper and whirls petals at anyone who comes near.'),
+      { who: 549, text: K('디어어! (이 서류 더미는 제 꽃밭이라는 듯 앞을 막아선다!)', 'Liii! (It stands in the way as if the pile of papers were its own flowerbed!)') }],
+    [{ who: 549, text: K('…디어. (드레디어가 꽃잎을 거두자, 그 아래에서 한국의 청원서 사본이 나왔다. 꽃잎 덕분에 젖지 않았다.)', '...Lii. (Lilligant draws its petals back, and a copy of the Korean petition lies beneath them, kept dry by the petals.)') }]),
   // ---------------------------------------------------------------- 1939: Westerplatte
   westerplatte: strong(500, P(10)[1] + 3, [394, 359, 457, 53], blast(K('플레어드라이브', 'Flare Blitz'), 10, ['bars', 'cols', 'near', 'stripes']),
     [N('포탄에 무너진 막사 위로 불꽃 수염을 두른 염무왕이 뛰어올랐다. 포격에 놀라 미쳐 날뛰며, 무너진 막사를 다시 들이받고 있다!', 'Emboar, its beard of flame blazing, leaps onto the barracks shattered by shells. Maddened by the shelling, it keeps ramming the wrecked buildings!')],
@@ -186,12 +183,10 @@ export const WB = {
         msg: K('불비달마가 돌처럼 굳어 앉더니 눈을 번쩍 떴다! 달마폼이다! 에스퍼의 힘이 설원을 뒤덮는다!', 'Darmanitan hardens like stone where it sits, then its eyes snap open! Zen Mode! Psychic power covers the snowfield!') }),
       forme: 'z', types: [10, 14], moves: [94, 326, 53, 473] } }),
   // ---------------------------------------------------------------- 1941-42: Pearl Harbor and Midway
-  pearl: quest({ ...MANAPHY, lv: P(14)[1] + 3,
-    tele: blast(K('파도타기', 'Surf'), 11, ['rows', 'cols', 'rings', 'lattice']),
-    say: [
-      N('기름이 불타는 항구 한가운데서 바다가 소용돌이친다. 불길에 겁에 질린 마나피가 바다를 지키려고 큰 파도를 일으키고 있다. 물에 빠진 수병들이 휩쓸린다!', 'In the middle of the harbour of burning oil the sea swirls. Terrified by the flames, Manaphy is raising great waves to protect its sea. The sailors in the water are being swept away!'),
-      { who: 490, text: K('마나… 피이이! (불타는 바다를 향해 필사적으로 파도를 일으킨다!)', 'Mana... phyyy! (It desperately raises waves against the burning sea!)') }, SAY.waves],
-    after: [{ who: 490, text: K('…피이. (마나피가 파도로 불길을 덮어 끄자, 구조선들이 다가갈 수 있게 되었다.)', '...Phyy. (Manaphy smothers the flames with its waves, and the rescue boats can draw near.)') }] }),
+  pearl: strong(628, P(14)[1] + 3, [413, 306, 276, 403], blast(K('브레이브버드', 'Brave Bird'), 2, ['rows', 'cols', 'rings', 'lattice']),
+    [N('기름이 불타는 항구 위로 붉고 푸른 깃의 큰 새가 내리꽂힌다. 동료를 위해서라면 다치는 것도 두려워하지 않는다는 워글이, 하늘을 메운 비행기와 움직이는 배를 가리지 않고 덮치고 있다!', 'Over the harbour of burning oil a great bird of red and blue feathers dives. Braviary, said to fear no wound for the sake of its friends, is falling on every plane in the sky and every ship that moves!'),
+      PT('하늘에서 내리꽂혀! 붉은 칸에서 벗어나자. 전기 · 얼음 · 바위 기술이 잘 들어!', 'It dives from the sky! Get off the red tiles. Electric, Ice and Rock moves hit it hard!')],
+    [{ who: 628, text: K('…크와아. (워글이 부서진 돛대 위에 내려앉자, 구조선들이 물에 빠진 수병들에게 다가갈 수 있게 되었다.)', '...Kwaaa. (Braviary settles on a broken mast, and the rescue boats can draw near the sailors in the water.)') }]),
   midway: strong(637, P(14)[1] + 5, [552, 405, 542, 257], blast(K('불꽃춤', 'Fiery Dance'), 10, ['near', 'cone', 'blocks', 'target']),
     [N('불타는 항공모함들 위로 여섯 장의 불꽃 날개가 내려왔다. 치솟는 불길에 이끌린 불카모스가 타오르는 갑판 위를 춤추듯 맴돈다. 바다 위가 한낮처럼 환하다!', 'Six wings of flame come down over the burning carriers. Drawn by the leaping fire, Volcarona circles the blazing decks as if dancing. The sea is as bright as noon!'),
       PT('날개의 불꽃 가루에 닿으면 타 버려! 쓰러뜨려도 한 번 더 일어설 거야!', 'Touch the burning dust from its wings and you burn! Even beaten, it will rise once more!')],
@@ -223,12 +218,10 @@ export const WB = {
     [{ who: 503, text: K('…크르릉. (대검귀가 칼을 거두고 바다로 물러나자, 사람들이 해변을 건너 절벽을 올랐다.)', '...Krrrng. (Samurott sheathes its blade and goes back to the sea, and people cross the beach and climb.)') }]),
   // ---------------------------------------------------------------- 1944: Leyte Gulf
   surigao: home(THUNDURUS),
-  samar: quest({ ...MANAPHY, lv: P(19)[1] + 4,
-    tele: blast(K('하이드로펌프', 'Hydro Pump'), 11, ['rows', 'cols', 'bowtie', 'bombs']),
-    say: [
-      N('사마르 앞바다, 포성 사이로 바다가 크게 소용돌이친다. 작은 호위함들 사이에서 마나피가 겁에 질려 파도를 일으키고 있다!', 'Off Samar the sea swirls wildly between the gunshots. Among the little escort ships, a frightened Manaphy is raising waves!'),
-      { who: 490, text: K('마나… 피이이! (바다의 포켓몬들을 지키려고 필사적이다!)', "Mana... phyyy! (It is desperately trying to protect the sea's Pokémon!)") }, SAY.waves],
-    after: [{ who: 490, text: K('…피이. (마나피가 파도를 잠재우자, 바다 위에 고요가 찾아왔다. 가라앉는 배에서 사람들이 빠져나왔다.)', '...Phyy. (Manaphy calms the waves, and quiet falls over the sea. People get out of the sinking ships.)') }] }),
+  samar: strong(604, P(19)[1] + 4, [528, 85, 242, 53], blast(K('와일드볼트', 'Wild Charge'), 13, ['rows', 'cols', 'bowtie', 'bombs']),
+    [N('사마르 앞바다, 포성 사이로 바다에서 번개가 솟구친다. 바다에서 기어 나와 먹이를 끌고 간다는 저리더프가 작은 호위함들의 뱃전에 달라붙어 전기를 쏟아붓고 있다!', 'Off Samar, lightning leaps up out of the sea between the gunshots. Eelektross, said to crawl out of the sea and drag its prey back in, clings to the sides of the little escort ships and pours electricity into them!'),
+      PT('번개가 떨어지는 칸을 피하자! 배에 탄 사람들을 지키자!', 'Stay off the tiles where its lightning falls! Protect the people aboard!')],
+    [{ who: 604, text: K('…지지직. (저리더프가 바다로 미끄러져 들어가자, 바다 위에 고요가 찾아왔다. 가라앉는 배에서 사람들이 빠져나왔다.)', '...Bzzzt. (Eelektross slides back into the sea, and quiet falls over the water. People get out of the sinking ships.)') }]),
 
   // ---------------------------------------------------------------- the mythical Pokémon's own quests (content_w2.js)
   // met in an earlier quest too since 1.20: their own quest has them in full, without a second offer to join

@@ -568,7 +568,7 @@ const RAYQUAZA = { sp: 384, lv: 72, lvMin: 66, lvUp: 4, hp: 2.0, atk: 0.8, cap: 
     ] },
   sig: { use: [SIG.meteor], at: SIG_AT1 },
   revive: [
-    { hp: 0.6, atk: 1.1, cap: 0.4, form: K('메가', 'Mega'), aura: '#7cffb0', moves: [200, 434, 245, 542],
+    { hp: 0.6, atk: 1.1, cap: 0.4, form: K('메가', 'Mega'), aura: '#7cffb0', moves: [200, 434, 245, 542], chaseMoves: [245], // (1.49: its Extreme Speed chases and cannot miss, dungeon.js chaseMove)
       msg: K('레쿠쟈가 쓰러지지 않는다! 하늘의 힘을 모아 메가진화했다!', 'Rayquaza will not fall! It gathers the power of the sky and Mega Evolves!'),
       line: [{ who: 384, name: K('레쿠쟈', 'Rayquaza'), text: K('……하늘이 내게 힘을 빌려준다. 끝까지 보여 다오!', '......The sky lends me its strength. Show me everything you have!') }],
       sig: { use: [SIG.gale, SIG.beam], at: SIG_AT2 },
@@ -577,10 +577,10 @@ const RAYQUAZA = { sp: 384, lv: 72, lvMin: 66, lvUp: 4, hp: 2.0, atk: 0.8, cap: 
         { at: 0.5, name: K('용성군', 'Draco Meteor'), every: 2, dmg: 0.44, stagger: 1, pats: ['random', 'quad|target', 'pinwheel|stripes', 'checker'], type: 16,
           msg: K('메가레쿠쟈가 하늘 끝에서 유성을 불러냈다!', 'Mega Rayquaza calls meteors down from the edge of the sky!') },
       ] },
-    { hp: 0.7, atk: 1.1, def: 1.15, cap: 0.44, form: K('화룡점정', 'Dragon Ascent'), aura: '#d8ffe8',
-      msg: K('메가레쿠쟈가 구름 위로 솟구쳤다! 남은 힘을 모은 화룡점정이 하늘을 가른다!', 'Mega Rayquaza soars above the clouds! With all the strength it has left, Dragon Ascent splits the sky!'),
+    { hp: 0.7 * 1.15, atk: 1.1, def: 1.15, cap: 0.44, hold: 0.25, delta: true, form: K('화룡점정', 'Dragon Ascent'), aura: '#d8ffe8', // (1.49, the user's word: this form's HP 15% up (30% at first, then the user's second word))
+      msg: K('메가레쿠쟈가 구름 위로 솟구쳤다! 델타스트림의 난기류가 비행 타입의 약점을 지운다! 화룡점정이 하늘을 가른다!', 'Mega Rayquaza soars above the clouds! Delta Stream\'s strong winds take away the weaknesses of its Flying type! Dragon Ascent splits the sky!'),
       line: [{ who: 384, name: K('레쿠쟈', 'Rayquaza'), text: K('……하늘 끝에서 내려오는 바람을 피할 수 있겠느냐!', '......Can you dodge the wind that comes down from the edge of the sky?') }],
-      ult: { use: [SIG.ascent, SIG.meteor, SIG.ascent, SIG.gale, SIG.ascent, SIG.beam] } },
+      ult: { use: [SIG.ascent, XSPEED, SIG.meteor, SIG.ascent, XSPEED, SIG.gale, SIG.ascent, SIG.beam] } }, // (1.49: Extreme Speed among them, as Arceus's)
   ],
   say: [
     { who: 'narr', text: K('구름보다 높은 하늘기둥 꼭대기. 온 세계가 서울에 모인 날부터, 초록빛 용이 하늘을 맴돌고 있었다.', 'The top of the Sky Pillar, above the clouds. Ever since the whole world gathered in Seoul, a green dragon has been circling the sky.') },

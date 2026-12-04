@@ -263,7 +263,9 @@ export function useMove(att, def, moveId, sure = false) {
   }
   if (!sure && !hits(att, def, mv)) { out.miss = true; return out; }
   const mtype = moveId === 449 && att.typeOverride ? att.typeOverride[0] : mv.type; // Judgment follows the held plate
-  const eff = mtype < 0 ? 1 : typeMult(mtype, def.types);
+  let eff = mtype < 0 ? 1 : typeMult(mtype, def.types);
+  // Delta Stream (1.49, the user's word: Rayquaza's last form): what is super effective on the Flying type is not, on it
+  if (def.delta && mtype >= 0 && def.types.includes(2) && (CHART[mtype]?.[2] ?? 1) > 1) eff /= CHART[mtype][2];
   out.eff = eff;
   if (eff === 0) { out.dmg = 0; return out; }
   let dmg;
