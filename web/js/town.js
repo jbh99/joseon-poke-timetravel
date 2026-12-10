@@ -976,7 +976,9 @@ export class Town {
     // arrows: the one pressed last leads while it is held (holding ← and pressing ↑ turns up; up to 1.13 left beat
     // right beat up beat down), and one pressed while a step plays out, however briefly, takes the next step
     for (const k of TOWN_DIRS) if (input.pressed.has(k)) { this.dirs = (this.dirs || []).filter((d) => d !== k).concat(k); this.tapDir = k; }
-    if (!fade.cb && !held()) for (const pr of this.pairs) this.patrolStep(pr, dt); // not behind the guide or another panel
+    // (one pair's stop at a time, 1.50: two pairs reaching you in the same frame opened two questions, and the one left
+    // under the fight chosen in the other came along into the dungeon)
+    if (!fade.cb && !held()) for (const pr of this.pairs) { if (G.overlays.length || fade.cb) break; this.patrolStep(pr, dt); } // not behind the guide or another panel
     // NPC wandering: only onto tiles that leave every way open and two tiles wide, keeping the town's distance from
     // the others (roomFor, this.gap), off doors and ways out (standable)
     let at = null;

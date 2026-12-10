@@ -137,7 +137,7 @@ export const WB = {
     after: [{ who: 494, name: K('비크티니', 'Victini'), text: K('티니…! (오전 11시를 알리는 종소리가 울리자, 비크티니는 두 손을 V자로 들어 올렸다. 이번 승리는 누구의 것도 아니라는 듯이.)', 'Tini...! (As the bells ring eleven, Victini raises both hands in a V, as if this victory belonged to no one.)') }],
     join: K('비크티니가 어깨 위로 뛰어올랐다. 함께 가고 싶어 한다!', 'Victini hops onto your shoulder. It wants to come along!') }),
   // ---------------------------------------------------------------- 1919: the Paris Peace Conference
-  mirrors: quest({ sp: 648, lv: P(9)[1] + 3, moves: [547, 94, 304, 215], use: WSIG.relic,
+  mirrors: quest({ sp: 648, lv: P(9)[1] + 3, moves: [547, 94, 304, 370], use: WSIG.relic,
     tele: blast(K('하이퍼보이스', 'Hyper Voice'), 0, ['quad', 'lattice', 'cone', 'checker']),
     say: [
       N('수백 개의 거울이 서로를 비추는 방. 거울마다 맑은 노랫소리가 울린다. 노래하는 포켓몬 메로엣타가 거울 속에 갇힌 목소리들을 노래로 붙잡고 있다.', 'A room of hundreds of mirrors reflecting one another. A clear song rings from every mirror. Meloetta, the singing Pokémon, is holding the voices trapped in them with its song.'),

@@ -192,7 +192,7 @@ export const GENESECT = legend({ sp: 649, lv: 74, hp: 3.0, atk: 1.06, bgm: 'vs_s
   after: [{ who: 649, name: K('게노세크트', 'Genesect'), text: K('…명령이 사라졌다. 이 몸은… 원래 무엇이었나.', '...The orders are gone. What... was this body, at first?') }],
   join: K('게노세크트가 대포를 내렸다. 자기 길을 찾을 때까지 함께 가고 싶어 한다!', 'Genesect lowers its cannon. It wants to come along until it finds its own way!') });
 
-export const MELOETTA = legend({ sp: 648, lv: 72, hp: 2.9, bgm: 'vs_strong', moves: [547, 94, 304, 215],
+export const MELOETTA = legend({ sp: 648, lv: 72, hp: 2.9, bgm: 'vs_strong', moves: [547, 94, 304, 370],
   tele: blast(K('하이퍼보이스', 'Hyper Voice'), 0, ['blocks', 'near', 'far', 'cone']),
   sig: { use: [WSIG.relic], at: SIG_AT1 },
   revive: rise({ aura: '#7affc8', form: K('스텝폼', 'Pirouette Forme'), name: K('옛노래', 'Relic Song'), type: 1, pats: ['slash', 'ring|bombs', 'checker', 'far'], use: [WSIG.relic, WSIG.relic],

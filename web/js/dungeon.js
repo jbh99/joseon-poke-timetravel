@@ -919,7 +919,7 @@ export class Dungeon {
     if (!pool.length) return false;
     const t = pool.reduce((a, b) => (far(b) > far(a) ? b : a));
     this.step(() => {
-      if (!t.alive || !att.alive) return;
+      if (!att.alive) return; // (its target may have fallen to this very hit, taken below at once: the move is shown all the same, 1.50)
       if (far(t) > 1) { const [nx, ny] = this.freeNear(t.x, t.y); if (nx !== t.x || ny !== t.y) { att.x = nx; att.y = ny; } }
       att.face = [Math.sign(t.x - att.x), Math.sign(t.y - att.y) || 1]; att.atkT = G.time;
       this.shake = 0.4; this.flash = { e: att, t: 0.2, color: TYPE_COLORS[mv.type] }; sfx('confirm');

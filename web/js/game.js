@@ -3,8 +3,30 @@ import { G, loadJSON, randInt, rand, clamp } from './core.js';
 import { EN, tr, onLang, setNames } from './i18n.js';
 
 export let DEX = null;
+// The evolutions the games give by a trade, a stone, a place, a move known or chance, by level here (1.50, the user's
+// word; dex.json holds the level-up ones and those by friendship). species: [level, kind, kind...]: more than one kind is
+// a choice asked at that level (species.evos; the first is what a foe of the wild or a companion nobody asks becomes).
+const EVO_MORE = {
+  25: [36, 26], 30: [36, 31], 33: [36, 34], 35: [36, 36], 37: [30, 38], 39: [36, 40], 44: [36, 45, 182], 58: [36, 59],
+  61: [40, 62, 186], 64: [40, 65], 67: [40, 68], 75: [40, 76], 93: [40, 94], 70: [36, 71], 90: [30, 91], 102: [30, 103],
+  120: [30, 121], 236: [20, 106, 107, 237], 133: [24, 196, 134, 135, 136, 197, 470, 471], 191: [25, 192], 79: [37, 80, 199],
+  95: [35, 208], 123: [35, 212], 117: [45, 230], 137: [30, 233], 233: [45, 474], 271: [30, 272], 274: [30, 275],
+  300: [25, 301], 265: [7, 266, 268], 290: [20, 291, 292], 349: [30, 350], 366: [30, 367, 368], 315: [36, 407],
+  412: [20, 413, 414], 415: [21, 416], 200: [35, 429], 198: [35, 430], 439: [24, 122], 438: [24, 185], 440: [24, 113],
+  458: [24, 226], 215: [40, 461], 82: [45, 462], 108: [33, 463], 112: [55, 464], 114: [33, 465], 125: [45, 466],
+  126: [45, 467], 176: [40, 468], 193: [33, 469], 207: [35, 472], 221: [45, 473], 281: [30, 282, 475], 299: [35, 476],
+  356: [50, 477], 361: [42, 362, 478], 190: [32, 424],
+};
+function moreEvo() {
+  for (const [sp, [lv, ...to]] of Object.entries(EVO_MORE)) {
+    const d = DEX.species[sp];
+    if (!d.evo) d.evo = [4, lv, to[0]];
+    if (to.length > 1) d.evos = to.map((t) => [d.evo[1], t]);
+  }
+}
 export async function initData() {
   DEX = await loadJSON('data/dex.json');
+  moreEvo();
   // English names were merged into dex.json from PokeAPI (tools/add_english.py); Korean ones come from the ROM
   for (const s of DEX.species) if (s) s.ko = s.name;
   for (const m of DEX.moves) if (m) m.ko = m.name;
@@ -172,7 +194,9 @@ export class Mon {
   // (gainExpFor asks which move to forget; a move let go stays learnable from the team screen, see learnable())
   gainExp(n) {
     const ev = [];
-    if (this.lv >= MAX_LV) return ev;
+    // (at the top level one that still has a form to come takes it, 1.50: a gain that crossed two evolution levels and
+    // ended there left it a form short for good)
+    if (this.lv >= MAX_LV) { const e = this.data.evo; return e && this.lv >= e[1] ? [{ t: 'evolve', to: e[2] }] : ev; }
     this.exp += n;
     while (this.lv < MAX_LV && this.exp >= this.expNext) {
       const oldMax = this.maxhp;
@@ -189,7 +213,7 @@ export class Mon {
         }
       }
       const evo = this.data.evo;
-      if (evo && this.lv >= evo[1]) ev.push({ t: 'evolve', to: evo[2] });
+      if (evo && this.lv >= evo[1] && !ev.some((e) => e.t === 'evolve')) ev.push({ t: 'evolve', to: evo[2] });
     }
     return ev;
   }

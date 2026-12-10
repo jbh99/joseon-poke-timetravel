@@ -1,6 +1,6 @@
 // Main / side quest state machine and shared menus (party, items, quest log, board, evolution).
 import { G, VW, VH, ui, COL, say, openMenu, toast, input, img, clamp, prefs, askText, fadeTo, shuffle } from './core.js';
-import { S, DEX, Mon, ITEMS, addItem, takeItem, countItem, itemDef, TYPE_COLORS, STATUS_NAME, ROSTER_MAX, recruit, LEGENDS, mode, MODE_NAMES, save, moveDesc, movePower, MAX_LV, teamPP } from './game.js';
+import { S, DEX, Mon, ITEMS, addItem, takeItem, countItem, itemDef, TYPE_COLORS, STATUS_NAME, ROSTER_MAX, recruit, LEGENDS, mode, MODE_NAMES, save, moveDesc, movePower, MAX_LV, teamPP, moveUsable } from './game.js';
 import { ERAS, QITEMS, FACTIONS, FACTION_TALK, FACTION_PICK, CELEBI, KOREA_LAST, isWorld, LIBERATION } from './content.js';
 import { openHof } from './hof.js';
 import { secondTracker, secondList } from './second.js';
@@ -425,14 +425,36 @@ export function trackerText() {
 
 // ---------------------------------------------------------------- experience, level-up & evolution
 export async function gainExpFor(mon, n, log) {
-  const ev = mon.gainExp(n);
+  const lv0 = mon.lv, ev = mon.gainExp(n);
   for (const e of ev) {
     if (e.t === 'level') { log?.(tr(`${mon.name}의 레벨이 ${e.lv}(으)로 올랐다!`, `${mon.name} grew to Lv. ${e.lv}!`), COL.blue); jingle('fanfa1'); }
     if (e.t === 'learn') log?.(tr(`${mon.name}은(는) ${DEX.moves[e.move].name}을(를) 배웠다!`, `${mon.name} learned ${DEX.moves[e.move].name}!`), COL.green);
     if (e.t === 'want' && !mon.loan && !mon.moves.some((x) => x.id === e.move)) await offerMove(mon, e.move, log); // a loaned naval crew member leaves after the run
   }
-  const evo = ev.find((e) => e.t === 'evolve');
-  if (evo) await evolveScene(mon, evo.to);
+  // every form its level has reached, one after the other, each with the moves the new kind learns at the levels just
+  // come through (1.50: up to 1.49 one form a gain, so two evolution levels crossed at once left it a form behind until
+  // its next level, and the new kind's move of the evolution level, Kadabra's Confusion, was never offered)
+  let evo = ev.find((e) => e.t === 'evolve');
+  for (let k = 0; evo && k < 3; k++) {
+    await evolveScene(mon, await evoPick(mon, evo.to));
+    await evolvedMoves(mon, lv0, log, true);
+    const next = mon.data.evo;
+    evo = next && mon.lv >= next[1] ? { to: next[2] } : null;
+  }
+}
+// a kind with more than one form to come (Eevee, Poliwhirl: species.evos) is asked which; closing the list takes the first
+function evoPick(mon, to) {
+  const many = mon.data.evos;
+  if (!many || mon.loan) return to;
+  return new Promise((res) => openMenu(many.map(([, sp]) => ({ label: DEX.species[sp].name, right: DEX.species[sp].types.map((t) => DEX.types[t]).join('·'), fn: () => res(sp) })),
+    { title: tr(`${mon.name}의 진화 고르기`, `${mon.name} evolves into...`), x: 140, y: 40, w: 230, onCancel: () => res(to) }));
+}
+async function evolvedMoves(mon, lv0, log, ask) {
+  for (const [l, m] of mon.data.learn) {
+    if (l <= lv0 || l > mon.lv || !moveUsable(m) || mon.moves.some((x) => x.id === m)) continue;
+    if (mon.moves.length < 4) { mon.learn(m); log?.(tr(`${mon.name}은(는) ${DEX.moves[m].name}을(를) 배웠다!`, `${mon.name} learned ${DEX.moves[m].name}!`), COL.green); }
+    else if (ask && !mon.loan) await offerMove(mon, m, log);
+  }
 }
 // a level-up move that finds four moves already: forget one for it, as in the main games, or let it go
 // (a move let go stays learnable from the team screen in town)
@@ -487,8 +509,13 @@ export function shareExp(n, share = ROSTER_SHARE) {
   const out = new Set([...S.party, ...(S.homeParty || [])]);
   for (const m of S.roster) {
     if (out.has(m)) continue;
-    const evo = m.gainExp(Math.floor(n * share)).find((e) => e.t === 'evolve');
-    if (evo) { const from = m.name; m.evolve(evo.to); toast(tr(`명부의 ${from}이(가) ${m.name}(으)로 진화했다!`, `${from} in the roster evolved into ${m.name}!`), COL.green); }
+    const lv0 = m.lv;
+    let evo = m.gainExp(Math.floor(n * share)).find((e) => e.t === 'evolve');
+    for (let k = 0; evo && k < 3 && !m.data.evos; k++) { // (one with a choice of forms waits to be asked, on the team; every form its level has reached, with the new kind's moves where a slot is free, 1.50)
+      const from = m.name; m.evolve(evo.to); evolvedMoves(m, lv0, null, false); toast(tr(`명부의 ${from}이(가) ${m.name}(으)로 진화했다!`, `${from} in the roster evolved into ${m.name}!`), COL.green);
+      const next = m.data.evo;
+      evo = next && m.lv >= next[1] ? { to: next[2] } : null;
+    }
   }
 }
 
@@ -610,7 +637,7 @@ class PartyView {
     ui.text(top ? tr(`최대 레벨 (Lv.${MAX_LV})`, `Max level (Lv.${MAX_LV})`) : tr(`경험치 ${m.exp - lo}/${hi - lo}`, `Exp. ${m.exp - lo}/${hi - lo}`), x + 84, y + 82, { size: 9, color: COL.ink2 });
     ui.bar(x + 84, y + 93, 140, 4, top ? 1 : m.exp - lo, top ? 1 : hi - lo);
     const evo = m.data.evo;
-    if (evo) ui.text(tr(`Lv.${evo[1]}에 ${DEX.species[evo[2]].name}(으)로 진화`, `Evolves into ${DEX.species[evo[2]].name} at Lv.${evo[1]}`), x + w - 10, y + 14, { size: 9, align: 'right', color: COL.green });
+    if (evo) ui.text(m.data.evos ? tr(`Lv.${evo[1]}에 진화 (${m.data.evos.length}갈래 중 선택)`, `Evolves at Lv.${evo[1]} (${m.data.evos.length} forms to choose)`) : tr(`Lv.${evo[1]}에 ${DEX.species[evo[2]].name}(으)로 진화`, `Evolves into ${DEX.species[evo[2]].name} at Lv.${evo[1]}`), x + w - 10, y + 14, { size: 9, align: 'right', color: COL.green });
     const st = tr([['공격', 'atk'], ['방어', 'def'], ['특공', 'spa'], ['특방', 'spd'], ['스피드', 'spe']], [['Atk', 'atk'], ['Def', 'def'], ['SpA', 'spa'], ['SpD', 'spd'], ['Spe', 'spe']]);
     st.forEach(([n, k], j) => ui.text(`${n} ${Math.round(m.stat(k))}`, x + 12 + j * 60, y + 108, { size: 9 }));
     ui.text(tr('기술', 'Moves'), x + 12, y + 128, { bold: true, size: 9, color: COL.red });
