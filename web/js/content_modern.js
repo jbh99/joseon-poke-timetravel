@@ -30,7 +30,7 @@ const MEWTWO = { sp: 150, lv: 54, lvMin: 47, lvUp: 4, hp: 3.06, atk: 1.04, cap: 
     msg: K('뮤츠가 쓰러지지 않는다! 억눌려 있던 힘이 한꺼번에 터져 나왔다!', 'Mewtwo will not fall! All the power it held back bursts out at once!'),
     line: [{ who: 150, name: K('뮤츠', 'Mewtwo'), text: K('…좋다. 이것이 내 진짜 힘이다. 그래도 너희의 뜻이 꺾이지 않는지 보겠다!', '...Very well. This is my true strength. Let us see whether your will still holds!') }],
     tele: [
-      { name: K('사이코쇼크', 'Psyshock'), every: 2, dmg: 0.42, stagger: 1, pats: ['star|ring', 'checker|blocks', 'quad', 'target|far', 'rows|cone'], type: 14, first: 2 },
+      { name: K('사이코쇼크', 'Psyshock'), every: 2, dmg: 0.42, stagger: 1, pats: ['star|ring', 'checker|blocks', 'quad', 'target|outer', 'rows|cone'], type: 14, first: 2 },
       { at: 0.6, name: K('미래예지', 'Future Sight'), every: 2, dmg: 0.46, stagger: 1, pats: ['random|ring', 'quad|target', 'checker|pinwheel', 'stripes|near'], type: 14, summon: 1, summonSp: [64, 97], healMax: 0.4,
         line: [{ who: 150, name: K('뮤츠', 'Mewtwo'), text: K('…아직이다. 나는 쓰러지려고 만들어진 것이 아니다. 이 몸은 몇 번이고 다시 일어선다!', '...Not yet. I was not made to fall. This body rises again, as many times as it must!') }],
         msg: K('각성한 뮤츠가 온 궁궐의 시간을 비튼다! 공격이 더욱 거세진다!', 'Awakened Mewtwo bends the very time of the palace! Its attacks grow fiercer still!') },
@@ -68,9 +68,9 @@ export const ERA_1905 = {
     { mark: true, name: K('→ 헤이그', '→ The Hague'), lon: 124.2, lat: 33.6, text: K('1907년, 고종은 네덜란드 헤이그의 만국 평화 회의에 세 특사를 몰래 보냈다.', 'In 1907 Gojong secretly sent three envoys to the Peace Conference at The Hague in the Netherlands.') },
   ],
   dungeons: {
-    jungmyeong: { name: K('경운궁 중명전', 'Jungmyeongjeon Hall'), tiles: T.library, floors: 4, lv: [46, 50], mons: [92, 93, 96, 97, 198, 200, 202, 203, 281, 355], bgm: 'd_ginlobby',
+    jungmyeong: { name: K('경운궁 중명전', 'Jungmyeongjeon Hall'), tiles: T.library, floors: 4, lv: [46, 50], mons: [92, 93, 96, 97, 198, 200, 202, 203, 281, 355, 360], bgm: 'd_ginlobby',
       tint: 'rgba(90,40,120,0.12)', boss: MEWTWO },
-    jeongdong: { name: K('정동 골목', 'Jeongdong Lanes'), tiles: T.street, floors: 3, lv: [45, 49], mons: [19, 20, 52, 53, 198, 228, 431, 432, 163], bgm: 'dp_road_b' },
+    jeongdong: { name: K('정동 골목', 'Jeongdong Lanes'), tiles: T.street, floors: 3, lv: [45, 49], mons: [19, 20, 52, 53, 198, 228, 431, 432, 163, 132], bgm: 'dp_road_b' },
   },
   npcs: [
     { id: 'gallade05', sp: 475, name: K('궁궐 시위대 엘레이드', 'Palace Guard Gallade'), x: 22, y: 15, say: [{ text: K('궁궐을 지키는 것이 우리 시위대의 일이오. 그런데 오늘 밤은 칼을 뽑을 수조차 없구려.', 'Guarding the palace is our duty. Yet tonight we cannot even draw our swords.') }] },
@@ -122,7 +122,7 @@ const DARKRAI_REVIVE = [
   { hp: 0.45, atk: 1.1, def: 1.2, cap: 0.38, aura: '#d02050', form: K('칠흑', 'Pitch Black'),
     msg: K('다크라이가 또다시 일어선다! 칠흑 같은 어둠이 모든 것을 삼킨다!', 'Darkrai rises yet again! A pitch-black darkness swallows everything!'),
     line: [{ who: 491, name: K('다크라이', 'Darkrai'), text: K('…깨어 있으려 할수록 악몽은 깊어진다. 끝까지 버틸 수 있겠느냐.', '...The harder you try to stay awake, the deeper the nightmare. Can you hold out to the end?') }],
-    tele: [{ name: K('영원한 악몽', 'Endless Nightmare'), every: 2, dmg: 0.5, stagger: 1, pats: ['ring|target', 'checker|bowtie', 'quad|near', 'star|far', 'random|bombs', 'rows|cols'], type: 17, first: 2 }],
+    tele: [{ name: K('영원한 악몽', 'Endless Nightmare'), every: 2, dmg: 0.5, stagger: 1, pats: ['ring|target', 'checker|bowtie', 'quad|near', 'star|outer', 'random|bombs', 'rows|cols'], type: 17, first: 2 }],
     sig: { use: [SIG.shadow, SIG.dark, SIG.void], at: [[0.75, 0.45, 0.2], [0.7, 0.35]] } },
 ];
 // December 12: the town itself turns into the battlefield (a 'battle' step started by talking to the officer), where
@@ -157,8 +157,8 @@ const ARCEUS_REVIVE = { hp: 2 / 3, atk: 1.35, shiny: true, cap: 0.34, aura: '#ff
   msg: K('아르세우스가 쓰러지지 않는다! 온몸이 황금빛으로 물들었다!', 'Arceus refuses to fall! Its whole body turns to gold!'),
   line: [{ who: 493, shiny: true, name: K('아르세우스', 'Arceus'), text: K('…좋다. 이것이 창조의 진짜 모습이다. 마지막까지 버텨 보아라!', '...Very well. This is the true face of creation. Hold out to the very end!') }],
   tele: [
-    { name: K('황금 심판', 'Golden Judgment'), orbName: JUDGMENT, every: 2, dmg: 0.55, stagger: 1, pats: ['orbs', 'star|ring', 'orbs|cross', 'checker|diamond', 'quad', 'orbs|x', 'rows|frame', 'cols|near', 'target|far'], type: 0, first: 2 },
-    { at: 0.5, name: K('황금 창세', 'Golden Genesis'), orbName: JUDGMENT, every: 1, dmg: 0.68, stagger: 1, pats: ['orbs|target', 'quad|target', 'random|bowtie', 'orbs|ring', 'checker|scope', 'ring|rows', 'orbs|cols', 'star|far', 'cols|near'], type: 17, summon: 2, summonSp: [436, 343],
+    { name: K('황금 심판', 'Golden Judgment'), orbName: JUDGMENT, every: 2, dmg: 0.55, stagger: 1, pats: ['orbs', 'star|ring', 'orbs|cross', 'checker|diamond', 'quad', 'orbs|x', 'rows|frame', 'cols|near', 'target|outer'], type: 0, first: 2 },
+    { at: 0.5, name: K('황금 창세', 'Golden Genesis'), orbName: JUDGMENT, every: 1, dmg: 0.68, stagger: 1, pats: ['orbs|target', 'quad|target', 'random|bowtie', 'orbs|ring', 'checker|scope', 'ring|rows', 'orbs|cols', 'star|outer', 'cols|near'], type: 17, summon: 2, summonSp: [436, 343],
       msg: K('황금빛 아르세우스가 모든 플레이트를 한꺼번에 해방했다!', 'Golden Arceus unleashes every plate at once!'),
       line: [{ who: 493, shiny: true, name: K('아르세우스', 'Arceus'), text: K('이 빛을 견뎌 낸다면… 너희에게 이 시대의 꽃잎을 맡기겠다.', 'Endure this light... and I will entrust you with this era\'s petal.') }] },
   ],
@@ -171,7 +171,7 @@ const ARCEUS_REVIVE3 = { hp: 0.5, atk: 1.1, def: 1.2, shiny: true, cap: 0.36, au
   line: [{ who: 493, shiny: true, name: K('아르세우스', 'Arceus'), text: K('…이것이 마지막이다. 시간과 공간이 태어나기 전의 힘, 받아 보아라!', '...This is the last. The power from before time and space were born: take it!') }],
   tele: [
     { name: K('창세의 심판', 'Genesis Judgment'), orbName: JUDGMENT, every: 1, dmg: 0.6, stagger: 1, pats: ['orbs|cross', 'orbs|x', 'star|orbs', 'quad|target', 'slash|bombs', 'random|cols', 'orbs|rows'], type: 0, first: 2 },
-    { at: 0.4, name: K('무한의 심판', 'Endless Judgment'), orbName: JUDGMENT, every: 1, dmg: 0.7, stagger: 1, pats: ['orbs|star', 'orbs|quad', 'checker|cross|orbs', 'ring|x|orbs', 'target|far|orbs'], type: 17, summon: 2, summonSp: [436, 343],
+    { at: 0.4, name: K('무한의 심판', 'Endless Judgment'), orbName: JUDGMENT, every: 1, dmg: 0.7, stagger: 1, pats: ['orbs|star', 'orbs|quad', 'checker|cross|orbs', 'ring|x|orbs', 'target|outer|orbs'], type: 17, summon: 2, summonSp: [436, 343],
       msg: K('아르세우스의 빛이 끝없이 쏟아진다! 공격이 한층 거세진다!', 'Arceus\'s light pours down without end! Its attacks grow fiercer!') },
   ],
   // (Hyper Beam at the same three marks as before, Extreme Speed between and after them: 1.45)
@@ -202,7 +202,7 @@ const FINALE_UP = 1.2;
 const finale = (b, o) => ({ ...b, buff: FINALE_UP * (b.buff || 1), ...o, get noJoin() { return !!S.flags['got_' + b.sp]; } }); // (on top of a boss's own edge: Palkia's 20%, 1.36)
 const FINALE = [
   { name: K('공간의 틈', 'Rift in Space'), flag: 'origin_palkia', tiles: T.rift, tint: 'rgba(255,140,210,0.10)', boss: null },
-  { name: K('시간의 틈', 'Rift in Time'), flag: 'origin_dialga', tiles: T.crystal, tint: 'rgba(110,150,255,0.12)', boss: null },
+  { name: K('시간의 틈', 'Rift of Time'), flag: 'origin_dialga', tiles: T.crystal, tint: 'rgba(110,150,255,0.12)', boss: null },
   { name: K('창기둥', 'Spear Pillar'), layout: 'D05R0114', tiles: T.temple, tint: 'rgba(200,220,255,0.10)', bgm: 'legend',
     flute: { item: 'azureflute', altar: [31, 11], stairs: [31, 10], say: [
       { who: CELEBI, name: K('세레비', 'Celebi'), text: K('계단이 하늘로 이어져 있어… 저 위 시작의 방에서 아르세우스가 기다리고 있어!', 'The stairs reach up into the sky... Arceus is waiting up there, in the Hall of Origin!') }] } },
@@ -334,7 +334,7 @@ const regiUp = (sp, ko, en, aura, tele, lineKo, lineEn) => ({ hp: 0.6, atk: 1.15
   line: [{ who: sp, name: K(ko, en), text: K(lineKo, lineEn) }] });
 REGISTEEL.revive = regiUp(379, '레지스틸', 'Registeel', '#c8d4e8', { name: K('메탈버스트', 'Metal Burst'), pats: ['lattice|ring', 'rings|rows', 'checker', 'cols|near'], type: 8 },
   '…삐빗… 삐비빗! 강철… 한계… 해제…', '...Beep... bee-beep! Steel... limit... released...');
-REGIROCK.revive = regiUp(377, '레지락', 'Regirock', '#d8a060', { name: K('원시의힘', 'Ancient Power'), pats: ['near|cone', 'blocks|rows', 'bombs', 'far|cross'], type: 5 },
+REGIROCK.revive = regiUp(377, '레지락', 'Regirock', '#d8a060', { name: K('원시의힘', 'Ancient Power'), pats: ['near|cone', 'blocks|rows', 'bombs', 'outer|cross'], type: 5 },
   '…쿠웅! 쿠우웅! (부서진 바위가 다시 몸에 붙는다!)', '...Boom! Booom! (The broken rocks fly back onto its body!)');
 REGICE.revive = regiUp(378, '레지아이스', 'Regice', '#9ce0ff', { name: K('냉동빔', 'Ice Beam'), pats: ['cols|ring', 'stripes|near', 'pinwheel', 'checker|rows'], type: 15 },
   '…피이이잉! (금이 간 얼음이 순식간에 다시 얼어붙는다!)', '...Peeeeeng! (The cracked ice freezes over again in an instant!)');
@@ -347,11 +347,11 @@ const CRUSH = { kind: 'chase', aim: 'near', name: K('묵사발', 'Crush Grip'), 
 const GIGAS_2 = { hp: 0.6, atk: 1.2, aura: '#ffe08a',
   msg: K('레지기가스가 쓰러지지 않는다! 세 형제의 점자가 한꺼번에 빛난다!', 'Regigigas will not fall! The braille of the three brothers lights up all at once!'),
   line: [{ who: 486, name: K('레지기가스', 'Regigigas'), text: K('……아직이다. 대륙을 끌어 옮긴 힘은 이제부터다.', '......Not yet. The strength that towed the continents begins now.') }],
-  tele: { name: K('기가임팩트', 'Giga Impact'), every: 3, dmg: 0.42, stagger: 1, first: 2, pats: ['frame|near', 'bars|ring', 'rows|far', 'blocks'], type: 0 } };
+  tele: { name: K('기가임팩트', 'Giga Impact'), every: 3, dmg: 0.42, stagger: 1, first: 2, pats: ['frame|near', 'bars|ring', 'rows|outer', 'blocks'], type: 0 } };
 const GIGAS_3 = { hp: 1, atk: 1.1, cap: 0.38, aura: '#ff6a4a',
   msg: K('레지기가스가 또다시 일어선다! 거대한 손이 온 신전을 움켜쥐려 한다!', 'Regigigas rises yet again! Its giant hands reach to grip the whole temple!'),
   line: [{ who: 486, name: K('레지기가스', 'Regigigas'), text: K('……이것이 마지막이다. 거인의 손아귀에서 벗어나 보아라!', '......This is the last. Break free of a giant\'s grip, if you can!') }],
-  tele: { name: K('거인의 손바닥', 'Giant\'s Palm'), every: 2, dmg: 0.44, stagger: 1, first: 2, pats: ['frame|cross', 'near|bars', 'checker', 'pinwheel|far'], type: 0 },
+  tele: { name: K('거인의 손바닥', 'Giant\'s Palm'), every: 2, dmg: 0.44, stagger: 1, first: 2, pats: ['frame|cross', 'near|bars', 'checker', 'pinwheel|outer'], type: 0 },
   sig: { use: [CRUSH], at: [0.85, 0.6, 0.38, 0.15] } };
 const REGIGIGAS = { sp: 486, lv: 64, lvMin: 58, lvUp: 4, hp: 2.0, atk: 0.9, cap: 0.36, slow: 5, buff: 1.25, revive: [GIGAS_2, GIGAS_3], retry: true, noWander: true, bgm: 'ba_secret2', moves: [276, 5, 8, 9],
   tele: { name: K('거인의 손바닥', 'Giant\'s Palm'), every: 4, dmg: 0.36, pats: ['frame', 'near', 'bars', 'rows'], type: 0 },
@@ -438,12 +438,12 @@ export const ERA_YALTA = {
     { mark: true, name: K('건국동맹 (1944)', 'The Restoration Brotherhood (1944)'), lon: 127.5, lat: 37.9, text: K('1944년 8월, 여운형은 일제의 패망을 내다보고 비밀 조직 조선건국동맹을 만들었다. 광복 뒤 건국 준비 위원회의 바탕이 되었다.', 'In August 1944 Lyuh Woon-hyung, foreseeing Japan\'s defeat, founded the secret Korean Restoration Brotherhood. After liberation it became the basis of the Committee for the Preparation of Korean Independence.') },
   ],
   dungeons: {
-    depot45: { name: K('공출 창고', 'The Requisition Depot'), tiles: T.warehouse, floors: 3, lv: [52, 56], mons: [81, 82, 304, 305, 436, 437, 52, 53, 19, 20], bgm: 'd_ginlobby',
+    depot45: { name: K('공출 창고', 'The Requisition Depot'), tiles: T.warehouse, floors: 3, lv: [52, 56], mons: [81, 82, 304, 305, 436, 437, 52, 53, 19, 20, 108, 316], bgm: 'd_ginlobby',
       boss: { sp: 306, lv: 60, bgm: 'ba_gym', say: [
         { who: 306, text: K('크오오! 걷어 온 놋그릇과 가마솥 더미 위에 보스로라가 올라앉아 있다! 쇠 냄새에 취해 아무도 다가오지 못하게 한다!', 'Groooh! Aggron sits on top of the heap of brass bowls and iron pots that were taken! Drunk on the smell of metal, it lets nobody near!') },
         { who: 'partner', text: K('마을 사람들이 빼앗긴 살림살이야! 되찾아 주자!', 'Those are the things taken from people\'s homes! Let\'s get them back!') }],
       after: [{ who: 306, text: K('…크르. (보스로라가 더미에서 내려왔다. 놋숟가락 하나가 데굴데굴 굴러 나왔다.)', '...Grr. (Aggron climbs down from the heap. A single brass spoon rolls out.)') }] } },
-    shelter45: { name: K('남산 방공호', 'Namsan Air-Raid Shelters'), tiles: T.cave, floors: 3, lv: [51, 55], mons: [41, 41, 42, 74, 75, 50, 51, 95], bgm: 'd_03' },
+    shelter45: { name: K('남산 방공호', 'Namsan Air-Raid Shelters'), tiles: T.cave, floors: 3, lv: [51, 55], mons: [41, 41, 42, 74, 75, 50, 51, 95, 293], bgm: 'd_03' },
     // the era's last quest: the steel giant in town and the giant of rock at once, then Regice (YALTA_PAIR above), on
     // floor 2 like every giant's place (the user's word); floor 1 is the metal Pokémon the waking giant draws to it
     yalta45: { name: K('깨어난 세 거인', 'The Three Giants Awake'), tiles: T.temple, floors: 2, lv: [52, 56], fromTown: true, mons: [81, 82, 436, 437, 304, 305], bgm: 'd_ginlobby', tint: 'rgba(200,220,255,0.08)',
@@ -508,12 +508,12 @@ export const ERA_POTSDAM = {
     { mark: true, name: K('→ 시안 · 한국광복군', '→ Xi\'an: the Korean Liberation Army'), lon: 124.2, lat: 36.4, text: K('한국광복군은 중국 시안에서 미국 전략 정보국(OSS)과 함께 국내로 들어갈 작전을 훈련했다. 8월에 일본이 항복하면서 작전은 실행되지 못했다.', 'In Xi\'an, China, the Korean Liberation Army trained with the American OSS for an operation to enter Korea. Japan surrendered in August before it could be carried out.') },
   ],
   dungeons: {
-    gaema45: { name: K('개마고원 산길', 'Kaema Plateau Trail'), tiles: T.mountain, floors: 3, lv: [53, 57], mons: [74, 75, 95, 207, 215, 215, 216, 227, 246, 247], bgm: 'dp_road_a',
+    gaema45: { name: K('개마고원 산길', 'Kaema Plateau Trail'), tiles: T.mountain, floors: 3, lv: [53, 57], mons: [74, 75, 95, 207, 215, 215, 216, 227, 246, 247, 115], bgm: 'dp_road_a',
       boss: { sp: 217, lv: 61, bgm: 'ba_gym', say: [
         { who: 217, text: K('크아앙! 산길 한가운데를 링곰이 막아섰다! 산을 깎아 내는 소리에 잔뜩 성이 나 있다!', 'Graaah! Ursaring blocks the middle of the mountain trail! The noise of the mountain being cut away has made it furious!') },
         { who: 'partner', text: K('동지들이 지나갈 길이야! 링곰을 진정시키자!', 'Our friends have to pass this way! Let\'s calm Ursaring!') }],
       after: [{ who: 217, text: K('…크릉. (링곰이 숲 쪽으로 물러났다. 산길이 다시 열렸다.)', '...Grrm. (Ursaring backs away into the forest. The trail is open again.)') }] } },
-    tumen45: { name: K('두만강 기슭', 'Banks of the Tumen'), tiles: T.plain, floors: 3, lv: [52, 56], mons: [54, 55, 60, 61, 118, 119, 183, 184, 194, 195], bgm: 'dp_road_c' },
+    tumen45: { name: K('두만강 기슭', 'Banks of the Tumen'), tiles: T.plain, floors: 3, lv: [52, 56], mons: [54, 55, 60, 61, 118, 119, 183, 184, 194, 195, 114, 298], bgm: 'dp_road_c' },
     // (Snowpoint Temple and Regigigas, the era's last quest: addPostWar)
   },
   npcs: [
@@ -573,7 +573,7 @@ const RAYQUAZA = { sp: 384, lv: 72, lvMin: 66, lvUp: 4, hp: 2.0, atk: 0.8, cap: 
       line: [{ who: 384, name: K('레쿠쟈', 'Rayquaza'), text: K('……하늘이 내게 힘을 빌려준다. 끝까지 보여 다오!', '......The sky lends me its strength. Show me everything you have!') }],
       sig: { use: [SIG.gale, SIG.beam], at: SIG_AT2 },
       tele: [
-        { name: K('역린', 'Outrage'), every: 2, dmg: 0.4, stagger: 1, pats: ['cone|cols', 'star', 'far|rows', 'blocks'], type: 16, first: 2 },
+        { name: K('역린', 'Outrage'), every: 2, dmg: 0.4, stagger: 1, pats: ['cone|cols', 'star', 'outer|rows', 'blocks'], type: 16, first: 2 },
         { at: 0.5, name: K('용성군', 'Draco Meteor'), every: 2, dmg: 0.44, stagger: 1, pats: ['random', 'quad|target', 'pinwheel|stripes', 'checker'], type: 16,
           msg: K('메가레쿠쟈가 하늘 끝에서 유성을 불러냈다!', 'Mega Rayquaza calls meteors down from the edge of the sky!') },
       ] },
@@ -600,7 +600,7 @@ const DEOXYS = { sp: 386, lv: 74, lvMin: 68, lvUp: 4, hp: 2.3 * 1.4, atk: 0.9, c
   revive: { hp: 0.6, atk: 1.1, cap: 0.4, forme: 's', aura: '#ff8a5a',
     msg: K('테오키스가 쓰러지지 않는다! 스피드폼으로 바뀌어 다시 일어섰다! (공격이 잘 맞지 않는다)', 'Deoxys will not fall! It rises again in its Speed Forme! (attacks hit it less often)'),
     tele: [
-      { name: K('사이코부스트', 'Psycho Boost'), every: 2, dmg: 0.4, stagger: 1, pats: ['ring|bowtie', 'random', 'checker|bombs', 'target|far'], type: 14, first: 2 },
+      { name: K('사이코부스트', 'Psycho Boost'), every: 2, dmg: 0.4, stagger: 1, pats: ['ring|bowtie', 'random', 'checker|bombs', 'target|outer'], type: 14, first: 2 },
     ] },
   say: [
     { who: 'narr', text: K('하늘기둥 꼭대기에 붉은 별똥별이 내리꽂혔다! 깨진 운석 속에서 무언가가 일어선다!', 'A red shooting star slams into the top of the Sky Pillar! Something rises from the broken meteorite!') },
@@ -654,7 +654,7 @@ export const ERA_1988 = {
     { mark: true, name: K('부산 수영만 (요트 경기)', 'Suyeong Bay, Busan (sailing)'), lon: 129.12, lat: 35.16, text: K('서울 올림픽의 요트 경기는 부산 수영만에서 열렸다.', 'The sailing events of the Seoul Olympics were held in Suyeong Bay, Busan.') },
   ],
   dungeons: {
-    hanriver: { name: K('한강 성화 봉송로', 'Torch Relay along the Han'), tiles: T.plain, floors: 3, lv: [62, 66], mons: [418, 419, 54, 55, 183, 184, 396, 397, 278, 279], bgm: 'dp_road_c' },
+    hanriver: { name: K('한강 성화 봉송로', 'Torch Relay along the Han'), tiles: T.plain, floors: 3, lv: [62, 66], mons: [418, 419, 54, 55, 183, 184, 396, 397, 278, 279, 441], bgm: 'dp_road_c' },
     // (the Sky Pillar: addSkyLine)
   },
   npcs: [

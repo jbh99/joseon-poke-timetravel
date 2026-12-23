@@ -9,7 +9,7 @@ import { secondGate, secondGo, secondTracker } from './second.js';
 import { hasPmdSprite, pmdFailed, drawPmd, pmdDir, pmdTop, topRow, tileSet, paintTerrain, iconPath } from './pmd.js';
 import { questMenu, partyMenu, rosterMenu, itemMenu, trackerText, onTalk, boardMenu, eraComplete, mainStep, settingsMenu, quitItem, sideState, spySuspects, spyActive, spyDue, spyRaid, shownYear, giveMons, forgetMenu, moveInfo, endingOpen, formationMenu } from './quests.js';
 
-// occupied towns (1905-1944) have constables on patrol (Town.patrols); the independence army's base and the
+// occupied towns (1905 to the liberation of 1945) have constables on patrol (Town.patrols); the independence army's base and the
 // Provisional Government in Chongqing (police: false) are out of their reach
 export const policed = (era, t) => ((era.year >= 1905 && era.year < 1945) || !!era.occupied) && t.police !== false; // (occupied: 1945's two eras before the liberation, 1.44)
 const TOLL = 500, PATROLS = 3; // the constables' demand, and how many pairs walk a town
@@ -206,7 +206,7 @@ export class Town {
   }
   follower(x, y) { return [this.partner, this.mate].some((f) => f && f.x === x && f.y === y); }
 
-  // Occupied towns (policed: 1905-1944): three pairs of constables (Mightyena) walk the streets. A pair that spots you
+  // Occupied towns (policed: 1905 to the liberation of 1945): three pairs of constables (Mightyena) walk the streets. A pair that spots you
   // comes over and demands TOLL nyang, or a fight right where you stand (policeFight). Either way it leaves you
   // alone for the rest of the visit; a pair beaten is gone. Coming back from that fight, everyone is where they were.
   patrols() {

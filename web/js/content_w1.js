@@ -342,7 +342,7 @@ export const W1918 = era({
   ],
   dungeons: {
     forest18: { name: K('콩피에뉴 숲', 'The Forest of Compiègne'), at: [3.4, 49.3], tiles: T.forest, floors: 3, lv: P(8), bgm: 'd_02',
-      mons: [540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 585, 586, 590, 591, 495, 496, 511, 512],
+      mons: [540, 541, 542, 543, 543, 544, 545, 546, 547, 548, 549, 585, 586, 590, 591, 495, 496, 511, 512, 531],
       boss: WB.forest18 },
     lastday: { name: K('마지막 날의 전선', 'The Front on the Last Day'), at: [4.0, 49.6], tiles: T.quarry, floors: 3, lv: P(8), bgm: 'd_06',
       mons: [529, 530, 624, 625, 532, 533, 568, 569, 551, 552, 553],

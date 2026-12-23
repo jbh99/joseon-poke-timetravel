@@ -874,7 +874,7 @@ function useItem(id, dungeon) {
   const d = ITEMS[id];
   if (!d) return toast(tr('지금은 쓸 수 없다.', 'You can\'t use that now.'));
   if (d.escape) { if (!dungeon) return toast(tr('던전에서만 쓸 수 있다.', 'Only usable in dungeons.')); takeItem(id); return dungeon.escape(); }
-  if (d.throw) { if (!dungeon) return toast(tr('던전에서만 쓸 수 있다.', 'Only usable in dungeons.')); takeItem(id); return dungeon.throwStone(d.throw); }
+  if (d.throw) { if (!dungeon) return toast(tr('던전에서만 쓸 수 있다.', 'Only usable in dungeons.')); return dungeon.throwStone(d.throw, () => takeItem(id)); }
   if (d.flute) { // never used up: it is played at the Spear Pillar's altar (Dungeon.playFlute)
     if (dungeon?.altar && !dungeon.lit) return dungeon.playFlute();
     return toast(tr('천관산 창기둥의 제단에서 불어야 한다.', 'It has to be played at the altar of the Spear Pillar.'));
@@ -895,6 +895,9 @@ function useItem(id, dungeon) {
     return openMenu(S.party.map((m) => ({ label: m.name, right: down(m) ? tr('쓰러짐', 'Fainted') : `HP ${m.hp}/${m.maxhp}`, disabled: !down(m), fn: () => { takeItem(id); dungeon.reviveMate(m, d.revive); dungeon.afterItem(); } })),
       { title: tr('누구를 되살릴까?', 'Revive whom?'), x: 150, y: 80, sel: S.party.findIndex(down) });
   }
+  // whom it would do something for (1.51: at full HP, or with every PP left, one was used up for nothing, and the turn with it)
+  const helps = (m) => !down(m) && ((d.pp && m.moves.some((mv) => mv.pp < m.maxPP(mv.id))) || ((d.heal || d.healPct) && m.hp < m.maxhp) || (d.cure && !!m.status));
+  if (!S.party.some(helps)) return toast(d.pp ? tr('모든 기술의 PP가 가득 차 있다.', 'Every move already has full PP.') : tr('지금은 회복할 포켓몬이 없다.', 'No one needs healing right now.'));
   const pick = (m) => {
     if (d.pp) m.restorePP();
     if (d.heal || d.healPct) m.hp = Math.min(m.maxhp, m.hp + (d.heal || Math.round(m.maxhp * d.healPct)));
@@ -902,7 +905,8 @@ function useItem(id, dungeon) {
     takeItem(id); sfx('heal'); toast(tr(`${m.name}에게 ${d.name}을(를) 썼다.`, `Used ${d.name} on ${m.name}.`));
     dungeon?.afterItem();
   };
-  openMenu(S.party.map((m) => ({ label: `${m.name}  HP ${m.hp}/${m.maxhp}`, right: down(m) ? tr('쓰러짐', 'Fainted') : '', disabled: down(m), fn: () => pick(m) })), { title: tr('누구에게?', 'On whom?'), x: 150, y: 80 });
+  openMenu(S.party.map((m) => ({ label: `${m.name}  HP ${m.hp}/${m.maxhp}`, right: down(m) ? tr('쓰러짐', 'Fainted') : helps(m) ? '' : tr('효과 없음', 'No effect'), disabled: !helps(m), fn: () => pick(m) })),
+    { title: tr('누구에게?', 'On whom?'), x: 150, y: 80, sel: S.party.findIndex(helps) });
 }
 
 export function questMenu() {

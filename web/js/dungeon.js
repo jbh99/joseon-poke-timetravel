@@ -118,7 +118,8 @@ const PATTERNS = {
   star: { delay: 1, hit: (dx, dy) => dx === 0 || dy === 0 || Math.abs(dx) === Math.abs(dy) },
   near: { delay: 2, hit: (dx, dy, d) => d <= 2 },
   ring: { delay: 1, hit: (dx, dy, d) => d >= 3 && d <= 4 },
-  far: { delay: 2, hit: (dx, dy, d) => d >= 5 },
+  far: { delay: 2, hit: (dx, dy, d) => d >= 2 }, // all of its reach but the eight tiles beside it: run in (1.51: 5 tiles off and more until 1.50, which a reach of BOSS_REACH left empty)
+  outer: { delay: 2, hit: (dx, dy, d) => d >= 3 }, // the far half of its reach, for a mix (1.51; `far` in those until 1.50)
   rows: { delay: 1, hit: (dx, dy, d, x, y, p) => (y + p) % 2 === 0 },
   cols: { delay: 1, hit: (dx, dy, d, x, y, p) => (x + p) % 2 === 0 },
   checker: { delay: 1, hit: (dx, dy, d, x, y, p) => (x + y + p) % 2 === 0 },
@@ -442,8 +443,11 @@ export class Dungeon {
     let lv = clamp(randInt(a, b - 1) + Math.floor((this.floor - 1) / 2), a, b);
     // the first eras never field foes above the team's average level (shifted by the difficulty)
     if (!scaled && curve() < 0.3) lv = Math.min(lv, Math.max(a, Math.round(S.party.reduce((s, m) => s + m.lv, 0) / S.party.length) + mode().lv));
-    const mon = foeMon(choice(this.def.mons), lv, { foe: true });
+    // a dungeon's rare visitor (def.rare: { sp, p, say }, 1.51: the rifts' Celebi out of another time), until one has joined
+    const rare = this.def.rare, guest = rare && !S.flags['got_' + rare.sp] && Math.random() < rare.p;
+    const mon = foeMon(guest ? rare.sp : choice(this.def.mons), lv, { foe: true });
     const e = this.addEnt(mon, p[0], p[1], 'foe');
+    if (guest) e.hail = true; // def.rare.say is said as it first comes into sight (updateVis)
     if (Math.random() < 1 / 48) { mon.shiny = true; e.shiny = true; }
     return e;
   }
@@ -640,6 +644,8 @@ export class Dungeon {
     // an arena on a phone's wide screen: the wall right of it, under the buttons, is seen too (it was a black band)
     if (this.arena && G.W > VW) { const R = this.rooms[0], n = Math.ceil((G.W - VW) / TILE) + 1; for (let y = R.y - 1; y <= R.y + R.h; y++) for (let x = R.x + R.w + 1; x <= R.x + R.w + n; x++) show(x, y); }
     for (let y = p.y - 2; y <= p.y + 2; y++) for (let x = p.x - 2; x <= p.x + 2; x++) show(x, y);
+    const rare = this.ents.find((e) => e.hail && e.alive && this.vis[e.y][e.x]);
+    if (rare) { this.msg(this.def.rare.say, COL.gold); cry(rare.mon.sp); rare.hail = false; }
   }
 
   // ---------------------------------------------------------------- messages & visuals
@@ -1381,13 +1387,20 @@ export class Dungeon {
     // a telegraph with a `mix` takes turns among several attacks (Giratina), each with its own name, type, shapes and power
     const P = this.teleConf(e), T = P.mix ? { ...P, ...P.mix[(e.mixN = (e.mixN ?? -1) + 1) % P.mix.length] } : P;
     const allies = this.ents.filter((a) => a.alive && a.team === 'ally'), beam = e.sigRun?.tele?.tiles;
-    const lit = T.leave ? [...this.flames.keys()] : []; // a blast that leaves flames: the way out must miss those still burning
-    for (const o of this.bosses) if (o.alive && o.tele && this.duo(e, o)) lit.push(...o.tele.tiles); // and its partner's blast, charged in the same round (1.46)
+    // the way off a blast must miss its partner's, charged in the same round (1.46), and the flames still burning: up
+    // to 1.50 only a blast that leaves flames itself looked at those, and one in fifty charged over a fire left someone a
+    // burning way out and no other (1.51). One who stands off the marks has nothing to walk out of
+    const lit = [], fire = [...this.flames.keys()];
+    for (const o of this.bosses) if (o.alive && o.tele && this.duo(e, o)) lit.push(...o.tele.tiles);
+    const steps = (a, tiles, far) => {
+      const hot = beam || lit.length ? new Set([...tiles, ...(beam || []), ...lit]) : tiles; // (nor may it cross Hyper Beam's band)
+      return this.escapeSteps(a, fire.length && (T.leave || hot.has(a.y * W + a.x)) ? new Set([...hot, ...fire]) : hot, far);
+    };
     let pick = null;
     for (const name of shuffle(T.pats.slice())) {
-      const tiles = this.patternTiles(name, e, allies), off = beam || lit.length ? new Set([...tiles, ...(beam || []), ...lit]) : tiles; // the way out must not cross Hyper Beam's band
+      const tiles = this.patternTiles(name, e, allies);
       const delay = Math.max(...name.split('|').map((n) => PATTERNS[n].delay));
-      if (tiles.size && allies.every((a) => this.escapeSteps(a, off) <= delay)) { pick = { tiles, delay, name }; break; }
+      if (tiles.size && allies.every((a) => steps(a, tiles) <= delay)) { pick = { tiles, delay, name }; break; }
     }
     if (!pick) {
       // nothing on its list can be left in time from where the team stands: marks on each of them, with as many turns
@@ -1399,8 +1412,7 @@ export class Dungeon {
       let aim = allies, tiles, need;
       for (;;) {
         tiles = this.patternTiles('target', e, aim);
-        const off = beam || lit.length ? new Set([...tiles, ...(beam || []), ...lit]) : tiles;
-        need = allies.map((a) => this.escapeSteps(a, off, 3));
+        need = allies.map((a) => steps(a, tiles, 3));
         const stuck = allies.filter((a, i) => need[i] > 3 && tiles.has(a.y * W + a.x));
         if (!stuck.length) break;
         aim = aim.filter((t) => !stuck.some((s) => Math.abs(s.x - t.x) + Math.abs(s.y - t.y) <= 1));
@@ -1587,13 +1599,17 @@ export class Dungeon {
     fill((x, y) => { if (x >= R.x && y >= R.y && x < R.x + R.w && y < R.y + R.h && this.walk(x, y) && !(x === e.x && y === e.y) && Math.max(Math.abs(x - e.x), Math.abs(y - e.y)) <= reach) set.add(y * W + x); }, R);
     return set;
   }
-  // a shape drawn again until every one of the team can step off it in one turn (it keeps the last try otherwise)
+  // a shape drawn again until every one of the team can step off it in one turn, onto ground that is not burning (1.51).
+  // When no try allows that, the last one opens for whoever is shut in: under its own feet, or where those burn, a tile
+  // beside it (up to 1.50 it fell all the same)
   escapable(team, make, beside) { // beside: another signature move's marks, which the way out must miss too
-    let tiles;
-    for (let k = 0; k < 24; k++) {
-      tiles = make();
-      const off = beside ? new Set([...tiles, ...beside]) : tiles;
-      if (team.every((a) => this.escapeSteps(a, off) <= 1)) break;
+    const shut = new Set([...(beside || []), ...this.flames.keys()]), at = (a, dx = 0, dy = 0) => (a.y + dy) * W + a.x + dx;
+    const caught = (tiles) => { const hot = shut.size ? new Set([...tiles, ...shut]) : tiles; return team.filter((a) => (tiles.has(at(a)) || beside?.has(at(a))) && this.escapeSteps(a, hot) > 1); };
+    let tiles, left;
+    for (let k = 0; k < 24; k++) { tiles = make(); left = caught(tiles); if (!left.length) return tiles; }
+    for (const a of left) {
+      const way = [[0, 0], ...DIRS8].find(([dx, dy]) => !shut.has(at(a, dx, dy)) && ((!dx && !dy) || (this.canStep(a.x, a.y, dx, dy) && !this.bosses.some((b) => b.alive && b.x === a.x + dx && b.y === a.y + dy))));
+      tiles.delete(at(a, ...(way || [0, 0])));
     }
     return tiles;
   }
@@ -2018,10 +2034,12 @@ export class Dungeon {
   }
   // a Sling Stone: its thrower's level and `plus` more, whatever the foe's defenses (1.27; a flat 20 until 1.26). It
   // turns by itself to the nearest foe its thrower can see within STONE_AIM tiles (1.37), else flies straight where its
-  // thrower faces until it hits someone or a wall, STONE_FLY tiles at most.
-  throwStone(plus) {
+  // thrower faces until it hits someone or a wall, STONE_FLY tiles at most. `take` spends it as it leaves the hand: a
+  // turn lost to sleep, ice or paralysis keeps it (1.51: it was gone without a throw).
+  throwStone(plus, take) {
     const p = this.player, dmg = p.mon.lv + plus;
     this.endTurn(() => {
+      take?.();
       const aim = this.nearFoe(p, STONE_AIM);
       let hit = aim, len = 0, dir = p.face;
       if (aim) { len = Math.max(Math.abs(aim.x - p.x), Math.abs(aim.y - p.y)); dir = [(aim.x - p.x) / len, (aim.y - p.y) / len]; p.face = [Math.sign(aim.x - p.x), Math.sign(aim.y - p.y)]; }
@@ -2602,7 +2620,14 @@ export class Dungeon {
   drawBossBar(b, bx, w, ny) {
     const m = b.mon;
     ui.panel(bx, 6, w, 24, { accent: false, fill: ['#3a1c1c', '#4a3810', '#33204e'][Math.min(2, b.revives || 0)] });
-    ui.text(`${'★'.repeat(b.revives || 0)}${b.revives ? ' ' : ''}${m.name}  Lv${m.lv}`, bx + 8, 9, { size: 9, color: b.revived ? '#ffe27a' : '#ffe0d0', bold: true });
+    // the name as the plate has room for it, short of the phase pips: a long one is written a size smaller, or goes without
+    // its form in brackets, or is cut, and the level always shows (1.51: a pair's plates are narrow, and the second one's
+    // text ran off a PC's screen)
+    const star = b.revives ? `${'★'.repeat(b.revives)} ` : '', lv = `  Lv${m.lv}`;
+    const room = w - 16 - (Array.isArray(b.teleSet) ? b.teleSet.length * 9 + 6 : 0), bare = m.name.replace(/\s*\([^()]*\)$/, '');
+    const [name, size] = [[m.name, 9], [m.name, 8], [bare, 9], [bare, 8]].find(([t, s]) => ui.measure(star + t + lv, s, true) <= room)
+      || [ui.fit(bare, room - ui.measure(star + lv, 8, true), 8, true), 8];
+    ui.text(star + name + lv, bx + 8, size === 8 ? 9.5 : 9, { size, color: b.revived ? '#ffe27a' : '#ffe0d0', bold: true });
     if (Array.isArray(b.teleSet)) for (let i = 0; i < b.teleSet.length; i++) ui.rect(bx + w - 12 - (b.teleSet.length - i) * 9, 10, 6, 6, i < b.bphase ? '#ff6a4a' : '#6a4a40');
     ui.bar(bx + 8, 21, w - 16, 5, m.hp, m.maxhp);
     const roar = b.sigRun?.sg.kind === 'roar' && b.sigRun.sg, beam = b.sigRun?.tele || b.sigRun2?.tele, tele = b.tele || beam;

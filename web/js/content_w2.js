@@ -138,7 +138,7 @@ export const W1941 = era({
   ],
   dungeons: {
     mud: { name: K('라스푸티차의 진흙길', 'The Rasputitsa Mud'), at: [35.5, 55.2], tiles: T.moss, floors: 3, lv: P(13), bgm: 'd_02',
-      mons: [535, 536, 537, 618, 551, 552, 590, 591, 194, 195, 422, 423, 588],
+      mons: [535, 536, 537, 618, 551, 552, 590, 591, 194, 195, 422, 423, 588, 455],
       boss: WB.mud },
     snowfield: { name: K('모스크바 근교 설원', 'The Snowfields outside Moscow'), at: [36.8, 56.4], tiles: T.snow, floors: 3, lv: P(13), bgm: 'd_ice', tint: 'rgba(150,200,255,0.10)',
       mons: [613, 614, 582, 583, 584, 615, 215, 461, 220, 221, 473, 478],
@@ -258,7 +258,7 @@ export const W1942E = era({
       boss: WB.minefield },
     // Victini's lair: the ruins in the dunes where the victory Pokémon is said to live, the keeper on the third floor
     vruins: { name: K('모래 언덕의 V 유적', 'The V Ruins in the Dunes'), at: [28.2, 30.4], tiles: T.temple, floors: 3, lv: P(16), legend: true, bgm: 'd_lake', tint: 'rgba(255,190,90,0.10)',
-      mons: [561, 562, 563, 554, 555, 343, 344, 627, 628, 631], boss: WB.vruins },
+      mons: [561, 562, 563, 554, 555, 343, 344, 627, 628, 631, 331, 451], boss: WB.vruins },
   },
   npcs: [desert, vee, camel],
   main: [

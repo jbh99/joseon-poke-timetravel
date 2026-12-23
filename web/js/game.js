@@ -332,7 +332,7 @@ export const ITEMS = {
   // (no item only cures status since 1.10: the Herb is gone, and 'herb' is a quest item now, content.js QITEMS)
   ginseng: withText(['인삼', 'Ginseng'], ['모든 기술의 PP를 회복한다.', 'Restores the PP of every move.'], { price: 220, pp: true }),
   // one a dungeon run, boss room included (Dungeon.reviveCap: two against Kyurem, no limit in the Boss Tower, 1.28); the boss room also stands the fallen up by itself
-  revive: withText(['기력의 조각', 'Revive'], ['쓰러진 포켓몬을 HP 절반으로 되살린다. 던전 한 번(보스방 포함)에 하나, 큐레무와의 싸움에서는 둘, 보스 탑에서는 제한 없이 쓸 수 있다.', 'Revives a fainted Pokémon with half its HP. One per dungeon run (boss room included), two against Kyurem, any number in the Boss Tower.'], { price: 1000, revive: 0.5 }),
+  revive: withText(['기력의 조각', 'Revive'], ['쓰러진 포켓몬을 HP 절반으로 되살린다. 던전 한 번(보스방 포함)에 하나, 큐레무와의 싸움과 2차 엔딩의 싸움에서는 둘, 보스 탑에서는 제한 없이 쓸 수 있다.', 'Revives a fainted Pokémon with half its HP. One per dungeon run (boss room included), two against Kyurem and in the second ending\'s fights, any number in the Boss Tower.'], { price: 1000, revive: 0.5 }),
   escape: withText(['탈출 부적', 'Escape Charm'], ['던전에서 곧바로 마을로 돌아간다.', 'Takes you straight back to town from a dungeon.'], { price: 150, escape: true }),
   // throw: what it adds to its thrower's level for the damage (1.27; a flat 20 until 1.26, which no late foe felt); it
   // aims by itself at a foe within 3 tiles from 1.37 (Dungeon.throwStone)

@@ -1,7 +1,7 @@
 // The last era: the Korean War (1950-1953). The player picks the side whose people they stay with;
 // both routes follow the real course of the war and end at the armistice. Town, NPCs and the main
 // quest come from the chosen side (S.faction); dungeons and the finale are shared.
-import { K, T, CELEBI, SIG } from './content_k.js';
+import { K, T, CELEBI, RIFT_CELEBI, SIG } from './content_k.js';
 import { S } from './game.js';
 import { tr } from './i18n.js'; // runtime lines (they read a name) must follow the language live; K() is for fixed story text
 
@@ -238,7 +238,7 @@ export const WAR = [
             { who: 'partner', text: K('산을 무너뜨릴 만큼 힘이 센 마기라스야! 바위가 떨어지는 칸을 잘 보고 피하자!', 'Tyranitar is strong enough to topple mountains! Watch where the rocks fall and dodge!') }],
           after: [{ who: 248, name: K('마기라스', 'Tyranitar'), text: K('…산은 다시 풀이 자라겠지. 너희가 그렇게 믿는다면.', '...Grass will grow on the mountain again. If you believe so.') }],
           join: K('마기라스가 묵직한 발걸음으로 다가왔다. 함께 가고 싶어 한다!', 'Tyranitar comes closer with heavy steps. It wants to come along!') } },
-      panmun: { name: K('판문점 · 시간의 틈', 'Panmunjom · Rift'), tiles: T.rift, floors: 4, lv: [60, 64], mons: [443, 444, 359, 197, 229, 247, 281, 429, 477, 356], bgm: 'd_mount2',
+      panmun: { name: K('판문점 · 시간의 틈', 'Panmunjom · Rift'), tiles: T.rift, floors: 4, lv: [60, 64], mons: [443, 444, 359, 197, 229, 247, 281, 429, 477, 356], rare: RIFT_CELEBI, bgm: 'd_mount2',
         // the rift's keeper: Salamence, stirred up by the torn sky (Arceus waits at the very end of the journey, in 1979)
         boss: { sp: 373, lv: 66, lvUp: 3, hp: 2.2, atk: 0.95, cap: 0.33, bgm: 'ba_dpoke1', moves: [337, 53, 242, 89], // 600-class tier (dungeon.js bossTier) scales these
           tele: { name: K('용성군', 'Draco Meteor'), every: 3, dmg: 0.38, stagger: 1, pats: ['random', 'bars', 'frame', 'far'], type: 16 },

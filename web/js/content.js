@@ -2,7 +2,7 @@
 // The Joseon-era chapters (1392-1945) live here; earlier eras are in content_ancient.js, the war in content_war.js.
 // NPC species ids come from the ROM's national dex; names are read from dex.json at runtime.
 
-import { K, EN_EXTRA, CELEBI, T, SIG, SIG_AT1, SIG_AT2, SACRED_LEAVE } from './content_k.js';
+import { K, EN_EXTRA, CELEBI, RIFT_CELEBI, T, SIG, SIG_AT1, SIG_AT2, SACRED_LEAVE } from './content_k.js';
 import { ANCIENT, ANCIENT_QITEMS } from './content_ancient.js';
 import { WAR, WAR_QITEMS, FACTIONS, FACTION_TALK, FACTION_PICK } from './content_war.js';
 import { ERA_1905, ERA_YALTA, ERA_POTSDAM, ERA_1979, ERA_1988, ERA_1997, MODERN_QITEMS, addPostWar, addSkyLine, addFinale, spyLog } from './content_modern.js';
@@ -145,7 +145,7 @@ const JOSEON = [
       { mark: true, name: '개경', lon: 126.55, lat: 38.05, text: '1392년 7월 17일, 이성계가 개경 수창궁에서 즉위했다.' },
     ],
     dungeons: {
-      inwang: { name: '인왕산 숲길', tiles: T.forest, floors: 4, lv: [4, 7], mons: [396, 399, 10, 13, 16, 19, 401, 165], bgm: 'dp_road_c',
+      inwang: { name: '인왕산 숲길', tiles: T.forest, floors: 4, lv: [4, 7], mons: [396, 399, 10, 13, 16, 19, 19, 401, 165, 1, 48], bgm: 'dp_road_c',
         // 1.20: Raikou, the thunder tiger, on the mountain of Hanyang's tigers (one of the legends the world line gave up)
         boss: { sp: 243, lv: 10, lvMin: 7, lvUp: 3, hp: 3.6, atk: 1.04, cap: 0.36, relentless: true, bgm: 'ba_secret1', moves: [85, 422, 44, 98],
           tele: { name: K('방전', 'Discharge'), every: 3, dmg: 0.3, pats: ['rows', 'cols', 'pinwheel', 'stripes'], type: 13 },
@@ -155,7 +155,7 @@ const JOSEON = [
             { who: 'partner', text: '궁궐을 지을 나무가 꼭 필요해. 진정시키고 이야기해 보자!' }],
           after: [{ who: 243, name: K('라이코', 'Raikou'), text: K('…크르. (라이코는 베어 낸 그루터기를 한참 바라보더니, 필요한 만큼만 가져가라는 듯 길을 비켜 주었다.)', '...Krr. (Raikou stares a long while at the felled stumps, then steps aside as if to say: take only what you need.)') }],
           join: K('라이코가 번개를 거두고 곁에 앉았다. 함께 가고 싶어 한다!', 'Raikou draws in its lightning and sits beside you. It wants to come along!') } },
-      bugak: { name: '북악산', tiles: T.mountain, floors: 3, lv: [3, 6], mons: [16, 19, 74, 396, 399, 56], bgm: 'd_05' },
+      bugak: { name: '북악산', tiles: T.mountain, floors: 3, lv: [3, 6], mons: [16, 19, 74, 396, 399, 56, 273, 276], bgm: 'd_05' },
     },
     npcs: [
       { id: 'machoke', sp: 67, name: '목수 근육몬', x: 22, y: 15, say: [{ text: '경복궁은 백성들의 땀으로 지어지는 거라네.' }] },
@@ -206,7 +206,7 @@ const JOSEON = [
       { mark: true, name: '측우기', lon: 127.45, lat: 37.35, text: '1441년, 세계 최초의 측정용 우량계 측우기가 만들어졌다.' },
     ],
     dungeons: {
-      library: { name: '집현전 서고', tiles: T.library, floors: 4, lv: [9, 13], mons: [201, 201, 63, 96, 177, 343, 436, 163], bgm: 'd_02',
+      library: { name: '집현전 서고', tiles: T.library, floors: 4, lv: [9, 13], mons: [201, 201, 63, 96, 177, 343, 436, 163, 235], bgm: 'd_02',
         quest: { item: 'hunmin', perFloor: 1 },
         // 1.20: Ho-Oh, the phoenix said to appear under a wise king (one of the legends the world line gave up).
         // 1.36: its Sacred Fire burns on where it fell, the blast's tiles and the tile the move itself struck (leave,
@@ -228,7 +228,7 @@ const JOSEON = [
             { who: 'partner', text: '아니야! 임금님은 누구나 쉽게 익히라고 이 글자를 만드셨어!' }],
           after: [{ who: 250, name: K('칠색조', 'Ho-Oh'), text: K('…쿠오. (칠색조가 품고 있던 낱장을 내려놓자, 서고 가득 무지갯빛 깃털이 흩날렸다.)', '...Kwoh. (Ho-Oh sets down the page it held, and rainbow feathers drift all through the stacks.)') }],
           join: K('칠색조가 일곱 빛깔 날개를 접었다. 함께 가고 싶어 한다!', 'Ho-Oh folds its seven-coloured wings. It wants to come along!') } },
-      gwanak: { name: '관악산', tiles: T.hill, floors: 3, lv: [8, 12], mons: [74, 66, 56, 37, 77, 58], bgm: 'dp_road_e' },
+      gwanak: { name: '관악산', tiles: T.hill, floors: 3, lv: [8, 12], mons: [74, 66, 56, 37, 77, 58, 4, 231], bgm: 'dp_road_e' },
     },
     npcs: [
       { id: 'slowking', sp: 199, name: '학사 야도킹', x: 22, y: 15, say: [{ text: '"나라의 말이 중국과 달라 문자로 서로 통하지 아니하니…" 임금님의 뜻이 담긴 서문이라네.' }] },
@@ -292,10 +292,10 @@ const JOSEON = [
           { who: 73, text: '소용돌이치는 물살 속에서 독파리가 촉수를 휘두른다!' },
           { who: 'partner', text: '울돌목의 물살은 거세지만, 이 길을 알면 이길 수 있어!' }],
         after: [{ who: 73, text: '…물살이 바뀌었다. 이제 길을 비켜 주마.' }] } },
-      seacave: { name: '여수 해안 동굴', tiles: T.cave, floors: 3, lv: [12, 16], mons: [41, 74, 98, 72, 90], bgm: 'd_03' },
+      seacave: { name: '여수 해안 동굴', tiles: T.cave, floors: 3, lv: [12, 16], mons: [41, 74, 98, 72, 90, 213], bgm: 'd_03' },
       // the Right Naval Base, where Yi Sun-sin told his men "seek death and you will live" the day before Myeongnyang:
       // Lugia's since 1.44, for a team Ho-Oh has joined (LUGIA above; Azelf's up to 1.43). No map holds two legends.
-      usuyeong: { name: K('전라 우수영', 'Jeolla Right Naval Base'), tiles: T.fort, floors: 3, lv: [15, 19], mons: [72, 98, 278, 307, 308, 66], bgm: 'd_lake', legend: true,
+      usuyeong: { name: K('전라 우수영', 'Jeolla Right Naval Base'), tiles: T.fort, floors: 3, lv: [15, 19], mons: [72, 98, 278, 307, 308, 66, 296], bgm: 'd_lake', legend: true,
         tint: 'rgba(90,150,255,0.08)', boss: LUGIA },
     },
     npcs: [
@@ -360,7 +360,7 @@ const JOSEON = [
           { who: 473, text: '부오오오…! 눈보라에 길을 잃은 맘모꾸리가 산길을 막고 있다!' },
           { who: 'partner', text: '이대로면 피란민들이 산성에 닿지 못해!' }],
         after: [{ who: 473, text: '…따뜻한 산성의 불빛이 보인다. 나도 이제 길을 찾겠다.' }] } },
-      outer: { name: '산성 외곽', tiles: T.fortsnow, floors: 3, lv: [17, 21], mons: [220, 459, 215, 41, 42, 361], bgm: 'd_lake' },
+      outer: { name: '산성 외곽', tiles: T.fortsnow, floors: 3, lv: [17, 21], mons: [220, 459, 215, 41, 42, 361, 446], bgm: 'd_lake' },
       songpa: LAKE_QUEST,
       icetemple: { name: '얼음 신전', tiles: T.fortsnow, floors: 3, lv: [19, 23], mons: [220, 361, 215, 459, 225, 124], bgm: 'd_ice', legend: true,
         tint: 'rgba(120,170,255,0.10)',
@@ -430,12 +430,12 @@ const JOSEON = [
       { mark: true, name: '한양', lon: 126.98, lat: 37.62, text: '1795년 윤2월, 정조는 어머니 혜경궁 홍씨를 모시고 화성으로 행차했다(을묘원행).' },
     ],
     dungeons: {
-      quarry: { name: '숙지산 채석장', tiles: T.quarry, floors: 4, lv: [23, 27], mons: [74, 75, 95, 111, 246, 304, 66, 67], bgm: 'd_06',
+      quarry: { name: '숙지산 채석장', tiles: T.quarry, floors: 4, lv: [23, 27], mons: [74, 74, 75, 95, 111, 246, 304, 66, 67, 408, 410], bgm: 'd_06',
         boss: { sp: 464, lv: 31, bgm: 'ba_gym', say: [
           { who: 464, text: '쿠웅! 돌 깨는 소리에 화가 난 거대코뿌리가 채석장을 막아섰다!' },
           { who: 'partner', text: '필요한 만큼만 캐고, 산은 소중히 할게! 그러니 길을 비켜 줘!' }],
         after: [{ who: 464, text: '…약속을 지킨다면, 돌을 가져가도 좋다.' }] } },
-      gwanggyo: { name: '광교산', tiles: T.autumn, floors: 3, lv: [22, 26], mons: [163, 164, 37, 190, 285, 286, 203], bgm: 'road_f' },
+      gwanggyo: { name: '광교산', tiles: T.autumn, floors: 3, lv: [22, 26], mons: [163, 164, 37, 190, 285, 286, 203, 133, 325], bgm: 'road_f' },
       // King Jeongjo's royal library (Uxie kept it up to 1.43: 1636's last quest since 1.44)
       kyujanggak: { name: K('규장각', 'Kyujanggak'), tiles: T.library, floors: 3, lv: [22, 26], mons: [63, 64, 201, 177, 178, 436], bgm: 'd_lake', tint: 'rgba(240,210,120,0.08)' },
     },
@@ -494,13 +494,13 @@ const JOSEON = [
           { who: 376, text: '철컹… 철컹… 포성에 혼란에 빠진 메타그로스가 산성 길을 막아섰다!' },
           { who: 'partner', text: '양헌수 장군의 부대가 산성을 지키고 있어. 우리도 힘을 보태자!' }],
         after: [{ who: 376, text: '…계산 완료. 이곳은 지켜야 할 장소다. 길을 열겠다.' }] } },
-      gwangseong: { name: '광성보', tiles: T.bastion, floors: 4, lv: [29, 33], mons: [81, 82, 100, 101, 125, 227], bgm: 'dp_road_d',
+      gwangseong: { name: '광성보', tiles: T.bastion, floors: 4, lv: [29, 33], mons: [81, 82, 100, 101, 125, 227, 303], bgm: 'dp_road_d',
         boss: { sp: 462, lv: 37, bgm: 'ba_rival', say: [
           { who: 462, text: '지지지직! 쇳덩이 배의 굉음에 자포코일이 폭주하고 있다!' },
           { who: 'partner', text: '어재연 장군과 병사들이 끝까지 지킨 곳이야. 우리도 물러서지 않아!' }],
         after: [{ who: 462, text: '…지직. 소음이 멎었다. 고맙다.' }] } },
-      tidal: { name: '강화 갯벌', tiles: T.flat, floors: 3, lv: [26, 30], mons: [98, 99, 422, 423, 278, 279], bgm: 'd_safari' },
-      moonisle: { name: '달빛 섬', tiles: T.sea, floors: 3, lv: [27, 31], mons: [278, 279, 422, 120, 223, 98], bgm: 'd_lake', legend: true,
+      tidal: { name: '강화 갯벌', tiles: T.flat, floors: 3, lv: [26, 30], mons: [98, 99, 422, 423, 278, 279, 345, 347, 453], bgm: 'd_safari' },
+      moonisle: { name: '달빛 섬', tiles: T.sea, floors: 3, lv: [27, 31], mons: [278, 279, 422, 120, 223, 98, 173, 313, 314], bgm: 'd_lake', legend: true,
         tint: 'rgba(40,50,140,0.20)',
         boss: { sp: 488, lv: 40, lvMin: 32, lvUp: 4, hp: 2.0, atk: 0.9, bgm: 'ba_secret2', moves: [94, 62, 427],
           tele: { name: '초승달 빛', every: 4, dmg: 0.33, pats: ['stripes', 'checker', 'pinwheel', 'far'], type: 14 },
@@ -565,13 +565,13 @@ const JOSEON = [
       { id: 'clocktower', name: K('소원의 시계탑', 'Wishing Clock Tower'), lon: 127.62, lat: 37.22, d: 'clocktower' },
     ],
     dungeons: {
-      plant: { name: '건청궁 발전소', tiles: T.plant, floors: 4, lv: [31, 35], mons: [81, 82, 100, 101, 125, 239, 403, 404, 417], bgm: 'd_ginlobby',
+      plant: { name: '건청궁 발전소', tiles: T.plant, floors: 4, lv: [31, 35], mons: [81, 82, 100, 101, 125, 239, 403, 404, 417, 172, 479], bgm: 'd_ginlobby',
         boss: { sp: 466, lv: 39, bgm: 'ba_ginga', say: [
           { who: 466, text: '파지지직! 과열된 발전기 속에서 에레키블이 전기를 마구 뿜어낸다!' },
           { who: 'partner', text: '전깃불이 자꾸 꺼지는 이유가 이거였구나!' }],
         after: [{ who: 466, text: '…휴. 시원한 연못물 덕분에 열이 식었다.' }] } },
-      tramway: { name: '종로 전찻길', tiles: T.street, floors: 3, lv: [30, 34], mons: [100, 81, 19, 20, 52, 431, 434], bgm: 'road_b' },
-      clocktower: { name: K('소원의 시계탑', 'Wishing Clock Tower'), tiles: T.rift, floors: 3, lv: [31, 35], mons: [81, 82, 436, 437, 374, 375], bgm: 'd_mount2', legend: true, climb: true,
+      tramway: { name: '종로 전찻길', tiles: T.street, floors: 3, lv: [30, 34], mons: [100, 100, 81, 19, 20, 52, 431, 434, 209, 439], bgm: 'road_b' },
+      clocktower: { name: K('소원의 시계탑', 'Wishing Clock Tower'), tiles: T.rift, floors: 3, lv: [31, 35], mons: [81, 82, 436, 437, 374, 375, 175], bgm: 'd_mount2', legend: true, climb: true,
         tint: 'rgba(60,120,200,0.10)',
         boss: { sp: 385, lv: 42, lvMin: 34, lvUp: 4, hp: 2.0, atk: 0.85, bgm: 'ba_dpoke1', moves: [353, 94, 442, 129],
           tele: { name: K('파멸의 소원', 'Doom Desire'), every: 4, dmg: 0.36, pats: ['far', 'frame', 'random', 'bars'], type: 8 },
@@ -644,9 +644,9 @@ const JOSEON = [
             { who: 'partner', text: K('오후 2시는 꼭 와야 해. 모두가 함께 외칠 시간이야!', '2 p.m. has to come. It\'s the moment everyone shouts together!') }],
           after: [{ who: 483, text: K('…두려움 속에서도 앞으로 나아가려는 마음이 보인다. 시간을 다시 흐르게 하마. 가거라, 너희의 목소리가 닿도록.', '...Even in fear, I see hearts that want to move forward. I will let time flow again. Go, so your voices may be heard.') }],
           join: K('디아루가가 거대한 몸을 낮추었다. 앞으로 흐르는 시간을 함께 지켜보고 싶어 한다!', 'Dialga lowers its great body. It wants to watch time flow forward with you!') } },
-      namsan: { name: '남산 숲', tiles: T.autumn, floors: 3, lv: [33, 37], mons: [163, 164, 198, 425, 187, 188, 315], bgm: 'road_a_n' },
+      namsan: { name: '남산 숲', tiles: T.autumn, floors: 3, lv: [33, 37], mons: [163, 164, 198, 425, 187, 188, 315, 412, 420], bgm: 'road_a_n' },
       // the park where the declaration was read aloud on March 1 (Mesprit waited here up to 1.43: 1636's last quest since 1.44)
-      tapgol: { name: K('탑골 공원', 'Tapgol Park'), tiles: T.street, floors: 3, lv: [33, 37], mons: [280, 281, 311, 312, 183, 39], bgm: 'd_lake', tint: 'rgba(255,140,200,0.08)' },
+      tapgol: { name: K('탑골 공원', 'Tapgol Park'), tiles: T.street, floors: 3, lv: [33, 37], mons: [280, 281, 311, 312, 183, 39, 174, 300, 440], bgm: 'd_lake', tint: 'rgba(255,140,200,0.08)' },
     },
     npcs: [
       { id: 'togekiss', sp: 468, name: '학생 대표 토게키스', x: 22, y: 15, say: [{ text: '총칼 대신 맨손과 목소리로. 우리는 평화롭게 외칠 거야.' }] },
@@ -697,14 +697,14 @@ const JOSEON = [
       { id: 'cheonji', name: '천지 화구', lon: 128.5, lat: 41.95, d: 'cheonji' },
     ],
     dungeons: {
-      cheongsan: { name: '청산리 골짜기', tiles: T.birch, floors: 4, lv: [38, 42], mons: [123, 214, 127, 193, 469, 397, 204, 205, 287], bgm: 'd_03',
+      cheongsan: { name: '청산리 골짜기', tiles: T.birch, floors: 4, lv: [38, 42], mons: [123, 214, 127, 193, 469, 397, 204, 205, 287, 415], bgm: 'd_03',
         quest: { item: 'supply', perFloor: 1 },
         boss: { sp: 212, lv: 46, bgm: 'ba_chanp', say: [
           { who: 212, text: '철컥! 숲을 지키던 핫삼이 포성에 놀라 골짜기를 가로막았다!' },
           { who: 'partner', text: '보급품이 독립군에게 닿아야 해. 함께 길을 열자!' }],
         after: [{ who: 212, text: '…너희의 눈빛은 맑다. 이 숲을 지나가도 좋다.' }] } },
-      baekdu: { name: '백두산 기슭', tiles: T.baekdu, floors: 3, lv: [36, 40], mons: [215, 220, 221, 361, 459, 246, 247], bgm: 'd_lake' },
-      cheonji: { name: '백두산 천지 화구', tiles: T.volcano, floors: 3, lv: [38, 42], mons: [126, 218, 219, 322, 323, 324], bgm: 'd_06', legend: true,
+      baekdu: { name: '백두산 기슭', tiles: T.baekdu, floors: 3, lv: [36, 40], mons: [215, 220, 221, 361, 459, 246, 247, 371], bgm: 'd_lake' },
+      cheonji: { name: '백두산 천지 화구', tiles: T.volcano, floors: 3, lv: [38, 42], mons: [126, 218, 219, 322, 323, 324, 147, 240], bgm: 'd_06', legend: true,
         tint: 'rgba(255,80,20,0.12)',
         boss: { sp: 485, lv: 50, lvMin: 42, lvUp: 4, hp: 2.1, atk: 0.85, bgm: 'ba_secret2', moves: [436, 53, 442, 414],
           tele: { name: '마그마 분출', every: 4, dmg: 0.36, pats: ['near', 'slash', 'random', 'rings'], type: 10 },
@@ -767,7 +767,7 @@ const JOSEON = [
       { mark: true, name: K('신문 폐간', 'Papers shut down'), lon: 126.7, lat: 37.2, text: K('1940년 8월, 동아일보와 조선일보가 강제로 문을 닫았다.', 'In August 1940 the Dong-A Ilbo and the Chosun Ilbo were forced to close.') },
     ],
     dungeons: {
-      distortion: { name: K('반전세계', 'Distortion World'), tiles: T.rift, floors: 4, lv: [40, 44], mons: [92, 93, 200, 429, 425, 426, 302, 355, 356], bgm: 'd_agito',
+      distortion: { name: K('반전세계', 'Distortion World'), tiles: T.rift, floors: 4, lv: [40, 44], mons: [92, 93, 200, 429, 425, 426, 302, 355, 356, 442], bgm: 'd_agito',
         tint: 'rgba(70,0,90,0.22)', quest: { item: 'names', perFloor: 1 },
         // Aura Sphere answers the Dark types brought against a Ghost. HP +30% and attack +15% in 1.7 (was 2.31 / 0.85).
         // Its first form takes turns among five telegraphed attacks (dungeon.js charge: mix) and two signature moves.
@@ -782,7 +782,7 @@ const JOSEON = [
             ] },
           sig: { use: [SIG.shadow, SIG.dragon], at: [0.8, 0.55] },
           revive: origin('#ff4a3a', K('기라티나가 쓰러지지 않는다! 그림자 날개를 펼치며 오리진폼으로 모습을 바꿨다!', "Giratina won't go down! It spreads its shadow wings and takes its Origin Forme!"),
-            K('반전의 그림자', 'Reverse Shadow'), 7, ['x|random', 'quad', 'checker|ring', 'far|target', 'star'], [SIG.shadow]),
+            K('반전의 그림자', 'Reverse Shadow'), 7, ['x|random', 'quad', 'checker|ring', 'outer|target', 'star'], [SIG.shadow]),
           say: [
             { who: 'narr', text: K('위와 아래가 뒤집힌 세계. 빼앗긴 이름들이 그림자가 되어 떠다닌다.', 'A world turned upside down. Stolen names drift about as shadows.') },
             { who: 487, text: '그오오…! (반전세계의 주인 기라티나가 그림자 속에서 모습을 드러냈다!)' },
@@ -790,7 +790,7 @@ const JOSEON = [
             { who: 'partner', text: '세상이 뒤집힌 것 같은 어두운 시대라도, 우리는 길을 잃지 않아!' }],
           after: [{ who: 487, text: '……………… (기라티나가 그림자를 거두었다. 뒤집혔던 세계가 천천히 제자리를 찾는다)' }],
           join: K('기라티나가 그림자 날개를 접고 고개를 숙였다. 함께 가고 싶어 한다!', 'Giratina folds its shadow wings and bows its head. It wants to come along!') } },
-      inwang: { name: K('인왕산', 'Mount Inwang'), tiles: T.mountain, floors: 3, lv: [38, 42], mons: [163, 164, 198, 430, 215, 461, 447, 302], bgm: 'dp_road_a' },
+      inwang: { name: K('인왕산', 'Mount Inwang'), tiles: T.mountain, floors: 3, lv: [38, 42], mons: [163, 164, 198, 430, 215, 461, 447, 302, 427, 438], bgm: 'dp_road_a' },
     },
     npcs: [
       { id: 'scholar40', sp: 164, name: K('조선어학회 야부엉', 'Language Society Noctowl'), x: 22, y: 15, say: [{ text: K('말은 겨레의 얼이라네. 말을 잃으면 겨레도 잃는 것이지.', 'Language is the soul of a people. Lose the words and you lose the people.') }] },
@@ -841,7 +841,7 @@ const JOSEON = [
       { id: 'warehouse', name: '서울역 창고', lon: 126.62, lat: 37.36, d: 'warehouse' },
     ],
     dungeons: {
-      rift: { name: '시간의 틈', tiles: T.rift, floors: 4, lv: [42, 47], mons: [444, 148, 247, 359, 197, 196, 356, 281, 429, 477], bgm: 'd_mount2', // 600-total lines stay boss-only (Garchomp, Tyranitar lead 1950)
+      rift: { name: '시간의 틈', tiles: T.rift, floors: 4, lv: [42, 47], mons: [444, 148, 247, 359, 197, 196, 356, 281, 429, 477], rare: RIFT_CELEBI, bgm: 'd_mount2', // 600-total lines stay boss-only (Garchomp, Tyranitar lead 1950)
         // HP +30% and attack +15% in 1.7 (was 2.2 / 0.85); Hydro Pump in place of Water Pulse.
         // 1.36: every stat and its HP +20% (buff; the finale's and the Boss Tower's Palkia are this one, so theirs too),
         // Dragon Claw, Aura Sphere and Earth Power beside Hydro Pump (palkiaMix), and three phases (PALKIA_LAST)
@@ -879,7 +879,7 @@ const JOSEON = [
             { who: 493, name: '아르세우스', text: '……보았다. 너희가 걸어온 길에 깃든 마음을. 잊지 않는 한, 그 시간은 사라지지 않겠지.' },
             { who: 493, name: '아르세우스', text: '이 땅의 시간은 이대로 흐르게 두겠다. 빛을 되찾을 날이 바로 눈앞에 있다.' }],
           join: '아르세우스가 조용히 너희 곁에 내려섰다. 함께 가겠다는 듯하다…!' } },
-      warehouse: { name: '서울역 창고', tiles: T.warehouse, floors: 3, lv: [40, 44], mons: [52, 53, 19, 20, 434, 435, 92, 93], bgm: 'road_a' },
+      warehouse: { name: '서울역 창고', tiles: T.warehouse, floors: 3, lv: [40, 44], mons: [52, 53, 19, 20, 434, 435, 92, 93, 352], bgm: 'road_a' },
     },
     npcs: [
       { id: 'celebi10', sp: CELEBI, name: '세레비', x: 22, y: 15, say: [{ text: K('이 시대의 꽃잎이야. 함께 가자!', 'This era\'s petal. Let\'s go together!') }] },
@@ -918,7 +918,7 @@ const J = (y) => JOSEON.find((e) => e.year === y);
   const e = J(1592);
   Object.assign(e.dungeons.hansan, { water: true, loan: [116, 7] });
   Object.assign(e.dungeons.uldol, { water: true, loan: [116, 7] });
-  e.dungeons.noryang = { name: K('노량', 'Noryang'), tiles: T.deepsea, floors: 3, lv: [17, 21], water: true, loan: [116, 7], mons: [73, 99, 117, 119, 130, 224, 230, 319], bgm: 'd_04',
+  e.dungeons.noryang = { name: K('노량', 'Noryang'), tiles: T.deepsea, floors: 3, lv: [17, 21], water: true, loan: [116, 7], mons: [73, 99, 117, 119, 130, 224, 230, 319, 369], bgm: 'd_04',
     boss: { sp: 130, lv: 26, lvMin: 22, lvUp: 3, hp: 1.6, bgm: 'ba_tenno', say: [
       { who: 'narr', text: K('1598년 11월, 노량 앞바다. 물러가려는 적선 수백 척과 조명 연합 수군이 맞붙었다.', 'November 1598, the strait of Noryang. Hundreds of withdrawing enemy ships clash with the Joseon-Ming fleet.') },
       { who: 130, text: K('크와아아앙! 불타는 배들 사이로 갸라도스가 날뛴다!', 'Graaaah! Gyarados rampages between the burning ships!') },

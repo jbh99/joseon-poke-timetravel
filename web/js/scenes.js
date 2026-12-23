@@ -546,6 +546,7 @@ export class WorldMap {
 
 // ---------------------------------------------------------------- ending
 const hofX = (i) => VW / 2 + (i - (S.party.length - 1) / 2) * (S.party.length > 2 ? 140 : 160); // hall-of-fame column centres
+const SCROLL = 22; // the credits' pace, px a second
 export class Ending {
   constructor(second = false) { this.second = second; } // the second ending (1.46, second.js): its own credits and its own line in the Hall of Fame
   enter() {
@@ -578,7 +579,8 @@ export class Ending {
   update(dt) {
     this.t += dt;
     const go = input.hit('ok') || !!input.tap(0, 0, VW, VH);
-    if (this.phase === 0 && (this.t > this.credits.length * 2.2 + 8 || go)) { this.phase = 1; this.t = 0; playBgm('halloffame'); S.party.forEach((m) => cry(m.sp)); }
+    const rolled = (VH + 10) / SCROLL + this.credits.length * 22 / SCROLL + 1.5; // the last line off the top, and a breath more (1.51: 2.2 s a line, some 50 s of empty sky after it)
+    if (this.phase === 0 && (this.t > rolled || go)) { this.phase = 1; this.t = 0; playBgm('halloffame'); S.party.forEach((m) => cry(m.sp)); }
     // the Hall of Fame's table (hof.js, 1.44): a journey's first ending is asked its name there; closing it leads to the title
     else if (this.phase === 1 && this.t > 2 && go) { this.phase = 2; openHof({ rec: this.rec, toTitle: true, onClose: () => fadeTo(() => setScene(new Title())) }); }
   }
@@ -589,7 +591,7 @@ export class Ending {
   }
   drawUI() {
     if (this.phase === 0) {
-      const y0 = VH + 10 - this.t * 22;
+      const y0 = VH + 10 - this.t * SCROLL;
       this.credits.forEach((l, i) => ui.text(l, VW / 2, y0 + i * 22, { align: 'center', bold: i === 0, color: i === 0 ? '#ffe9a8' : '#fff', shadow: '#000' }));
     } else {
       ui.text(tr('명예의 전당', 'Hall of Fame'), VW / 2, 24, { align: 'center', bold: true, color: '#ffe9a8', shadow: '#000' });

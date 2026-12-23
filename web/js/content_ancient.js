@@ -46,17 +46,17 @@ export const ANCIENT = [
       { mark: true, name: K('요동성', 'Liaodong Fortress'), lon: 123.7, lat: 41.3, text: K('612년, 요동성은 수나라 대군의 공격을 몇 달이나 버텨 냈다.', 'In 612, Liaodong Fortress held out against the Sui host for months.') },
     ],
     dungeons: {
-      liaodong: { name: K('요동 들판', 'Liaodong Plains'), tiles: T.plain, floors: 3, lv: [3, 6], mons: [16, 19, 21, 29, 32, 56, 396, 399], bgm: 'road_c',
+      liaodong: { name: K('요동 들판', 'Liaodong Plains'), tiles: T.plain, floors: 3, lv: [3, 6], mons: [16, 19, 21, 29, 32, 56, 396, 399, 161], bgm: 'road_c',
         boss: { sp: 57, lv: 9, bgm: 'ba_poke', say: [
           { who: 57, text: K('끼끼끼! 북소리, 말발굽 소리! 시끄러워서 못 살겠다! 다 덤벼라!', 'Eek eek! Drums! Hooves! I can\'t stand the noise! Come at me, all of you!') },
           { who: 'partner', text: K('대군이 지나가며 들판이 엉망이 됐어. 성원숭을 진정시키자!', 'The army trampled the whole plain. Let\'s calm Primeape down!') }],
           after: [{ who: 57, text: K('…헉헉. 미안. 우리 들판이 짓밟혀서 화가 났던 거야.', '...Huff. Sorry. I was angry that our plains got trampled.') }] } },
-      salsu: { name: K('살수', 'The Salsu'), tiles: T.strait, floors: 3, lv: [4, 7], water: true, loan: [158, 258], mons: [60, 118, 129, 54, 183, 339, 194], bgm: 'naminori',
+      salsu: { name: K('살수', 'The Salsu'), tiles: T.strait, floors: 3, lv: [4, 7], water: true, loan: [158, 258], mons: [60, 118, 129, 54, 183, 339, 194, 79, 283], bgm: 'naminori',
         boss: { sp: 340, lv: 11, bgm: 'ba_gym', say: [
           { who: 340, text: K('부글부글… 내 강을 군대가 어지럽히는구나! 누구든 이 물을 건너게 두지 않겠다!', 'Blub blub... Armies churning my river! No one crosses this water!') },
           { who: 'partner', text: K('살수의 주인 메깅이야! 물 위에서는 물 포켓몬만 싸울 수 있어. 힘내!', 'Whiscash, master of the Salsu! On the water only Water types can fight. You can do it!') }],
           after: [{ who: 340, text: K('…알겠다. 이 강은 고구려 사람들의 편이 되어 주지.', '...Very well. This river will stand with the people of Goguryeo.') }] } },
-      daeseong: { name: K('대성산 숲', 'Daeseong Forest'), tiles: T.forest, floors: 3, lv: [3, 6], mons: [10, 13, 43, 46, 165, 167, 191], bgm: 'd_05' },
+      daeseong: { name: K('대성산 숲', 'Daeseong Forest'), tiles: T.forest, floors: 3, lv: [3, 6], mons: [10, 13, 43, 46, 165, 167, 191, 255, 265, 406], bgm: 'd_05' },
     },
     npcs: [
       { id: 'aide612', sp: 59, name: K('부관 윈디', 'Adjutant Arcanine'), x: 22, y: 15, say: [{ text: K('을지문덕 장군께서는 싸우는 척 물러나며 적을 깊이 끌어들이고 계시오.', 'General Eulji Mundeok keeps pulling back as if beaten, luring the enemy deeper.') }] },
@@ -129,19 +129,19 @@ export const ANCIENT = [
       { mark: true, name: K('서라벌', 'Seorabeol'), lon: 129.22, lat: 35.84, text: K('신라의 도읍. 이곳에서 김춘추와 김유신이 삼국 통일을 꿈꾸었다.', 'Silla\'s capital, where Kim Chun-chu and Kim Yu-sin dreamed of uniting the three kingdoms.') },
     ],
     dungeons: {
-      hwangsan: { name: K('황산벌', 'Hwangsanbeol'), tiles: T.field, floors: 4, lv: [6, 10], mons: [21, 27, 66, 74, 204, 261, 263, 84], bgm: 'road_d',
+      hwangsan: { name: K('황산벌', 'Hwangsanbeol'), tiles: T.field, floors: 4, lv: [6, 10], mons: [21, 27, 66, 74, 204, 261, 263, 84, 290], bgm: 'road_d',
         boss: { sp: 128, lv: 14, bgm: 'ba_poke', say: [
           { who: 128, text: K('부르르릉!! 함성과 북소리에 놀란 켄타로스 떼가 벌판을 내달린다!', 'Snort!! Startled by war cries and drums, a herd of Tauros is stampeding across the plain!') },
           { who: 'partner', text: K('이대로면 피란 가는 사람들이 다쳐! 우두머리를 멈추자!', 'The fleeing families will get hurt! Stop the leader!') }],
           after: [{ who: 128, text: K('…후우. 무리를 데리고 산으로 가겠다. 사람들을 놀라게 해서 미안하다.', '...Phew. I\'ll take the herd to the hills. Sorry for scaring everyone.') }] } },
-      busosan: { name: K('부소산성', 'Busosan Fortress'), tiles: T.moss, floors: 3, lv: [7, 11], mons: [37, 43, 69, 92, 163, 198, 200], bgm: 'd_03',
+      busosan: { name: K('부소산성', 'Busosan Fortress'), tiles: T.moss, floors: 3, lv: [7, 11], mons: [37, 43, 69, 92, 163, 198, 200, 23, 102, 252], bgm: 'd_03',
         boss: { sp: 38, lv: 15, bgm: 'ba_gym', say: [
           { who: 38, text: K('…이 산성은 백제의 마지막 자리. 무너지는 나라를 지켜보는 것이 내 몫이었다.', '...This fortress is Baekje\'s last stand. Watching a kingdom fall has been my lot.') },
           { who: 'partner', text: K('나인테일, 슬픔에 갇히지 마. 백제 사람들의 이야기는 사라지지 않아!', 'Ninetales, don\'t drown in grief. The story of Baekje\'s people won\'t vanish!') }],
           after: [{ who: 38, text: K('…그래. 백제의 기와와 탑, 향로는 오래오래 남아 사람들을 놀라게 하겠지.', '...Yes. Baekje\'s roof tiles, pagodas and censers will amaze people for ages to come.') }] } },
-      baekgang: { name: K('백강 어귀', 'Mouth of the Baekgang'), tiles: T.sea, floors: 3, lv: [8, 12], water: true, mons: [72, 98, 90, 116, 170, 222, 278], bgm: 'd_lake' },
+      baekgang: { name: K('백강 어귀', 'Mouth of the Baekgang'), tiles: T.sea, floors: 3, lv: [8, 12], water: true, mons: [72, 98, 90, 116, 170, 222, 278, 7, 366], bgm: 'd_lake' },
       // 668: Goguryeo's last battle. The siege of its capital, the gate opened from inside, the walls' last guardian
-      pyongyang: { name: K('평양성', 'Pyongyang Fortress'), tiles: T.castle, floors: 4, lv: [9, 13], mons: [74, 66, 56, 304, 95, 75, 67, 57], bgm: 'd_01',
+      pyongyang: { name: K('평양성', 'Pyongyang Fortress'), tiles: T.castle, floors: 4, lv: [9, 13], mons: [74, 66, 56, 304, 95, 75, 67, 57, 236], bgm: 'd_01',
         boss: { sp: 306, lv: 17, lvMin: 13, lvUp: 3, hp: 1.4, atk: 0.95, bgm: 'ba_gym', moves: [232, 36, 157, 231],
           tele: { name: K('성벽 무너뜨리기', 'Toppling Wall'), every: 4, dmg: 0.3, pats: ['near', 'rings', 'rows'], type: 5 },
           say: [
@@ -234,12 +234,12 @@ export const ANCIENT = [
             { who: 'partner', text: K('전설의 새 썬더야! 바닥이 빛나는 곳을 잘 피하면서 싸우자!', 'It\'s Zapdos, the legendary bird! Dodge the glowing tiles and fight!') }],
           after: [{ who: 145, name: K('썬더', 'Zapdos'), text: K('…너희는 하늘을 어지럽히러 온 게 아니었군. 이 땅을 지키려는 마음, 번개처럼 분명하다.', '...You did not come to disturb the sky. Your will to protect this land is as clear as lightning.') }],
           join: K('썬더가 날개를 접고 곁에 내려앉았다. 함께 가고 싶어 한다!', 'Zapdos folds its wings and lands beside you. It wants to come along!') } },
-      gibeolpo: { name: K('기벌포', 'Gibeolpo'), tiles: T.deepsea, floors: 3, lv: [10, 14], water: true, loan: [116, 7], mons: [72, 98, 116, 117, 120, 223, 279], bgm: 'naminori',
+      gibeolpo: { name: K('기벌포', 'Gibeolpo'), tiles: T.deepsea, floors: 3, lv: [10, 14], water: true, loan: [116, 7], mons: [72, 98, 116, 117, 120, 223, 279, 370, 458], bgm: 'naminori',
         boss: { sp: 99, lv: 17, bgm: 'ba_gym', say: [
           { who: 99, text: K('철컥철컥! 당나라 함대가 지나가는 이 바다는 이제 내 바다다!', 'Clack clack! The sea the Tang fleet sails is mine now!') },
           { who: 'partner', text: K('설인귀의 함대가 오기 전에 바닷길을 지키자!', 'Hold the sea lane before Xue Rengui\'s fleet arrives!') }],
           after: [{ who: 99, text: K('…철컥. 바다는 누구의 것도 아니었지. 비켜 주마.', '...Clack. The sea never belonged to anyone. I\'ll move aside.') }] } },
-      daewangam: { name: K('대왕암', 'Daewangam Rock'), tiles: T.sea, floors: 3, lv: [11, 15], water: true, mons: [120, 121, 222, 226, 170, 171], bgm: 'd_lake',
+      daewangam: { name: K('대왕암', 'Daewangam Rock'), tiles: T.sea, floors: 3, lv: [11, 15], water: true, mons: [120, 121, 222, 226, 170, 171, 138, 140], bgm: 'd_lake',
         tint: 'rgba(120,170,255,0.08)',
         // its keeper is a sea dragon (Kingdra) since 1.44; up to 1.43 Lugia, which the user found far too early here: it
         // waits at the Right Naval Base of 1592 now, and only for a team Ho-Oh has joined (content.js LUGIA)
@@ -316,12 +316,12 @@ export const ANCIENT = [
       { mark: true, name: K('강동 6주', 'Six Garrisons'), lon: 124.9, lat: 40.6, text: K('993년 서희가 거란의 소손녕과 담판을 지어 싸우지 않고 얻어 낸 땅.', 'Land Seo Hui won without a fight by negotiating with the Khitan Xiao Xunning in 993.') },
     ],
     dungeons: {
-      heunghwa: { name: K('흥화진 냇물', 'Heunghwajin Stream'), tiles: T.strait, floors: 3, lv: [12, 16], water: true, mons: [55, 60, 61, 118, 119, 194, 195, 270, 271], bgm: 'd_04',
+      heunghwa: { name: K('흥화진 냇물', 'Heunghwajin Stream'), tiles: T.strait, floors: 3, lv: [12, 16], water: true, mons: [55, 60, 61, 118, 119, 194, 195, 270, 271, 341, 349], bgm: 'd_04',
         boss: { sp: 260, lv: 19, bgm: 'ba_gym', say: [
           { who: 260, text: K('쇠가죽으로 막아 둔 냇물이 넘실거린다! 둑을 지키던 대짱이가 성이 나 있다!', 'The stream dammed with cowhides is brimming! Swampert, who guarded the dam, is furious!') },
           { who: 'partner', text: K('둑이 엉뚱하게 터지면 우리 군사들이 휩쓸려! 대짱이를 진정시키자!', 'If the dam bursts at the wrong time our own soldiers will be swept away! Calm Swampert!') }],
           after: [{ who: 260, text: K('…알았다. 물은 때를 맞춰 흘려보내야 하는 법이지.', '...Understood. Water must be released at the right moment.') }] } },
-      gwiju: { name: K('귀주 벌판', 'Gwiju Plain'), tiles: T.plain, floors: 4, lv: [13, 17], mons: [20, 22, 77, 84, 128, 203, 234, 262], bgm: 'road_e',
+      gwiju: { name: K('귀주 벌판', 'Gwiju Plain'), tiles: T.plain, floors: 4, lv: [13, 17], mons: [20, 22, 77, 84, 128, 203, 234, 262, 241], bgm: 'road_e',
         // 1.20: Entei, one of the legends the world line gave up (content_wboss.js), between Zapdos (676) and Moltres (1232)
         boss: { sp: 244, lv: 21, lvMin: 17, lvUp: 3, hp: 3.6, atk: 1.04, cap: 0.36, relentless: true, bgm: 'ba_secret1', moves: [53, 23, 44, 83],
           tele: { name: K('분화', 'Eruption'), every: 3, dmg: 0.3, pats: ['bars', 'near', 'stripes', 'far'], type: 10 },
@@ -331,7 +331,7 @@ export const ANCIENT = [
             { who: 'partner', text: K('전설의 포켓몬 앤테이야! 불길이 번지기 전에 진정시키자. 바닥이 빛나는 곳을 피하자!', "It's Entei, a legendary Pokémon! Let's calm it before the fire spreads. Dodge the glowing tiles!") }],
           after: [{ who: 244, name: K('앤테이', 'Entei'), text: K('…그르르. (남쪽에서 불어온 비바람이 불길을 잠재우자, 앤테이는 조용히 벌판을 바라보았다.)', '...Grrr. (A rainstorm blowing from the south puts the fire out, and Entei quietly gazes over the plain.)') }],
           join: K('앤테이가 불길을 거두고 곁에 섰다. 함께 가고 싶어 한다!', 'Entei draws in its flames and stands beside you. It wants to come along!') } },
-      gangdong: { name: K('강동 6주 산길', 'Garrison Trail'), tiles: T.mountain, floors: 3, lv: [11, 15], mons: [74, 75, 95, 111, 207, 246, 304], bgm: 'd_05' },
+      gangdong: { name: K('강동 6주 산길', 'Garrison Trail'), tiles: T.mountain, floors: 3, lv: [11, 15], mons: [74, 75, 95, 111, 207, 246, 304, 104, 152, 327], bgm: 'd_05' },
     },
     npcs: [
       { id: 'officer1019', sp: 308, name: K('군관 요가램', 'Officer Medicham'), x: 22, y: 15, say: [{ text: K('강감찬 장군은 일흔이 넘으셨지만 누구보다 날카로우시오.', 'General Gang Gam-chan is past seventy, but sharper than anyone.') }] },
@@ -399,12 +399,12 @@ export const ANCIENT = [
       { mark: true, name: K('합천 해인사', 'Haeinsa'), lon: 128.1, lat: 35.8, text: K('강화도에서 만든 팔만대장경 목판은 조선 초 이곳으로 옮겨져 지금까지 남아 있다.', 'The Tripitaka woodblocks carved on Ganghwa were moved here in early Joseon and survive to this day.') },
     ],
     dungeons: {
-      cheoin: { name: K('처인성', 'Cheoin Fortress'), tiles: T.fort, floors: 4, lv: [15, 19], mons: [21, 22, 41, 42, 56, 57, 207, 261, 262], bgm: 'd_01',
+      cheoin: { name: K('처인성', 'Cheoin Fortress'), tiles: T.fort, floors: 4, lv: [15, 19], mons: [21, 22, 41, 42, 56, 57, 207, 261, 262, 83], bgm: 'd_01',
         boss: { sp: 142, lv: 22, bgm: 'ba_tenno', say: [
           { who: 142, text: K('끼에에엑! 하늘을 달리는 기병처럼 프테라가 성 위를 휘젓는다!', 'Skreee! Like a cavalryman of the sky, Aerodactyl tears over the walls!') },
           { who: 'partner', text: K('작은 성이지만 백성들이 끝까지 지키고 있어. 우리도 힘을 보태자!', 'It\'s a small fort, but the people are holding it to the end. Let\'s lend a hand!') }],
           after: [{ who: 142, text: K('…크르. 이 작은 성의 사람들은 겁을 모르는구나.', '...Krr. The people of this little fort know no fear.') }] } },
-      hwangnyong: { name: K('황룡사', 'Hwangnyongsa'), tiles: T.temple, floors: 4, lv: [16, 20], mons: [37, 58, 77, 126, 218, 228, 322], bgm: 'd_06',
+      hwangnyong: { name: K('황룡사', 'Hwangnyongsa'), tiles: T.temple, floors: 4, lv: [16, 20], mons: [37, 58, 77, 126, 218, 228, 322, 155, 433], bgm: 'd_06',
         // eased after playtest feedback: HP 5.6 → 4.48 (−20%), hits, hit cap and Fire Vortex all −20%
         boss: { sp: 146, lv: 23, lvMin: 18, lvUp: 3, hp: 4.48, atk: 1.04, cap: 0.4, relentless: true, bgm: 'ba_secret1', moves: [53, 403, 246, 17],
           tele: { name: K('불꽃 소용돌이', 'Fire Vortex'), every: 3, dmg: 0.32, pats: ['near', 'diamond', 'frame', 'far'], type: 10 },
@@ -414,7 +414,7 @@ export const ANCIENT = [
             { who: 'partner', text: K('전설의 새 파이어야! 불길에 휩쓸려 정신을 잃었어. 붉은 칸을 피하면서 깨워 주자!', 'Moltres, the legendary bird! The blaze has swept it away. Dodge the red tiles and wake it up!') }],
           after: [{ who: 146, name: K('파이어', 'Moltres'), text: K('…탑은 잿더미가 되었지만, 사람들의 마음에 남은 불씨는 꺼지지 않았구나.', '...The pagoda is ash, but the embers in people\'s hearts have not gone out.') }],
           join: K('파이어가 따스한 불꽃을 거두고 곁에 내려앉았다. 함께 가고 싶어 한다!', 'Moltres draws in its flames and settles beside you. It wants to come along!') } },
-      jindo: { name: K('진도 앞바다', 'Waters off Jindo'), tiles: T.strait, floors: 3, lv: [15, 19], water: true, mons: [72, 73, 90, 98, 99, 222, 224, 279], bgm: 'naminori' },
+      jindo: { name: K('진도 앞바다', 'Waters off Jindo'), tiles: T.strait, floors: 3, lv: [15, 19], water: true, mons: [72, 73, 90, 98, 99, 222, 224, 279, 211], bgm: 'naminori' },
     },
     npcs: [
       { id: 'monk1232', sp: 326, name: K('스님 피그킹', 'Monk Grumpig'), x: 22, y: 15, say: [{ text: K('부처님의 힘을 빌려 나라를 지키자는 마음으로 대장경을 새기고 있다네.', 'We carve the Tripitaka hoping the Buddha\'s power will protect the land.') }] },
@@ -487,12 +487,12 @@ export const ANCIENT = [
           { who: 224, text: K('푸슝! 푸슝! 왜구의 배 오백 척이 진포에 밧줄로 묶여 있다! 대포무노가 먹물을 뿜으며 날뛴다!', 'Foom! Foom! Five hundred pirate ships lie roped together at Jinpo! Octillery is rampaging and spraying ink!') },
           { who: 'partner', text: K('최무선 나리의 화포가 쏠 수 있게 바닷길을 열어 주자!', 'Clear the waters so Choe Mu-seon\'s cannons can fire!') }],
           after: [{ who: 224, text: K('…푸슝. 쾅쾅거리는 소리가 무서워서 그랬어.', '...Foom. The booming scared me, that\'s all.') }] } },
-      hwangsan2: { name: K('황산', 'Mount Hwangsan'), tiles: T.mountain, floors: 4, lv: [19, 23], mons: [74, 75, 95, 111, 207, 216, 217, 274, 275], bgm: 'd_05',
+      hwangsan2: { name: K('황산', 'Mount Hwangsan'), tiles: T.mountain, floors: 4, lv: [19, 23], mons: [74, 75, 95, 111, 207, 216, 217, 274, 275, 206], bgm: 'd_05',
         boss: { sp: 275, lv: 25, bgm: 'ba_tenno', say: [
           { who: 275, text: K('후오오! 산을 어지럽히는 자들은 바람으로 날려 버리겠다!', 'Whoo! I\'ll blow away anyone who troubles my mountain!') },
           { who: 'partner', text: K('다탱구가 산길을 막고 있어! 마을 사람들이 돌아갈 길을 열자!', 'Shiftry is blocking the mountain path! Open the way home for the villagers!') }],
           after: [{ who: 275, text: K('…허허. 너희는 산을 지키러 왔구나. 길을 열어 주마.', '...Heh. You came to protect the mountain. I\'ll open the path.') }] } },
-      wihwa: { name: K('위화도', 'Wihwado'), tiles: T.fortsnow, floors: 4, lv: [20, 24], mons: [86, 87, 124, 215, 220, 225, 238, 363], bgm: 'd_ice',
+      wihwa: { name: K('위화도', 'Wihwado'), tiles: T.fortsnow, floors: 4, lv: [20, 24], mons: [86, 87, 124, 215, 220, 225, 238, 363, 351], bgm: 'd_ice',
         tint: 'rgba(140,170,220,0.10)',
         // eased after playtest feedback: HP 4.6 → 3.68 (−20%), hits, hit cap and Blizzard all −20%
         boss: { sp: 144, lv: 26, lvMin: 21, lvUp: 3, hp: 3.68, atk: 1.04, cap: 0.4, relentless: true, bgm: 'ba_secret1', moves: [58, 246, 59, 16],

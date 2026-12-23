@@ -2,7 +2,7 @@
 //   const c = await import('/dev/check.js'); await c.checkAll()   → { problems: [...], stats }
 // Covers: story/quest references, sprites and moves, town reachability (NPCs, gate, exit),
 // world-map nodes, and every dungeon floor (stairs / boss reachable from the start).
-const PATS = ['cross', 'x', 'star', 'near', 'ring', 'far', 'rows', 'cols', 'checker', 'quad', 'random', 'target', 'orbs',
+const PATS = ['cross', 'x', 'star', 'near', 'ring', 'far', 'outer', 'rows', 'cols', 'checker', 'quad', 'random', 'target', 'orbs',
   'slash', 'bars', 'diamond', 'rings', 'lattice', 'blocks', 'stripes', 'cone', 'bowtie', 'pinwheel', 'frame', 'scope', 'bombs']; // (the second row from 1.38)
 const DIRS8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 
@@ -65,7 +65,7 @@ export async function checkAll(opts = {}) {
       if (!nodeD.has(id) && !d.fromTown) bad(tag, `dungeon ${id} has no map node`); // fromTown: entered from an NPC in town
       const set = pmd.tileSet(d.tiles); try { await set.ready; } catch (err) { /* reported below */ }
       if (!set.meta || !set.im.naturalWidth) bad(tag, `dungeon ${id} tileset ${d.tiles} failed to load`);
-      for (const sp of d.mons) await spOk(`${tag} ${id}`, sp);
+      for (const sp of [...d.mons, ...(d.rare ? [d.rare.sp] : [])]) await spOk(`${tag} ${id}`, sp);
       if (d.quest && !QITEMS[d.quest.item]) bad(tag, `dungeon ${id} quest item ${d.quest.item} missing`);
       // a staged dungeon (the finale, the Boss Tower): one stage a floor, each boss (or pair) set, Pearl floors present
       const stageBosses = (d.stages || []).flatMap((st) => [].concat(st.bosses || st.boss || []));

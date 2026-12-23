@@ -4,6 +4,9 @@ export const EN_EXTRA = {};
 export const K = (ko, en) => { EN_EXTRA[ko] = en; return ko; };
 
 export const CELEBI = 251;
+// the rifts' rare visitor (1945's and 1950's, dungeon.js spawnFoe): one wild Pokémon in fifty there is a Celebi out of
+// another time, until one has joined (1.51: the last of the 649 to be had)
+export const RIFT_CELEBI = { sp: CELEBI, p: 0.02, say: K('다른 시간을 여행하던 세레비가 나타났다!', 'A Celebi travelling through another time has appeared!') };
 
 // Legends' signature moves (dungeon.js sigStart). A boss's `sig` (and each revive's) lists the moves it takes turns
 // with and `at`, the HP marks (share of the form's max HP) where one goes off: one list, or a few to pick from at random.

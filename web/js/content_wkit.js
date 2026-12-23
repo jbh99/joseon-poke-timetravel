@@ -164,14 +164,14 @@ export const ZEKROM = { sp: 644, ...GREAT, bgm: 'vs_zekrom', moves: [337, 85, 40
   say: [
     N('해협 위에 검은 폭풍이 멈춰 서 있다. 구름 한가운데서 검은 용이 번개를 두르고 깨어났다.', 'A black storm stands still over the strait. In the heart of the clouds, a black dragon wakes wrapped in lightning.'),
     { who: 644, name: K('제크로무', 'Zekrom'), text: K('…이상을 품은 자여. 이 폭풍을 넘어 바다를 건너려 하는가. 그 각오를 보여라!', '...You who hold an ideal. Would you cross the sea through this storm? Show me your resolve!') },
-    PT('두 번 일어설 거야! 뇌격은 붉은 칸에 떨어지니까 피할 수 있어. 하지만 크로스썬더는 표시도 없이 아무 데나 떨어져! HP를 넉넉히 채워 두자!', 'It will rise twice! Bolt Strike falls on the red tiles, so it can be dodged. But Fusion Bolt strikes anywhere with no mark at all! Keep your HP topped up!')],
+    PT('두 번 일어설 거야! 뇌격은 붉은 칸에 떨어지니까 피할 수 있어. 하지만 크로스썬더는 아무 데나 떨어지고, 떨어질 칸도 절반만 보여! HP를 넉넉히 채워 두자!', 'It will rise twice! Bolt Strike falls on the red tiles, so it can be dodged. But Fusion Bolt strikes anywhere, and only half of its tiles are marked! Keep your HP topped up!')],
   after: [{ who: 644, name: K('제크로무', 'Zekrom'), text: K('…폭풍이 걷힌다. 내일 아침, 바다는 너희를 건너게 해 줄 것이다.', '...The storm is lifting. Tomorrow morning, the sea will let you cross.') }],
   join: K('제크로무가 번개를 거두었다. 너희의 이상을 함께 보고 싶어 한다!', 'Zekrom draws its lightning in. It wants to see your ideal with you!') };
 
 export const VICTINI = legend({ sp: 494, lv: 70, hp: 2.9, bgm: 'vs_strong', moves: [557, 545, 94, 7],
   tele: blast(K('화염탄', 'Searing Shot'), 10, ['slash', 'near', 'bombs', 'target']),
   sig: { use: [WSIG.searing], at: SIG_AT1 },
-  revive: rise({ aura: '#ff9a3a', form: K('승리의 V', 'Victory V'), name: K('V제너레이트', 'V-create'), type: 10, pats: ['frame', 'diamond', 'checker', 'far|ring'], use: [WSIG.vcreate, WSIG.searing],
+  revive: rise({ aura: '#ff9a3a', form: K('승리의 V', 'Victory V'), name: K('V제너레이트', 'V-create'), type: 10, pats: ['frame', 'diamond', 'checker', 'outer'], use: [WSIG.vcreate, WSIG.searing],
     msg: K('비크티니의 귀가 V자로 타오른다! 승리의 불꽃이 사막을 덮는다!', "Victini's ears blaze in a V! Victory fire covers the desert!") }),
   say: [
     N('모래바람 너머, 작은 포켓몬이 불꽃을 튀기며 웃고 있다. 이긴 쪽에 승리를 가져다준다는 비크티니다.', 'Beyond the sandstorm, a small Pokémon laughs as it throws off sparks. It is Victini, said to bring victory to whoever it sides with.'),
@@ -183,7 +183,7 @@ export const VICTINI = legend({ sp: 494, lv: 70, hp: 2.9, bgm: 'vs_strong', move
 export const GENESECT = legend({ sp: 649, lv: 74, hp: 3.0, atk: 1.06, bgm: 'vs_strong', moves: [546, 400, 430, 85],
   tele: blast(K('러스터캐논', 'Flash Cannon'), 8, ['rows', 'cols', 'rings', 'lattice']),
   sig: { use: [WSIG.techno], at: SIG_AT1 },
-  revive: rise({ aura: '#c060ff', form: K('하이퍼 드라이브', 'Hyper Drive'), name: K('테크노버스터', 'Techno Blast'), type: 13, pats: ['rows|cols', 'quad', 'bowtie', 'far|scope'], use: [WSIG.techno, WSIG.bolt],
+  revive: rise({ aura: '#c060ff', form: K('하이퍼 드라이브', 'Hyper Drive'), name: K('테크노버스터', 'Techno Blast'), type: 13, pats: ['rows|cols', 'quad', 'bowtie', 'outer|scope'], use: [WSIG.techno, WSIG.bolt],
     msg: K('게노세크트의 등 대포가 번개 카세트를 삼켰다! 포신이 하얗게 달아오른다!', "Genesect's back cannon swallows the Shock Drive! The barrel glows white-hot!") }),
   say: [
     N('불타는 전차들 사이로, 등에 대포를 단 보라색 포켓몬이 걸어 나왔다. 3억 년 전의 몸이 전쟁의 쇳덩이로 다시 만들어졌다.', 'Out from between burning tanks walks a purple Pokémon with a cannon on its back. A body three hundred million years old, remade into a lump of war iron.'),
@@ -286,7 +286,7 @@ export const THUNDURUS = legend({ sp: 642, lv: 81, hp: 2.9, bgm: 'vs_strong', mo
 export const LANDORUS = legend({ sp: 645, lv: 77, hp: 3.0, bgm: 'vs_strong', moves: [414, 89, 157, 326],
   tele: blast(K('지진', 'Earthquake'), 4, ['pinwheel', 'near', 'blocks', 'far']),
   sig: { use: [WSIG.earthPower], at: SIG_AT1 },
-  revive: therian({ aura: '#ffc870', form: K('영물폼', 'Therian Forme'), name: K('대지의힘', 'Earth Power'), type: 4, pats: ['quad', 'checker', 'far|rings', 'slash'], use: [WSIG.earthPower, WSIG.stoneEdge],
+  revive: therian({ aura: '#ffc870', form: K('영물폼', 'Therian Forme'), name: K('대지의힘', 'Earth Power'), type: 4, pats: ['quad', 'checker', 'far', 'slash'], use: [WSIG.earthPower, WSIG.stoneEdge],
     msg: K('랜드로스가 영물의 모습으로 변했다! 모든 능력이 오르고, 진흙길이 사방에서 터져 오른다!', 'Landorus takes its Therian Forme! Every stat rises, and the mud road bursts open everywhere!') }),
   say: [
     N('끝없는 진흙길 위에 구름을 탄 포켓몬이 내려앉았다. 밭을 풍요롭게 한다는 땅의 수호자 랜드로스다.', 'A Pokémon riding a cloud settles on the endless mud road. It is Landorus, the guardian of the land who makes the fields rich.'),
