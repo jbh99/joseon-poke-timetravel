@@ -61,7 +61,7 @@ export const SP_BGM = {
   638: 'ba_dpoke1', 639: 'ba_dpoke1', 640: 'ba_dpoke1', 647: 'ba_dpoke1', 494: 'ba_dpoke1', 648: 'ba_dpoke1', 649: 'ba_dpoke1',
   641: 'ba_dpoke2', 642: 'ba_dpoke2', 645: 'ba_dpoke2',
 };
-const storm = (ko, en, type, flash, whatKo, whatEn, o = {}) => ({ kind: 'storm', name: K(ko, en), type, dmg: 0.3, turns: 3, spots: 10, flash, what: K(whatKo, whatEn), ...o });
+export const storm = (ko, en, type, flash, whatKo, whatEn, o = {}) => ({ kind: 'storm', name: K(ko, en), type, dmg: 0.3, turns: 3, spots: 10, flash, what: K(whatKo, whatEn), ...o });
 const SHEER = storm('절대영도', 'Sheer Cold', 15, '#d8f4ff', '냉기', 'freezing air', { status: 'frz', chance: 0.15 });
 const ZAP = { kind: 'pulse', name: K('전자포', 'Zap Cannon'), type: 13, dmg: 0.32 };
 const FUTURE = storm('미래예지', 'Future Sight', 14, '#f0b0ff', '염력', 'psychic force');
@@ -81,6 +81,19 @@ export const SP_SIG = {
   488: { kind: 'blades', name: K('사이코커터', 'Psycho Cut'), type: 14, dmg: 0.32, // Cresselia
     tell: (name) => [`${name}의 사이코커터! 염력의 칼날이 바닥을 가르려 한다!`, `${name}'s Psycho Cut! Blades of psychic force are about to cut the floor!`] },
 };
+
+// Arceus's sixteen plates by the type they give (1.52, dungeon.js plateFor), named as Pearl's own item list has them
+export const PLATES = {
+  10: ['불구슬플레이트', 'Flame Plate'], 11: ['물방울플레이트', 'Splash Plate'], 13: ['우뢰플레이트', 'Zap Plate'], 12: ['초록플레이트', 'Meadow Plate'],
+  15: ['고드름플레이트', 'Icicle Plate'], 1: ['주먹플레이트', 'Fist Plate'], 3: ['맹독플레이트', 'Toxic Plate'], 4: ['대지플레이트', 'Earth Plate'],
+  2: ['푸른하늘플레이트', 'Sky Plate'], 14: ['이상한플레이트', 'Mind Plate'], 6: ['비단벌레플레이트', 'Insect Plate'], 5: ['암석플레이트', 'Stone Plate'],
+  7: ['원령플레이트', 'Spooky Plate'], 16: ['용의플레이트', 'Draco Plate'], 17: ['공포플레이트', 'Dread Plate'], 8: ['강철플레이트', 'Iron Plate'],
+};
+
+// A lake guardian fought beside another (1.52: 1636's Azelf and Uxie, the Boss Tower's Mesprit and Azelf): it rises again with
+// three fifths of its first form's HP, not a fifth more than it, and lets go half as many signature moves. Two whole second
+// forms side by side were too much: a team that won 60 fights of 60 in 1.51 won 17
+export const paired = (b) => ({ ...b, revive: { ...b.revive, hp: 0.6 / b.revive.buff, sig: { ...b.revive.sig, at: [0.75, 0.35] } } });
 
 // dungeon chunk sets from PMD Blue Rescue Team (assets/pmd/tiles/<id>)
 export const T = {

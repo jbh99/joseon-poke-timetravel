@@ -5,7 +5,7 @@
 // great ones come alone, 15% stronger in HP and attack, and Arceus, 15% stronger too, waits at the top. Nothing in the
 // tower can be caught. Between floors the team is restored (Dungeon.restoreTeam), and a later visit may start above
 // the highest floor cleared (S.flags.towerTop, scenes.js WorldMap).
-import { K, T } from './content_k.js';
+import { K, T, paired } from './content_k.js';
 import { S } from './game.js';
 import { ARCEUS } from './content_modern.js';
 
@@ -31,9 +31,9 @@ export function addTower(era, bossOf) {
     pair(bossOf(146), bossOf(245), T.volcano, 'rgba(255,150,90,0.08)', [
       narr('2층. 불길과 북풍이 맞부딪친다! 파이어의 불꽃을 스이쿤의 물결이 감싸 안았다.', 'Floor 2. Fire meets the north wind! Suicune\'s waters wrap around Moltres\'s flames.'),
       tip('불은 물이 지켜 주고, 물은 불이 지켜 줘. 전기 기술은 둘 다에게 잘 들어!', 'Water guards the fire and fire guards the water. Electric moves hit them both hard!')]),
-    pair(bossOf(481), bossOf(482), T.crystal, 'rgba(255,150,220,0.08)', [
+    pair(paired(bossOf(481)), paired(bossOf(482)), T.crystal, 'rgba(255,150,220,0.08)', [
       narr('3층. 잔잔한 호수 같은 방에 마음과 의지가 소용돌이친다. 엠라이트와 아그놈이 나란히 떠올랐다!', 'Floor 3. Emotion and willpower swirl in a room as still as a lake. Mesprit and Azelf rise side by side!'),
-      tip('둘 다 에스퍼 타입이야. 악이나 고스트 기술을 노리자!', 'Both are Psychic types. Go for Dark or Ghost moves!')]),
+      tip('둘 다 에스퍼 타입이야. 악이나 고스트 기술을 노리자! 쓰러져도 한 번씩 더 일어설 거야!', 'Both are Psychic types. Go for Dark or Ghost moves! Even beaten, each will rise once more!')]),
     pair(LATIAS, LATIOS, T.field, 'rgba(160,200,255,0.10)', [
       narr('4층. 바람을 가르는 소리와 함께 붉고 푸른 두 날개가 내려왔다. 라티아스와 라티오스 남매다!', 'Floor 4. With a rush of wind, two wings, red and blue, sweep down. It\'s the siblings Latias and Latios!'),
       tip('드래곤과 에스퍼 타입! 얼음, 드래곤, 악 기술이 잘 들어!', 'Dragon and Psychic types! Ice, Dragon and Dark moves work well!')]),

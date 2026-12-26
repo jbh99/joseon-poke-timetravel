@@ -160,7 +160,7 @@ export class Mon {
     this.status = o.status || null;
     this.fleet = o.fleet || 0; // its place (1-3) in the naval formation the player fixed (quests.js formation), 0 for none
     this.stages = {};
-    this.typeOverride = null; // Arceus plates
+    this.typeOverride = null; // Arceus's plates, a Primal Reversion, Zen Mode
     this.slowT = 0; // Regigigas' Slow Start
   }
   get data() { return DEX.species[this.sp]; }
@@ -261,7 +261,25 @@ export class Mon {
   }
 }
 
-// Resolve one move use. Returns {dmg, eff, crit, miss, text[], status, statChange, heal, drain}.
+// a move's type as its user has it: Judgment (449) takes that of the plate it holds; the plain attack has none (-1)
+export const moveType = (att, id) => (id === 'basic' ? -1 : id === 449 && att.typeOverride ? att.typeOverride[0] : DEX.moves[id].type);
+// How well a move does on its target: the type chart, as some fights bend it. useMove multiplies by it and whoever picks
+// a move by itself goes by it (dungeon.js pickSkill, which up to 1.51 read the bare chart).
+// - delta, Delta Stream (1.49, the user's word: Rayquaza's last form): what is super effective on the Flying type is not, on it
+// - noWeak (1.52, the user's word: boss Arceus under a plate): nothing is super effective on it
+// - overpower (1.52, the user's word: boss Arceus): what it uses is super effective on anyone, whatever the chart says, but
+//   the moves it leaves out (overpower.but: Extreme Speed, which goes by the chart)
+export function moveEff(att, def, id) {
+  const t = moveType(att, id);
+  let eff = t < 0 ? 1 : typeMult(t, def.types);
+  if (def.delta && t >= 0 && def.types.includes(2) && (CHART[t]?.[2] ?? 1) > 1) eff /= CHART[t][2];
+  if (def.noWeak) eff = Math.min(eff, 1);
+  return overpowers(att, id) ? Math.max(eff, 2) : eff;
+}
+const overpowers = (att, id) => !!att.overpower && !att.overpower.but.includes(id);
+
+// Resolve one move use. Returns {dmg, eff, crit, miss, text[], status, statChange, heal, drain}; over: super effective by
+// its user's own rule (overpower), hush: it would have been, on a target that lets no weakness through (noWeak).
 // sure: no accuracy roll (the team's moves and plain attacks, each on a foe within its reach: Dungeon.useSkill, attack)
 export function useMove(att, def, moveId, sure = false) {
   const mv = moveId === 'basic' ? { name: tr('공격', 'Attack'), cat: 0, power: 30, type: -1, acc: 100, effect: 0, chance: 0 } : DEX.moves[moveId];
@@ -286,11 +304,9 @@ export function useMove(att, def, moveId, sure = false) {
     return out;
   }
   if (!sure && !hits(att, def, mv)) { out.miss = true; return out; }
-  const mtype = moveId === 449 && att.typeOverride ? att.typeOverride[0] : mv.type; // Judgment follows the held plate
-  let eff = mtype < 0 ? 1 : typeMult(mtype, def.types);
-  // Delta Stream (1.49, the user's word: Rayquaza's last form): what is super effective on the Flying type is not, on it
-  if (def.delta && mtype >= 0 && def.types.includes(2) && (CHART[mtype]?.[2] ?? 1) > 1) eff /= CHART[mtype][2];
-  out.eff = eff;
+  const mtype = moveType(att, moveId), eff = moveEff(att, def, moveId);
+  out.eff = eff; out.over = overpowers(att, moveId);
+  out.hush = !!def.noWeak && mtype >= 0 && typeMult(mtype, def.types) > 1;
   if (eff === 0) { out.dmg = 0; return out; }
   let dmg;
   if (mv.power <= 1) dmg = mv.effect === HALF_HP ? Math.max(1, Math.floor(def.hp / 2)) : att.lv; // (from 1.34 only Super Fang: initData)

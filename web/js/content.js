@@ -2,7 +2,7 @@
 // The Joseon-era chapters (1392-1945) live here; earlier eras are in content_ancient.js, the war in content_war.js.
 // NPC species ids come from the ROM's national dex; names are read from dex.json at runtime.
 
-import { K, EN_EXTRA, CELEBI, RIFT_CELEBI, T, SIG, SIG_AT1, SIG_AT2, SACRED_LEAVE } from './content_k.js';
+import { K, EN_EXTRA, CELEBI, RIFT_CELEBI, T, SIG, SIG_AT1, SIG_AT2, SACRED_LEAVE, storm, paired } from './content_k.js';
 import { ANCIENT, ANCIENT_QITEMS } from './content_ancient.js';
 import { WAR, WAR_QITEMS, FACTIONS, FACTION_TALK, FACTION_PICK } from './content_war.js';
 import { ERA_1905, ERA_YALTA, ERA_POTSDAM, ERA_1979, ERA_1988, ERA_1997, MODERN_QITEMS, addPostWar, addSkyLine, addFinale, spyLog } from './content_modern.js';
@@ -69,18 +69,64 @@ export const QITEMS = {
   herb: { name: K('약초', 'Herb'), desc: K('궁궐 공사로 다친 일꾼들에게 달여 줄 북악산 약초.', 'A medicinal herb from Mt. Bugak, to brew for the workers hurt building the palace.') },
 };
 
+// Second forms (1.52, the user's word) for the lake guardians, Gardevoir and Metagross: each rises once more with every
+// stat and its HP a fifth over its first form's (buff, as the Forces of Nature's Therian Forme: content_wkit.js), and its
+// blasts, signature moves and the cap on its ordinary hits a fifth harder with them. Made to be hard to dodge: a blast
+// every other turn, two shapes at once with one of them on the team itself (its ground marked half the time), and at four
+// marks of its HP a signature move, one of them a blow no one can step away from. Its stronger moves are for the fight:
+// whoever joins comes with the first form's (joinMoves).
+const UP2 = 1.2, UP2_AT = [0.88, 0.64, 0.4, 0.18];
+const second = (o) => ({ hp: 1, atk: 1, buff: UP2, ...o, sig: { use: o.use, at: UP2_AT } });
+// a volley that follows its target and cannot miss, let go from where the boss stands (shot; dungeon.js sigStart 'chase').
+// Swift is after the whole team at once (all), as it hits every foe in the games
+const SWIFT = { kind: 'chase', shot: true, all: true, name: K('스피드스타', 'Swift'), type: 0, dmg: 0.14, flash: '#ffe87a',
+  tell: (name) => [`${name}의 스피드스타! 별 모양의 빛이 모두를 쫓아간다! 피할 수 없다!`, `${name}'s Swift! Star-shaped rays chase everyone! There is no dodging them!`] };
+// Uxie wipes the memory of whoever meets its eyes: half of where this strikes is never shown
+const ERASED = { kind: 'hidden', name: K('지워진 기억', 'Erased Memory'), type: 14, dmg: 0.16, turns: 4, share: 0.24, seen: 0.5, flash: '#ffe07a', what: K('염력', 'psychic force') };
+const YAWN = { kind: 'void', name: K('하품', 'Yawn'), type: 0, dmg: 0.14,
+  tell: (name) => [`${name}의 하품! 발밑으로 졸음이 번진다! 걸리면 잠들어 버린다!`, `${name}'s Yawn! Drowsiness spreads underfoot! Caught in it, you fall asleep!`] };
+// whoever harms Azelf loses the will to move
+const BROKEN = storm('꺾인 의지', 'Broken Will', 14, '#8ac0ff', '염력', 'psychic force', { dmg: 0.36, spots: 12, status: 'par', chance: 0.4 });
+const GRIEF = { kind: 'pulse', name: K('슬픔의 파동', 'Wave of Grief'), type: 14, dmg: 0.4,
+  tell: (name) => [`${name}의 슬픔의 파동! 여덟 방향으로 울음이 번져 나간다!`, `${name}'s Wave of Grief! Its weeping spreads out in eight directions!`] };
+const FORESEEN = storm('미래예지', 'Future Sight', 14, '#f0b0ff', '염력', 'psychic force', { dmg: 0.36, spots: 14 });
+
 // The lake guardians. Up to 1.43 each kept a lair of its own (Azelf the Right Naval Base of 1592, Uxie the Kyujanggak of
 // 1794, Mesprit Tapgol Park in 1919); since 1.44 they are the last quest of 1636 (LAKE_QUEST below), Azelf and Uxie at
 // once and Mesprit after them. These are the three as they fight anywhere else (the Boss Tower, a return as a missed
 // legend: quests.js legendBosses takes a quest's legend by its `base`).
-const AZELF = { sp: 482, lv: 23, lvUp: 3, hp: 1.8, atk: 0.85, bgm: 'ba_secret1', moves: [93, 326],
+const AZELF = { sp: 482, lv: 23, lvUp: 3, hp: 1.8, atk: 0.85, bgm: 'ba_secret1', moves: [93, 326], joinMoves: [93, 326],
   tele: { name: '의지의 섬광', every: 4, dmg: 0.3, pats: ['cross', 'slash', 'target'], type: 14 },
+  revive: second({ cap: 0.45, together: true, aura: '#6ab0ff', moves: [94, 387, 126, 247], use: [SWIFT, BROKEN],
+    msg: K('아그놈이 쓰러지지 않는다! 꺾이지 않는 의지가 온몸을 감싼다!', 'Azelf will not fall! An unbending will wraps its whole body!'),
+    line: [{ who: 482, name: K('아그놈', 'Azelf'), text: K('…아직 꺾이지 않았다. 의지는 쓰러진 자리에서 다시 시작된다!', '...Not broken yet. Will begins again right where it fell!') }],
+    tele: [
+      { name: K('불굴의 섬광', 'Indomitable Flash'), every: 2, dmg: 0.36, stagger: 1, first: 2, pats: ['cross|target', 'slash|target', 'x|scope', 'pinwheel|target', 'rows|cross'], type: 14 },
+      { at: 0.5, name: K('뒀다쓰기', 'Last Resort'), every: 2, dmg: 0.43, stagger: 1, pats: ['star|target', 'checker|cross', 'slash|scope', 'cols|x', 'rings|target'], type: 0,
+        msg: K('아그놈이 마지막 힘까지 끌어올렸다! 공격이 더욱 거세진다!', 'Azelf calls up the last of its strength! Its attacks grow fiercer still!') },
+    ] }),
   join: '아그놈이 너희의 의지에 끌린 듯 곁으로 다가왔다. 함께 가고 싶어 한다!' };
-const UXIE = { sp: 480, lv: 30, lvUp: 3, hp: 1.8, atk: 0.85, bgm: 'ba_secret1', moves: [326, 93, 248],
+const UXIE = { sp: 480, lv: 30, lvUp: 3, hp: 1.8, atk: 0.85, bgm: 'ba_secret1', moves: [326, 93, 248], joinMoves: [326, 93, 248],
   tele: { name: '지식의 봉인', every: 4, dmg: 0.3, pats: ['cone', 'blocks', 'near', 'cols'], type: 14 },
+  revive: second({ cap: 0.45, together: true, aura: '#ffe070', moves: [94, 247, 85, 412], use: [ERASED, SWIFT, YAWN],
+    msg: K('유크시가 쓰러지지 않는다! 감고 있던 두 눈을 천천히 뜬다!', 'Uxie will not fall! Slowly it opens the eyes it had kept shut!'),
+    line: [{ who: 480, name: K('유크시', 'Uxie'), text: K('…이 눈만은 뜨지 않으려 했다. 마주 본 자는 기억을 잃는다.', '...I had meant to keep these eyes shut. Whoever meets them loses their memory.') }],
+    tele: [
+      { name: K('열린 눈', 'Opened Eyes'), every: 2, dmg: 0.36, stagger: 1, first: 2, pats: ['blocks|target', 'cols|target', 'lattice', 'rings|target', 'frame|scope'], type: 14 },
+      { at: 0.5, name: K('기억의 소멸', 'Fading Memories'), every: 2, dmg: 0.43, stagger: 1, pats: ['checker|target', 'cols|rings', 'lattice|frame', 'blocks|cross', 'random|target'], type: 14,
+        msg: K('유크시의 눈이 번뜩인다! 기억이 흐려지며 공격이 더욱 거세진다!', 'Uxie\'s eyes flash! Memories blur and its attacks grow fiercer still!') },
+    ] }),
   join: '유크시가 눈을 감은 채 조용히 곁에 내려앉았다. 함께 배우고 싶은 듯하다!' };
-const MESPRIT = { sp: 481, lv: 40, lvUp: 3, hp: 1.8, atk: 0.85, bgm: 'ba_secret1', moves: [326, 94, 248],
+const MESPRIT = { sp: 481, lv: 40, lvUp: 3, hp: 1.8, atk: 0.85, bgm: 'ba_secret1', moves: [326, 94, 248], joinMoves: [326, 94, 248],
   tele: { name: '감정의 파동', every: 4, dmg: 0.32, pats: ['bombs', 'target', 'bowtie', 'checker'], type: 14 },
+  revive: second({ cap: 0.45, together: true, aura: '#ff8ac0', moves: [94, 58, 85, 247], use: [GRIEF, SWIFT, FORESEEN],
+    msg: K('엠라이트가 쓰러지지 않는다! 모두의 마음이 한꺼번에 흘러넘친다!', 'Mesprit will not fall! Everyone\'s feelings overflow all at once!'),
+    line: [{ who: 481, name: K('엠라이트', 'Mesprit'), text: K('…멈출 수가 없어. 기쁨도 슬픔도 한꺼번에 넘쳐흘러!', '...I can\'t hold it back. Joy and sorrow are spilling over together!') }],
+    tele: [
+      { name: K('감정의 폭풍', 'Storm of Emotion'), every: 2, dmg: 0.38, stagger: 1, first: 2, pats: ['bombs|target', 'checker|target', 'ring|scope', 'x|target', 'stripes'], type: 14 },
+      { at: 0.5, name: K('넘치는 마음', 'Overflowing Heart'), every: 2, dmg: 0.46, stagger: 1, pats: ['bombs|scope', 'star|target', 'checker|cross', 'rings|rows', 'random|target'], type: 14,
+        msg: K('엠라이트의 마음이 폭풍이 되어 휘몰아친다! 공격이 더욱 거세진다!', 'Mesprit\'s feelings whirl up into a storm! Its attacks grow fiercer still!') },
+    ] }),
   join: '엠라이트가 웃으며 주위를 맴돈다. 너희와 함께 있고 싶은 것 같다!' };
 // 1636's last quest (1.44, the user's design): on the frozen ferry below the fortress the court's quarrel has taken
 // shape, will (fight to the end: Kim Sang-heon) against knowledge (yield and let the people live: Choe Myeong-gil).
@@ -94,21 +140,21 @@ const LAKE_QUEST = { name: K('얼어붙은 송파 나루', 'The Frozen Songpa Fe
     { wild: true },
     { name: K('의지와 지식', 'Will and Knowledge'), flag: 'lake_pair', tiles: T.fortsnow, tint: 'rgba(150,190,255,0.10)',
       bosses: [
-        { ...AZELF, base: AZELF, lv: 46, lvMin: 40, buff: LAKE_DOWN,
+        { ...paired(AZELF), base: AZELF, lv: 46, lvMin: 40, buff: LAKE_DOWN,
           after: [{ who: 482, name: K('아그놈', 'Azelf'), text: K('…꺾이지 않는 것만이 의지는 아니구나. 살아남아 다시 일어서는 것도 의지다.', '...So will is not only refusing to bend. Living on to stand up again is will, too.') }] },
-        { ...UXIE, base: UXIE, lv: 46, lvMin: 40, buff: LAKE_DOWN,
+        { ...paired(UXIE), base: UXIE, lv: 46, lvMin: 40, buff: LAKE_DOWN,
           after: [{ who: 480, name: K('유크시', 'Uxie'), text: K('…아는 것만으로는 겨울을 넘길 수 없지. 버티려는 마음이 있어야 지혜도 쓸모가 있다.', '...Knowing is not enough to see a winter through. Wisdom is of use only to a heart that means to endure.') }] }],
       say: [
         { who: 'narr', text: K('얼어붙은 나루 위에 두 개의 빛이 맞서 있다. 성 안의 다툼이 그대로 모습을 얻은 듯하다.', 'Two lights face each other over the frozen ferry, as if the quarrel inside the fortress had taken shape.') },
         { who: 482, name: K('아그놈', 'Azelf'), text: K('…끝까지 싸워야 한다. 무릎을 꿇으면 나라의 뜻이 꺾인다!', '...We must fight to the end. Kneel, and the will of the land is broken!') },
         { who: 480, name: K('유크시', 'Uxie'), text: K('…성 안의 쌀은 바닥났다. 살아남아야 다시 일어설 수 있다는 것을 어찌 모르는가.', '...The rice in the fortress is gone. How can you not see that only the living can stand up again?') },
-        { who: 'partner', text: K('둘 다 나라를 위하는 마음이야! 아그놈과 유크시를 함께 진정시키자!', 'Both of them mean well for the land! Let\'s calm Azelf and Uxie together!') }] },
+        { who: 'partner', text: K('둘 다 나라를 위하는 마음이야! 쓰러져도 더 강해져서 한 번 더 일어설 거야. 아그놈과 유크시를 함께 진정시키자!', 'Both of them mean well for the land! Even beaten, each will rise once more, stronger. Let\'s calm Azelf and Uxie together!') }] },
     { name: K('삼전도의 눈물', 'Tears at Samjeondo'), tiles: T.snow, tint: 'rgba(255,150,200,0.08)',
       boss: { ...MESPRIT, base: MESPRIT, lv: 48, lvMin: 42, hp: MESPRIT.hp * MESPRIT_HP,
         say: [
           { who: 'narr', text: K('1637년 1월 30일. 임금이 성문을 나서 삼전도로 향했다. 얼어붙은 강 위로 사람들의 울음이 번져 갔다.', 'January 30, 1637. The king left the fortress gate for Samjeondo. Over the frozen river the weeping of the people spread.') },
           { who: 481, name: K('엠라이트', 'Mesprit'), text: K('분함, 부끄러움, 끌려가는 이들의 슬픔… 이 겨울의 마음이 전부 나에게 흘러들어 와. 너무 아파!', 'Anger, shame, the grief of those being led away... All the feeling of this winter is pouring into me. It hurts so much!') },
-          { who: 'partner', text: K('감정의 신 엠라이트야! 슬픔에 삼켜지지 않게 우리가 곁에 있어 주자!', 'It\'s Mesprit, the being of emotion! Let\'s stay by its side so the grief doesn\'t swallow it!') }],
+          { who: 'partner', text: K('감정의 신 엠라이트야! 쓰러져도 더 강해져서 한 번 더 일어설 거야. 슬픔에 삼켜지지 않게 우리가 곁에 있어 주자!', 'It\'s Mesprit, the being of emotion! Even beaten it will rise once more, stronger. Let\'s stay by its side so the grief doesn\'t swallow it!') }],
         after: [{ who: 481, name: K('엠라이트', 'Mesprit'), text: K('…슬픔은 사라지지 않아. 하지만 함께 울어 주는 이가 있으면 다시 걸을 수 있구나. 이 겨울을 잊지 말아 줘.', '...Grief does not go away. But with someone to weep beside you, you can walk again. Please do not forget this winter.') }] } },
   ] };
 // Lugia (1.44): at Daewangam Rock of 676 up to 1.43, which the user found far too early. It keeps the Right Naval Base
@@ -932,18 +978,44 @@ const J = (y) => JOSEON.find((e) => e.year === y);
 }
 { // 1866: Gardevoir guards the royal archive the French came to loot
   const d = J(1866).dungeons.jeongjok;
-  d.boss = { sp: 282, lv: 35, lvMin: 30, lvUp: 3, hp: 2.2, atk: 0.9, cap: 0.3, bgm: 'ba_secret1', moves: [94, 247, 85, 95],
+  // its second form (1.52): Mega Gardevoir, whose stats stand a fifth over Gardevoir's in the main games too (no sprite
+  // exists for it here: aura + name, as for Mega Rayquaza). It is said to open a small black hole to protect its Trainer
+  const LEAF = { kind: 'chase', shot: true, name: K('메지컬리프', 'Magical Leaf'), type: 12, dmg: 0.26, flash: '#a8f080',
+    tell: (name, who) => [`${name}의 메지컬리프! 잎사귀가 가장 멀리 있는 ${who}을(를) 쫓아간다! 피할 수 없다!`, `${name}'s Magical Leaf! Its leaves chase ${who}, the farthest away! There is no dodging them!`] };
+  const HOLE = { kind: 'void', name: K('블랙홀', 'Black Hole'), type: 7, dmg: 0.42, awake: true,
+    tell: (name) => [`${name}의 블랙홀! 발밑에 검은 구멍이 열린다! 빨려들기 전에 벗어나라!`, `${name}'s Black Hole! Black holes open underfoot! Get away before they pull you in!`] };
+  d.boss = { sp: 282, lv: 35, lvMin: 30, lvUp: 3, hp: 2.2, atk: 0.9, cap: 0.3, bgm: 'ba_secret1', moves: [94, 247, 85, 95], joinMoves: [94, 247, 85, 95],
     tele: { name: K('미래예지', 'Future Sight'), every: 3, dmg: 0.32, stagger: 1, pats: ['far', 'target', 'frame', 'diamond'], type: 14 },
+    revive: second({ cap: 0.36, form: K('메가', 'Mega'), aura: '#a8ffd8', moves: [94, 411, 85, 247], use: [LEAF, FORESEEN, HOLE],
+      msg: K('가디안이 쓰러지지 않는다! 지키려는 마음이 빛이 되어 메가진화했다!', 'Gardevoir will not fall! Its wish to protect turns to light, and it Mega Evolves!'),
+      line: [{ who: 282, name: K('가디안', 'Gardevoir'), text: K('…물러설 수 없어요. 지키고 싶은 것이 있는 한, 몇 번이고 일어나겠어요!', '...I cannot back down. As long as there is something I want to protect, I will rise again and again!') }],
+      tele: [
+        { name: K('사이코키네시스', 'Psychic'), every: 2, dmg: 0.38, stagger: 1, first: 2, pats: ['x|target', 'frame|target', 'rings|target', 'checker', 'cols|cross'], type: 14 },
+        { at: 0.5, name: K('사이코쇼크', 'Psyshock'), every: 2, dmg: 0.46, stagger: 1, pats: ['checker|target', 'star|target', 'rings|scope', 'lattice', 'rows|x'], type: 14,
+          msg: K('메가가디안이 사이코 파워를 모두 끌어모은다! 공격이 더욱 거세진다!', 'Mega Gardevoir gathers all its psychic power! Its attacks grow fiercer still!') },
+      ] }),
     say: [
       { who: 282, name: K('가디안', 'Gardevoir'), text: K('…이 산성의 사고에는 왕실의 기록이 잠들어 있어요. 누구도 함부로 가져가게 두지 않겠어요.', '...The royal records sleep in this fortress\'s archive. I will let no one carry them off.') },
-      { who: 'partner', text: K('가디안은 앞날을 내다봐! 붉은 칸이 나타나면 미리 피하자!', 'Gardevoir can see the future! When red tiles appear, get out of the way early!') }],
+      { who: 'partner', text: K('가디안은 앞날을 내다봐! 쓰러져도 메가진화해서 더 강하게 일어설 거야. 붉은 칸이 나타나면 미리 피하자!', 'Gardevoir can see the future! Even beaten it will Mega Evolve and rise again, stronger. When red tiles appear, get out of the way early!') }],
     after: [{ who: 282, name: K('가디안', 'Gardevoir'), text: K('…당신들의 마음이 보여요. 기록을 지키러 왔군요. 함께 가겠어요.', '...I can see your hearts. You came to protect the records. I will go with you.') }],
     join: K('가디안이 조용히 손을 내밀었다. 함께 가고 싶어 한다!', 'Gardevoir quietly holds out a hand. It wants to come along!') };
 }
 { // 1887: Metagross, a steel brain overheating in the new power plant; Electivire waits halfway
   const d = J(1887).dungeons.plant;
   d.mid = { ...d.boss, floor: 2 };
-  d.boss = { sp: 376, lv: 44, lvMin: 38, lvUp: 4, hp: 2.1, atk: 0.9, cap: 0.35, bgm: 'ba_chanp', moves: [309, 428, 418, 89], // 600-class tier (dungeon.js bossTier) scales these
+  // its second form (1.52): Mega Metagross (aura + name, like Gardevoir's above): Hyper Beam turns while its fists go on falling
+  const BULLET = { kind: 'chase', name: K('불릿펀치', 'Bullet Punch'), type: 8, dmg: 0.25,
+    tell: (name, who) => [`${name}의 불릿펀치! 총알처럼 가장 멀리 있는 ${who}에게 날아든다! 피할 수 없다!`, `${name}'s Bullet Punch! It flies like a bullet at ${who}, the farthest away! There is no dodging it!`] };
+  const FISTS = storm('코멧펀치', 'Meteor Mash', 8, '#c0d8ff', '강철 주먹', 'steel fists', { dmg: 0.36, spots: 12 });
+  d.boss = { sp: 376, lv: 44, lvMin: 38, lvUp: 4, hp: 2.1, atk: 0.9, cap: 0.35, bgm: 'ba_chanp', moves: [309, 428, 418, 89], joinMoves: [309, 428, 418, 89], // 600-class tier (dungeon.js bossTier) scales these
+    revive: second({ cap: 0.42, form: K('메가', 'Mega'), aura: '#8ab4ff', moves: [309, 428, 359, 89], use: [BULLET, FISTS, { ...SIG.beam, dmg: SIG.beam.dmg * UP2 }],
+      msg: K('메타그로스가 쓰러지지 않는다! 네 개의 뇌가 하나로 이어지며 메가진화했다!', 'Metagross will not fall! Its four brains link as one, and it Mega Evolves!'),
+      line: [{ who: 376, name: K('메타그로스', 'Metagross'), text: K('…재계산. 뇌 네 개, 전부 연결. 출력 120퍼센트.', '...Recalculating. All four brains linked. Output at 120 percent.') }],
+      tele: [
+        { name: K('러스터캐논', 'Flash Cannon'), every: 2, dmg: 0.44, stagger: 1, first: 2, pats: ['cols|target', 'cross|scope', 'rows|target', 'pinwheel|ring', 'lattice'], type: 8 },
+        { at: 0.5, name: K('기가임팩트', 'Giga Impact'), every: 2, dmg: 0.5, stagger: 1, pats: ['checker|target', 'star|target', 'bombs|scope', 'rings|rows', 'slash|cols'], type: 0,
+          msg: K('메가메타그로스의 계산이 끝났다! 피할 곳을 미리 막으며 공격해 온다!', 'Mega Metagross has finished its calculations! It cuts off your ways out as it attacks!') },
+      ] }),
     tele: [
       { name: K('코멧펀치', 'Meteor Mash'), every: 3, dmg: 0.36, stagger: 1, pats: ['cols', 'bowtie', 'scope', 'target'], type: 8, first: 2 },
       { at: 0.5, name: K('사이코키네시스', 'Psychic'), every: 2, dmg: 0.4, stagger: 1, pats: ['checker', 'quad', 'bombs', 'ring', 'slash'], type: 14,
@@ -953,7 +1025,7 @@ const J = (y) => JOSEON.find((e) => e.year === y);
     say: [
       { who: 'narr', text: K('발전기의 굉음 속에서, 네 개의 다리를 가진 강철 거인이 눈을 떴다.', 'Amid the roar of the generators, a four-legged steel giant opens its eyes.') },
       { who: 376, name: K('메타그로스', 'Metagross'), text: K('철컹… 철컹… 과열… 과열… 침입자 제거.', 'Clank... clank... overheating... overheating... removing intruders.') },
-      { who: 'partner', text: K('메타그로스는 단단하고 계산이 빨라! 붉은 칸을 피하고 빈틈을 노리자!', 'Metagross is tough and calculates fast! Dodge the red tiles and hit its openings!') }],
+      { who: 'partner', text: K('메타그로스는 단단하고 계산이 빨라! 쓰러져도 메가진화해서 더 강하게 일어설 거야. 붉은 칸을 피하고 빈틈을 노리자!', 'Metagross is tough and calculates fast! Even beaten it will Mega Evolve and rise again, stronger. Dodge the red tiles and hit its openings!') }],
     after: [{ who: 376, name: K('메타그로스', 'Metagross'), text: K('…냉각 완료. 너희는 위협이 아니다. 동행을 요청한다.', '...Cooling complete. You are no threat. Requesting to accompany you.') }],
     join: K('메타그로스가 무거운 몸을 낮추었다. 함께 가고 싶어 한다!', 'Metagross lowers its heavy body. It wants to come along!') };
 }

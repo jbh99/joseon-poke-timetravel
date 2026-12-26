@@ -1,9 +1,9 @@
 // Mystery-dungeon style floors: random rooms & corridors, turn-based 8-way movement and moves.
 import { G, VW, VH, TILE, img, ready, drawSeen, input, ui, COL, say, openMenu, toast, fadeTo, clamp, randInt, choice, shuffle, touchUI, held } from './core.js';
 import { playBgm, sfx, cry, jingle } from './audio.js';
-import { S, DEX, Mon, useMove, expGain, typeMult, addItem, ITEMS, STATUS_NAME, STAT_NAME, TYPE_COLORS, recruit, ROSTER_MAX, LEGENDS, PSEUDO, mode, save, moveDesc, moveReach, dexMark, PHYS_REACH, LINE_REACH, BASIC_REACH, isArea, HEAL_MOVE, statOf, roomLeft } from './game.js';
+import { S, DEX, Mon, useMove, moveEff, moveType, expGain, typeMult, addItem, ITEMS, STATUS_NAME, STAT_NAME, TYPE_COLORS, recruit, ROSTER_MAX, LEGENDS, PSEUDO, mode, save, moveDesc, moveReach, dexMark, PHYS_REACH, LINE_REACH, BASIC_REACH, isArea, HEAL_MOVE, statOf, roomLeft } from './game.js';
 import { QITEMS, TELE_TUT, ERAS, KOREA_LAST } from './content.js';
-import { SP_SIG, SP_BGM } from './content_k.js';
+import { SP_SIG, SP_BGM, PLATES } from './content_k.js';
 import { era, mainStep, activeSides, noteKill, lines, gainExpFor, shareExp, itemMenu, partyMenu, questMenu, settingsMenu, quitItem, wanderBoss, foeLevels, crewLevel, lairDone, spyTick, midWaiting, waits } from './quests.js';
 import { drawMon, monHead, Town, PEARL, objInView } from './town.js';
 import { tr, iga } from './i18n.js';
@@ -362,6 +362,7 @@ export class Dungeon {
     const mon = foeMon(b.sp, lv, { boss: true, hpMul: (b.hp || 1.05 + curve() * 0.4) * t.hp * mode().hp, atkMul: (b.atk || 0.9) * t.atk, buff: (b.buff || 1) * (this.def.battle?.foeBuff || 1), moves: b.moves?.map((id) => ({ id })) });
     mon.slowT = b.slow || 0;
     if (b.shiny) mon.shiny = true; // the second ending's legends stand in another colour (1.46, second.js)
+    if (b.overpower) mon.overpower = b.overpower; // what it uses is super effective on anyone (Arceus, 1.52: game.js moveEff)
     const e = this.addEnt(mon, x, y, 'foe');
     e.isBoss = true; e.def = b; e.bphase = 1; e.stagger = 0; e.tele = null;
     e.slowHold = !!b.slow; // Slow Start is counted from the first blow it takes (1.46: up to 1.45 from the moment the floor was entered, so it was over before the team had walked up)
@@ -975,7 +976,8 @@ export class Dungeon {
     if (def.stagger > 0 && r.dmg > 0) { r.dmg = Math.round(r.dmg * 1.5); r.gap = true; }
     if (r.dmg > 0 && att.team === 'foe' && def.team === 'ally') r.dmg = Math.max(1, Math.round(r.dmg * mode().dmg)); // difficulty
     // a boss's ordinary hit is capped so the telegraphed blasts stay the real threat (dodging is the skill check)
-    if (att.isBoss && def.team === 'ally') r.dmg = Math.min(r.dmg, Math.ceil(D.maxhp * (att.cap ?? att.def.cap ?? 0.3)));
+    // (Arceus's, super effective on anyone, may go a share over it: overpower.cap, 1.52)
+    if (att.isBoss && def.team === 'ally') r.dmg = Math.min(r.dmg, Math.ceil(D.maxhp * (att.cap ?? att.def.cap ?? 0.3) * (r.over ? A.overpower.cap : 1)));
     // a place whose foes hit softer by its own rule (def.foeDmg: the second ending's legends a tenth, 1.47), after the
     // cap so that a capped hit is eased as well; their blasts and signature moves likewise (strike, hitNow, Roar of Time)
     if (r.dmg > 0 && att.team === 'foe' && def.team === 'ally' && this.def.foeDmg) r.dmg = Math.max(1, Math.round(r.dmg * this.def.foeDmg));
@@ -994,7 +996,7 @@ export class Dungeon {
     const before = D.hp;
     D.hp = Math.max(0, D.hp - r.dmg);
     const dealt = before - D.hp; // what the hit really took: no more than the HP that was left
-    const effTxt = r.eff === 0 ? tr('효과가 없는 것 같다…', 'It had no effect...') : r.eff >= 2 ? tr('효과가 굉장했다!', 'It\'s super effective!') : r.eff < 1 ? tr('효과가 별로인 듯하다…', 'It\'s not very effective...') : '';
+    const effTxt = r.eff === 0 ? tr('효과가 없는 것 같다…', 'It had no effect...') : r.eff >= 2 ? tr('효과가 굉장했다!', 'It\'s super effective!') : r.hush ? tr('플레이트의 힘으로 약점이 통하지 않는다!', 'The plate leaves it no weakness!') : r.eff < 1 ? tr('효과가 별로인 듯하다…', 'It\'s not very effective...') : '';
     this.step(() => {
       def.hurt = 0.3; this.pop(def, String(r.dmg), r.eff >= 2 ? '#ffd23a' : '#fff');
       sfx(r.eff >= 2 ? 'super' : r.eff < 1 ? 'weak' : 'hit');
@@ -1106,7 +1108,7 @@ export class Dungeon {
         else if (ts[0] === e && (e.mon.stages[statOf(d)] || 0) >= 2) return;
         opts.push({ k, score: 18 + Math.random() * 20 }); return;
       }
-      const eff = typeMult(d.type, ts[0].mon.types) * (e.mon.types.includes(d.type) ? 1.5 : 1);
+      const eff = moveEff(e.mon, ts[0].mon, mv.id) * (e.mon.types.includes(moveType(e.mon, mv.id)) ? 1.5 : 1);
       opts.push({ k, score: d.power * eff * (0.75 + Math.random() * 0.5) });
     });
     opts.sort((a, b) => b.score - a.score);
@@ -1454,6 +1456,9 @@ export class Dungeon {
       this.step(() => {
         a.hurt = 0.4; this.pop(a, String(d), '#ff6a4a'); sfx('hit');
         this.msg(tr(`${a.mon.name}은(는) ${t.name}에 휘말렸다! ${d} 데미지!`, `${a.mon.name} was caught in ${t.name}! ${d} damage!`), COL.red);
+        // (Arceus's are super effective on anyone like the rest of its attacks, 1.52: said once a blast. What they take is a
+        // share of max HP whatever the types, and as much as a hit that can be dodged should: it stays as it was)
+        if (e.mon.overpower && a === hits[0]) this.msg(tr('효과가 굉장했다!', 'It\'s super effective!'));
         if (sleep) this.msg(tr(`${a.mon.name}은(는) 깊은 잠에 빠졌다!`, `${a.mon.name} fell into a deep sleep!`), COL.red);
         if (status) this.msg(tr(`${a.mon.name}은(는) ${STATUS_NAME[status]} 상태가 되었다!`, `${a.mon.name} is ${STATUS_NAME[status]}!`), COL.red);
       }, 0.2);
@@ -1568,29 +1573,33 @@ export class Dungeon {
       const own = team.filter((a) => !a.army), pool = own.length ? own : team;
       if (!pool.length) return;
       // (sg.aim 'near', 1.46: Regigigas's Crush Grip closes on the nearest instead, in words of its own)
+      // (1.52: sg.shot, a volley let go from where the boss stands, Gardevoir's Magical Leaf; sg.all, after the whole team at
+      // once, the lake guardians' Swift)
       const t = pool.reduce((a, b) => ((sg.aim === 'near' ? far(b) < far(a) : far(b) > far(a)) ? b : a));
       if (sg.tell) tell(...sg.tell(m.name, t.mon.name));
       else tell(`${m.name}의 ${sg.name}! 가장 멀리 있는 ${t.mon.name}에게 날아든다! 피할 수 없다!`, `${m.name}'s ${sg.name}! It flies at ${t.mon.name}, the farthest away! There is no dodging it!`);
       this.step(() => {
-        if (!t.alive || !e.alive) return;
-        if (far(t) > 1) { const [nx, ny] = this.freeNear(t.x, t.y); if (nx !== t.x || ny !== t.y) { e.x = nx; e.y = ny; } }
+        const at = (sg.all ? pool : [t]).filter((a) => a.alive), spots = at.map((a) => a.y * W + a.x);
+        if (!at.length || !e.alive) return;
+        if (!sg.shot && far(t) > 1) { const [nx, ny] = this.freeNear(t.x, t.y); if (nx !== t.x || ny !== t.y) { e.x = nx; e.y = ny; } }
         e.face = [Math.sign(t.x - e.x), Math.sign(t.y - e.y) || 1];
-        this.shake = 0.5; this.boltsAt([t.y * W + t.x]);
-        this.hitNow(t, e, pow, sg.name, null, null, TYPE_COLORS[sg.type]);
+        this.shake = 0.5;
+        if (sg.shot) this.blast = { tiles: new Set(spots), t: 0.4, color: sg.flash }; else this.boltsAt(spots);
+        for (const a of at) this.hitNow(a, e, pow, sg.name, null, null, TYPE_COLORS[sg.type]);
       }, 0.45);
       return;
     }
     if (sg.kind === 'pulse') { // waves in all eight directions, from the ring around it outward
       blast(() => this.sigTiles(e, (add) => { for (const [dx, dy] of DIRS8) for (let i = 2; i < 16; i++) add(e.x + dx * i, e.y + dy * i); }));
-      return tell(`${m.name}의 ${sg.name}! 여덟 방향으로 파동이 퍼져 나간다!`, `${m.name}'s ${sg.name}! Waves spread out in eight directions!`);
+      return sg.tell ? tell(...sg.tell(m.name)) : tell(`${m.name}의 ${sg.name}! 여덟 방향으로 파동이 퍼져 나간다!`, `${m.name}'s ${sg.name}! Waves spread out in eight directions!`);
     }
     if (sg.kind === 'void') { // black holes open under the team and here and there; whoever stays falls asleep
       blast(() => this.escapable(allies(), () => this.sigTiles(e, (add, R) => {
         const at = allies().filter((a) => !a.army).map((a) => [a.x, a.y]);
         for (let k = 0; k < 3; k++) at.push([randInt(R.x, R.x + R.w - 1), randInt(R.y, R.y + R.h - 1)]);
         for (const [x, y] of at) for (const [ox, oy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) add(x + ox, y + oy);
-      }), beside()), { sleep: true });
-      return tell(`${m.name}의 ${sg.name}! 발밑에 검은 구멍이 열린다! 빠지면 잠들어 버린다!`, `${m.name}'s ${sg.name}! Black holes open underfoot! Fall in and you fall asleep!`);
+      }), beside()), { sleep: !sg.awake }); // (awake: Gardevoir's Black Hole hurts and no more, 1.52)
+      return sg.tell ? tell(...sg.tell(m.name)) : tell(`${m.name}의 ${sg.name}! 발밑에 검은 구멍이 열린다! 빠지면 잠들어 버린다!`, `${m.name}'s ${sg.name}! Black holes open underfoot! Fall in and you fall asleep!`);
     }
   }
   // a signature move's tiles: inside the arena (a town battle: within SIG_REACH of the boss), never the boss's own
@@ -1630,7 +1639,7 @@ export class Dungeon {
     if (run.rain) return true; // it falls by itself (updateFire)
     if (run.hidden) { // lightning out of nowhere: a share of the floor, chosen the turn before with half of it marked
       const tiles = run.next || this.hiddenTiles(e, sg);
-      this.step(() => { this.boltsAt(tiles); this.shake = 0.3; sfx('super'); }, 0.25);
+      this.step(() => { if (sg.flash) this.blast = { tiles, t: 0.35, color: sg.flash }; else this.boltsAt(tiles); this.shake = 0.3; sfx('super'); }, 0.25); // (a colour of its own: Uxie's, 1.52)
       this.strike(e, { tiles, name: sg.name, dmg: run.dmg, status: sg.status, statusChance: sg.chance });
       if (--run.left > 0) { this.hiddenNext(e, run); return true; }
       this.sigOver(e, slot);
@@ -1852,7 +1861,9 @@ export class Dungeon {
     m.hp = m.maxhp;
     if (r.def) m.defMul = (m.defMul || 1) * r.def;
     m.delta = !!r.delta; // Delta Stream (game.js useMove)
-    m.status = null; m.stages = {}; m.slowT = 0; m.typeOverride = r.types || (r.typeTo != null ? [r.typeTo] : null); // r.types: a form's two types (Zen Mode)
+    const plate = r.plate ? this.plateFor(e) : null; // Arceus's later forms (1.52)
+    m.noWeak = plate != null; // and nothing is super effective on it (game.js moveEff)
+    m.status = null; m.stages = {}; m.slowT = 0; m.typeOverride = r.types || (plate != null ? [plate] : r.typeTo != null ? [r.typeTo] : null); // r.types: a form's two types (Zen Mode)
     if (r.moves) m.moves = r.moves.map((id) => ({ id, pp: m.maxPP(id) })); // a form that fights with moves of its own
     if (r.shiny) e.shiny = m.shiny = true;
     if (r.form) Object.defineProperty(m, 'name', { configurable: true, get: () => `${m.data.name} (${r.form})` });
@@ -1863,7 +1874,19 @@ export class Dungeon {
     // (a later form with no signature move or ultimates of its own keeps the species' as well, 1.38)
     e.sig = this.sigPlan(r.sig || (!r.ult && e.grown && !e.def.sig && SP_SIG[e.def.sp] ? { use: [SP_SIG[e.def.sp]], at: [0.65, 0.3] } : null), e.def.pace, e.def.sigMore); e.hpLog = [];
     this.step(() => { this.shake = 0.9; e.reviveT = 1.2; sfx('super'); cry(m.sp); this.msg(r.msg, COL.red); if (r.bgm) playBgm(r.bgm, 0.2); }, 0.9);
+    if (plate != null) this.step(() => { sfx('buff'); this.flash = { e, t: 0.4, of: 0.4, color: TYPE_COLORS[plate] }; this.msg(tr(`${PLATES[plate][0]}을(를) 꺼내 들었다! ${DEX.types[plate]} 타입이 되고 약점이 사라졌다!`, `It takes up the ${PLATES[plate][1]}! Now ${DEX.types[plate]}-type, with no weakness!`), COL.red); }, 0.5);
     if (r.line) this.step(() => say(lines(r.line)), 0.1);
+  }
+  // The plate boss Arceus rises with (1.52, the user's word): one of the sixteen, never the one it already holds, whose
+  // type none of the team's Pokémon on the field is strong against by its own types; of those, one that shuts out none
+  // of these types either, where there is one. A team that is strong against every plate between them gets one that the
+  // fewest of its types are strong against.
+  plateFor(e) {
+    const held = e.mon.typeOverride?.[0], team = this.ents.filter((a) => a.alive && a.mon.hp > 0 && a.team === 'ally' && !a.army);
+    const own = team.flatMap((a) => a.mon.types);
+    const cost = (t) => own.reduce((n, o) => { const k = typeMult(o, [t]); return n + (k > 1 ? 100 : k === 0 ? 1 : 0); }, 0);
+    const left = Object.keys(PLATES).map(Number).filter((t) => t !== held), best = Math.min(...left.map(cost));
+    return choice(left.filter((t) => cost(t) === best));
   }
 
   // ---------------------------------------------------------------- outcomes
@@ -2297,7 +2320,7 @@ export class Dungeon {
       const len = b.len ?? 6;
       for (let i = 1; i <= len; i++) { const k = i * f * 1.2; if (k > len) break; c.fillRect(Math.round((b.from.x + b.dir[0] * k) * TILE + 9), Math.round((b.from.y + b.dir[1] * k) * TILE + 9), 6, 6); }
     }
-    if (this.flash) { const e = this.flash.e; c.strokeStyle = this.flash.color; c.lineWidth = 2; c.beginPath(); c.arc(e.vx * TILE + 12, e.vy * TILE + 10, 16 * (1 - this.flash.t / 0.2) + 4, 0, Math.PI * 2); c.stroke(); }
+    if (this.flash) { const e = this.flash.e; c.strokeStyle = this.flash.color; c.lineWidth = 2; c.beginPath(); c.arc(e.vx * TILE + 12, e.vy * TILE + 10, 16 * (1 - this.flash.t / (this.flash.of || 0.2)) + 4, 0, Math.PI * 2); c.stroke(); }
     c.restore();
     // fog (seen but not visible)
     c.fillStyle = 'rgba(5,4,10,0.55)';
@@ -2624,10 +2647,16 @@ export class Dungeon {
     // its form in brackets, or is cut, and the level always shows (1.51: a pair's plates are narrow, and the second one's
     // text ran off a PC's screen)
     const star = b.revives ? `${'★'.repeat(b.revives)} ` : '', lv = `  Lv${m.lv}`;
-    const room = w - 16 - (Array.isArray(b.teleSet) ? b.teleSet.length * 9 + 6 : 0), bare = m.name.replace(/\s*\([^()]*\)$/, '');
+    const pips = Array.isArray(b.teleSet) ? b.teleSet.length * 9 + 6 : 0, type = b.rev?.plate && m.typeOverride ? DEX.types[m.typeOverride[0]] : '', tag = type ? ui.measure(type, 8, true) + 8 : 0;
+    const room = w - 16 - pips - (tag && tag + 4), bare = m.name.replace(/\s*\([^()]*\)$/, '');
     const [name, size] = [[m.name, 9], [m.name, 8], [bare, 9], [bare, 8]].find(([t, s]) => ui.measure(star + t + lv, s, true) <= room)
       || [ui.fit(bare, room - ui.measure(star + lv, 8, true), 8, true), 8];
     ui.text(star + name + lv, bx + 8, size === 8 ? 9.5 : 9, { size, color: b.revived ? '#ffe27a' : '#ffe0d0', bold: true });
+    if (tag) { // the type of the plate it holds (Arceus, 1.52)
+      const tx = bx + w - 12 - pips - tag;
+      ui.rect(tx, 8.5, tag, 10.5, TYPE_COLORS[m.typeOverride[0]]);
+      ui.text(type, tx + tag / 2, 9.5, { size: 8, align: 'center', color: '#fff', bold: true, shadow: '#000' });
+    }
     if (Array.isArray(b.teleSet)) for (let i = 0; i < b.teleSet.length; i++) ui.rect(bx + w - 12 - (b.teleSet.length - i) * 9, 10, 6, 6, i < b.bphase ? '#ff6a4a' : '#6a4a40');
     ui.bar(bx + 8, 21, w - 16, 5, m.hp, m.maxhp);
     const roar = b.sigRun?.sg.kind === 'roar' && b.sigRun.sg, beam = b.sigRun?.tele || b.sigRun2?.tele, tele = b.tele || beam;
@@ -2637,7 +2666,7 @@ export class Dungeon {
       : roar ? [tr(`[!] ${roar.name} — 다음 턴, 모두 HP ${Math.round(roar.cut * 100)}% 감소`, `[!] ${roar.name} — next turn, everyone loses ${Math.round(roar.cut * 100)}% HP`), '#8ab4ff']
         : rain?.sg.kind === 'wave' ? [tr(`[!] ${names} — 벽의 빈틈으로! ${Math.max(1, Math.ceil(rain.left))}초`, `[!] ${names} — to the gap! ${Math.max(1, Math.ceil(rain.left))}s`), '#7cffb0']
         : rain ? [tr(`[!] ${names} — 멈추지 말고 움직여라! ${Math.max(1, Math.ceil(rain.left))}초`, `[!] ${names} — keep moving! ${Math.max(1, Math.ceil(rain.left))}s`), '#ff8a3a']
-          : hidden ? [tr(`[!] ${names} — 번개의 절반은 보이지 않는다! ${hidden.left}턴`, `[!] ${names} — half the lightning is unseen! ${hidden.left} turn(s)`), '#ffe24a']
+          : hidden ? [tr(`[!] ${names} — ${hidden.sg.what}의 절반은 보이지 않는다! ${hidden.left}턴`, `[!] ${names} — half of it is unseen! ${hidden.left} turn(s)`), '#ffe24a']
             : runs.length > 1 ? [tr(`[!] ${names} — 붉은 칸 밖으로!`, `[!] ${names} — leave the red tiles!`), '#ff5a3a']
         : b.tele && beam ? [tr(`[!] ${beam.name} + ${b.tele.name} — 붉은 칸 밖으로!`, `[!] ${beam.name} + ${b.tele.name} — leave the red tiles!`), '#ff5a3a']
           : tele ? [tr(`[!] ${tele.name} — 붉은 칸 밖으로! ${tele.turns}턴 뒤`, `[!] ${tele.name} — leave the red tiles! ${tele.turns} turn(s)`), tele.turns <= 1 ? '#ff5a3a' : '#ffb070']
