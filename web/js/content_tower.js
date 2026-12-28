@@ -48,7 +48,7 @@ export function addTower(era, bossOf) {
       tip('시간의 포효가 오면 HP를 넉넉히 채워 두자!', 'Keep your HP topped up for the Roar of Time!')]),
     one(bossOf(484), T.rift, 'rgba(255,140,210,0.10)', [
       narr('8층. 벽과 바닥이 늘어났다 줄어든다. 공간의 신 펄기아가 길을 막아선다!', 'Floor 8. The walls and floor stretch and shrink. Palkia, lord of space, blocks the way!'),
-      tip('공간절단이 싸움터를 좁혀! 가장자리에 서 있지 말자!', 'Spacial Rend closes the arena in! Don\'t stand at the edges!')]),
+      tip('공간절단이 싸움터를 좁히다가 절반을 잘라 내! 보랏빛 절반에서 바로 나오자. 들어가면 쓰러져!', 'Spacial Rend closes the arena in, then cuts half of it away! Get out of the violet half at once. Step in there and you faint!')]),
     one(bossOf(487), T.rift, 'rgba(70,0,90,0.22)', [
       narr('9층. 위와 아래가 뒤집혔다! 반전세계의 주인 기라티나가 그림자 속에서 솟아오른다!', 'Floor 9. Up and down turn over! Giratina, master of the Distortion World, rises from the shadows!'),
       tip('여러 가지 기술이 번갈아 날아와. 바닥의 붉은 칸을 잘 보자!', 'Its attacks keep changing. Watch the red tiles on the floor!')]),

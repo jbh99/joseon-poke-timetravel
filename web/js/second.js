@@ -77,7 +77,7 @@ export const SECOND = [
   Q('k1945c', 'rift', [['rift', 484]],
     '1945년 8월 15일. 광복의 날이 달력에서 사라지려 한다. 빛깔이 다른 {n}이(가) 그날로 가는 길을 끊고 있다!',
     'August 15, 1945. The day of liberation is about to vanish from the calendar. {n}, in a colour not its own, is cutting the road to that day!',
-    '공간절단이 싸움터를 좁혀! 가장자리에 서 있지 말자!', 'Spacial Rend closes the arena in! Don\'t stand at the edges!'),
+    '공간절단이 싸움터를 좁히다가 절반을 잘라 내! 보랏빛 절반에서 바로 나오자. 들어가면 쓰러져!', 'Spacial Rend closes the arena in, then cuts half of it away! Get out of the violet half at once. Step in there and you faint!'),
   Q('k1950', 'seoul1950', [['seoul1950', null]],
     '1950년, 서울. 전쟁이 남긴 아픔이 없었던 일로 덮이려 한다. 빛깔이 다른 {n}이(가) 폐허를 뒤흔든다!',
     '1950, Seoul. The pain the war left is about to be covered over as something that never happened. {n}, in a colour not its own, shakes the ruins!',

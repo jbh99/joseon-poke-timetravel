@@ -130,8 +130,8 @@ export const NET = {
     const ok = m.kind === 'move' ? Array.isArray(m.arg) && m.arg.length === 2 && m.arg.every((d) => d === -1 || d === 0 || d === 1) : m.kind === 'move-skill' ? [0, 1, 2, 3].includes(m.arg) : ['basic', 'wait'].includes(m.kind);
     // (nor once the run has ended, over its last words: Dungeon.enter starts every run with none waiting)
     if (!ok || typeof G.scene?.resumeTurn !== 'function' || G.scene.done) return;
-    if (m.rep === true && had && !had.rep) { if (had.kind === 'move') had.arg = m.arg; return; }
-    this.cmds[slot] = { kind: m.kind, arg: m.arg, rep: m.rep === true, at: performance.now() };
+    if (m.rep === true && had && !had.rep) { if (had.kind === 'move' && String(had.arg) !== String(m.arg)) { had.arg = m.arg; had.on = true; } return; }
+    this.cmds[slot] = { kind: m.kind, arg: m.arg, rep: m.rep === true, on: m.on === true, at: performance.now() }; // (on: a direction turned while one was held, 1.53)
   },
   // each guest's own moves, by party slot, as the dungeon named them this frame (null anywhere else): told when they change
   moveLists(by) {

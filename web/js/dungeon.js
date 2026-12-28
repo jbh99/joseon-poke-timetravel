@@ -80,6 +80,14 @@ const WALL = [[1, 0], [0, 1], [-1, 0], [0, -1]], WALL_STEP = 0.28;
 const bossFoe = (e) => !!e.isBoss && e.team === 'foe';
 // how far a move of this category (0 physical, 1 special, 2 status) reaches from this fighter (a plain attack as far as
 // a physical move); without a category, its longest
+// a later form's chasing move (chaseMoves) in the boss's ordinary turns: this often, and whenever nobody stands in its
+// lines (1.53). There is no stepping away from it, so it takes no more than a signature move of its kind does (a quarter of max
+// HP); up to 1.52 the form's cap held for it too, 40%, which was never seen as it was never picked
+const CHASE_ODDS = 1 / 3, CHASE_CAP = 0.25;
+// Spacial Rend (1.53, the user's word): how much of the arena each one tears off, at the sides and at top and bottom (20x11
+// at first, 12x7 after the fourth; up to 1.52 two of them, 16x7), and the halves it cuts away in turn after that (rendHalf)
+const RINGS = [[1, 1], [1, 1], [1, 0], [1, 0]], HALVES = [[-1, 0], [0, -1], [1, 0], [0, 1]];
+const SIDE_KO = ['왼쪽', '위쪽', '오른쪽', '아래쪽'], SIDE_EN = ['left', 'upper', 'right', 'lower'];
 const reachOf = (e, cat = 1) => (bossFoe(e) ? (cat === 0 ? BOSS_PHYS : BOSS_REACH) : cat === 0 ? PHYS_REACH : LINE_REACH);
 // and a plain attack
 const basicReach = (e) => (bossFoe(e) ? BOSS_BASIC : BASIC_REACH);
@@ -266,7 +274,7 @@ export class Dungeon {
     const order = rooms.map((r, i) => i).sort((a, b) => rooms[a].x - rooms[b].x);
     for (let i = 0; i + 1 < order.length; i++) carve(...ctr(rooms[order[i]]), ...ctr(rooms[order[i + 1]]));
     for (let k = 0; k < 2 && rooms.length > 3; k++) { const a = choice(rooms), b = choice(rooms); if (a !== b) carve(...ctr(a), ...ctr(b)); }
-    this.grid = grid; this.roomOf = roomOf; this.rooms = rooms;
+    this.grid = grid; this.roomOf = roomOf; this.rooms = rooms; this.hall = this.arena && { ...rooms[0] }; // (the arena as it was before Spacial Rend tore at it)
     // decorative ponds in the rock next to rooms (impassable like walls); PMD chunk sets draw the shorelines
     this.pond = new Set();
     if (!this.arena && !lay && !this.def.water) {
@@ -284,7 +292,7 @@ export class Dungeon {
     this.seen = Array.from({ length: H }, () => new Array(W).fill(false));
     this.vis = Array.from({ length: H }, () => new Array(W).fill(false));
     this.visWas = null;
-    this.ents = []; this.items = []; this.area = null; this.stairs = null; this.pendingStairs = false; this.calling = null; this.boss = null; this.bosses = []; this.altar = null; this.lit = false; this.stageDone = false; this.rent = null; this.bossIntro = false;
+    this.ents = []; this.items = []; this.area = null; this.stairs = null; this.pendingStairs = false; this.calling = null; this.boss = null; this.bosses = []; this.altar = null; this.lit = false; this.stageDone = false; this.rent = null; this.cut = this.cutView = this.slashFx = this.ringFx = null; this.bossIntro = false;
     this.flames = new Map(); this.drops = []; this.bolts = []; // Blue Flare's flames, Fusion Flare's falling fire, lightning on show
     // allies
     const startRoom = this.bossFloor || lay ? rooms[0] : choice(rooms);
@@ -459,8 +467,21 @@ export class Dungeon {
     return e;
   }
   freeNear(x, y) {
-    for (const [dx, dy] of shuffle(DIRS8.slice())) { const nx = x + dx, ny = y + dy; if (this.walk(nx, ny) && !this.entAt(nx, ny)) return [nx, ny]; }
-    return [x, y];
+    const free = shuffle(DIRS8.slice()).map(([dx, dy]) => [x + dx, y + dy]).filter(([a, b]) => this.walk(a, b) && !this.entAt(a, b) && !this.gone(a, b));
+    return free.find(([a, b]) => !this.cut?.tiles.has(b * W + a)) || free[0] || [x, y]; // (not in a half about to be cut away either, where there is room outside it)
+  }
+  // where one of the team comes to stand by another (1.53): beside it, or on the nearest tile there is, and not in a half
+  // of the arena about to be cut away
+  placeBy(x, y) {
+    const [a, b] = this.freeNear(x, y);
+    return this.entAt(a, b) || this.cut?.tiles.has(b * W + a) ? this.nearestOpen(x, y, this.cut?.tiles) : [a, b];
+  }
+  // one of the team walks (the leader, or a co-op guest's) and changes places with the teammate in its way. One that stood
+  // outside a half about to be cut away is not put into it by the other's walking out: it makes room (1.53)
+  passBy(e, o, dx, dy) {
+    const out = !this.inCut(o);
+    o.x = e.x; o.y = e.y; e.x += dx; e.y += dy;
+    if (out && this.inCut(o)) [o.x, o.y] = this.placeBy(e.x, e.y);
   }
   walk(x, y) { return x >= 0 && y >= 0 && x < W && y < H && this.grid[y][x] === 1; }
   entAt(x, y) { return this.ents.find((e) => e.alive && !e.hidden && e.x === x && e.y === y); } // one gone into the dark (Shadow Force) stands nowhere
@@ -596,17 +617,18 @@ export class Dungeon {
     const x = Math.min(...xs), y = Math.min(...ys);
     return { x, y, w: Math.max(...xs) - x + 1, h: Math.max(...ys) - y + 1 };
   }
-  // the nearest walkable tile nobody stands on (a town battle's fighters fan out from where they were placed)
-  nearestOpen(x, y) {
+  // the nearest walkable tile nobody stands on (a town battle's fighters fan out from where they were placed), off the
+  // tiles of `shun` where there is one
+  nearestOpen(x, y, shun) {
     const seen = new Set(), q = [[x, y]];
     for (let k = 0; k < q.length && k < 2000; k++) {
       const [a, b] = q[k], key = b * W + a;
       if (seen.has(key)) continue;
       seen.add(key);
-      if (this.walk(a, b) && !this.entAt(a, b)) return [a, b];
+      if (this.walk(a, b) && !this.entAt(a, b) && !this.gone(a, b) && !shun?.has(key)) return [a, b];
       for (const [dx, dy] of DIRS8) if (this.walk(a + dx, b + dy)) q.push([a + dx, b + dy]);
     }
-    return [x, y];
+    return shun ? this.nearestOpen(x, y) : [x, y];
   }
   // a town battle: our side's legend (the 1950 battle for Seoul) stands by the team, the constables of a fight in town
   // where they stood
@@ -643,7 +665,7 @@ export class Dungeon {
     const show = (x, y) => { if (x >= 0 && y >= 0 && x < W && y < H) { this.vis[y][x] = true; this.seen[y][x] = true; } };
     if (r >= 0) { const R = this.rooms[r]; for (let y = R.y - 1; y <= R.y + R.h; y++) for (let x = R.x - 1; x <= R.x + R.w; x++) show(x, y); }
     // an arena on a phone's wide screen: the wall right of it, under the buttons, is seen too (it was a black band)
-    if (this.arena && G.W > VW) { const R = this.rooms[0], n = Math.ceil((G.W - VW) / TILE) + 1; for (let y = R.y - 1; y <= R.y + R.h; y++) for (let x = R.x + R.w + 1; x <= R.x + R.w + n; x++) show(x, y); }
+    if (this.arena && G.W > VW) { const R = this.hall, n = Math.ceil((G.W - VW) / TILE) + 1; for (let y = R.y - 1; y <= R.y + R.h; y++) for (let x = R.x + R.w + 1; x <= R.x + R.w + n; x++) show(x, y); }
     for (let y = p.y - 2; y <= p.y + 2; y++) for (let x = p.x - 2; x <= p.x + 2; x++) show(x, y);
     const rare = this.ents.find((e) => e.hail && e.alive && this.vis[e.y][e.x]);
     if (rare) { this.msg(this.def.rare.say, COL.gold); cry(rare.mon.sp); rare.hail = false; }
@@ -675,8 +697,8 @@ export class Dungeon {
       if (o?.team === 'npc') return this.talkNpc(o);
       if (o && o.team !== 'ally') { sfx('bump'); return; }
       this.endTurn(() => { // only if it can act: up to 1.18 a sleeping, frozen or paralysed leader still walked (endTurn)
-        if (o) { o.x = p.x; o.y = p.y; }
-        p.x += dx; p.y += dy;
+        if (o) this.passBy(p, o, dx, dy); else { p.x += dx; p.y += dy; }
+        if (this.gone(p.x, p.y)) return this.swallow(p);
         this.stepSight();
         this.afterStep();
       });
@@ -759,20 +781,21 @@ export class Dungeon {
     this.visWas = null;
   }
   // a guest-steered ally: the same actions the leader has (move / attack / move 1-4 / rest)
-  mateAct(e, { kind, arg }) {
+  mateAct(e, { kind, arg, rep, on }) {
     const m = e.mon;
     if (m.status === 'slp' || m.status === 'frz' || (m.status === 'par' && Math.random() < 0.25)) return this.statusSkip(e);
     if (kind === 'move' && Array.isArray(arg)) {
       const dx = Math.sign(arg[0]), dy = Math.sign(arg[1]);
       if (!dx && !dy) return;
       e.face = [dx, dy];
-      if (!this.canStep(e.x, e.y, dx, dy)) return;
+      if (!this.canStep(e.x, e.y, dx, dy) || ((rep || on) && this.gone(e.x + dx, e.y + dy))) return; // (a held direction stops at a half cut away, one turned while held too, as the leader's does)
       const o = this.entAt(e.x + dx, e.y + dy);
       if (o?.team === 'foe') return this.inSight(o) ? this.attack(e, o, 'basic') : undefined;
       if (o && o.team !== 'ally') return;
       const fx = e.x, fy = e.y;
-      if (o) { o.x = e.x; o.y = e.y; this.moveAnim(o, e.x + dx, e.y + dy); }
-      e.x += dx; e.y += dy; this.moveAnim(e, fx, fy);
+      if (o) { this.passBy(e, o, dx, dy); this.moveAnim(o, fx + dx, fy + dy); } else { e.x += dx; e.y += dy; }
+      this.moveAnim(e, fx, fy);
+      if (this.gone(e.x, e.y)) this.swallow(e);
     } else if (kind === 'basic') {
       const t = this.nearFoe(e, basicReach(e)); // as the leader's: the nearest foe it can see within reach (1.37)
       if (t) this.attack(e, t, 'basic');
@@ -785,6 +808,7 @@ export class Dungeon {
   }
   statusSkip(e) {
     const s = e.mon.status;
+    if (e.team === 'ally' && this.inCut(e)) this.cut.held = true; // (a turn it cannot walk in does not count towards the half's fall, 1.53)
     if (s === 'slp') { e.sleepT--; if (e.sleepT <= 0) { e.mon.status = null; this.step(() => this.msg(tr(`${e.mon.name}은(는) 잠에서 깼다!`, `${e.mon.name} woke up!`)), 0.15); } else this.step(() => this.msg(tr(`${e.mon.name}은(는) 쿨쿨 자고 있다.`, `${e.mon.name} is fast asleep.`)), 0.15); }
     else if (s === 'frz') { if (Math.random() < 0.3 || (e.frzT > 0 && --e.frzT <= 0)) { e.mon.status = null; e.frzT = 0; // (frzT: Glaciate's ice thaws for sure after that many turns, 1.46)
       this.step(() => this.msg(tr(`${e.mon.name}의 얼음이 녹았다!`, `${e.mon.name} thawed out!`)), 0.15); } else this.step(() => this.msg(tr(`${e.mon.name}은(는) 얼어서 움직일 수 없다!`, `${e.mon.name} is frozen solid!`)), 0.15); }
@@ -898,8 +922,9 @@ export class Dungeon {
   useSkill(att, k) {
     const mvs = att.mon.moves[k];
     const mv = DEX.moves[mvs.id];
-    mvs.pp--;
-    if (att.isBoss && att.rev?.chaseMoves?.includes(mvs.id) && this.chaseMove(att, mvs.id)) return;
+    const chase = att.isBoss && att.rev?.chaseMoves?.includes(mvs.id);
+    if (!chase) mvs.pp--; // (a later form's chasing move does not run out, 1.53)
+    if (chase && this.chaseMove(att, mvs.id)) return;
     const targets = this.skillTargets(att, mvs.id), t0 = targets[0];
     const dist = t0 && t0 !== att ? Math.max(Math.abs(t0.x - att.x), Math.abs(t0.y - att.y)) : 0;
     // (a physical move that finds no one shows its line too, where it has one: 4 tiles, a boss's 3; 1.27)
@@ -917,6 +942,17 @@ export class Dungeon {
     const trail = att.isBoss && att.def.trail?.[mvs.id];
     if (trail) this.leaveFlames(att, targets.filter((t) => t.team === 'ally').map((t) => t.y * W + t.x), { name: mv.name, leave: trail });
   }
+  // the slot of the move a boss's present form chases with, when it has one with PP left and the team is in sight (else -1)
+  chaseReady(e) {
+    const ids = e.isBoss && e.rev?.chaseMoves;
+    return ids && this.inSight(e) ? e.mon.moves.findIndex((mv) => mv.pp > 0 && ids.includes(mv.id)) : -1;
+  }
+  // where a boss that flies at t comes down: beside it, on a marked tile when there is one, for that is nobody's way off a
+  // blast it may be charging (a relentless one flies while it charges, 1.53); not on the only clear one t has left
+  landBeside(t) {
+    const free = shuffle(DIRS8.slice()).map(([dx, dy]) => [t.x + dx, t.y + dy]).filter(([x, y]) => this.walk(x, y) && !this.entAt(x, y));
+    return free.find(([x, y]) => this.danger(x, y)) || (free.length > 1 || !this.danger(t.x, t.y) ? free[0] : null) || [t.x, t.y];
+  }
   // A later form's own move that chases (1.49, the user's word: Rayquaza's Extreme Speed from its second form on; the
   // form's chaseMoves): the boss is beside whoever of the team stands farthest in an instant, as Arceus is (sigStart
   // 'chase'), and the move lands for sure with the damage of the move itself. False when there is nobody to fly at.
@@ -927,12 +963,12 @@ export class Dungeon {
     const t = pool.reduce((a, b) => (far(b) > far(a) ? b : a));
     this.step(() => {
       if (!att.alive) return; // (its target may have fallen to this very hit, taken below at once: the move is shown all the same, 1.50)
-      if (far(t) > 1) { const [nx, ny] = this.freeNear(t.x, t.y); if (nx !== t.x || ny !== t.y) { att.x = nx; att.y = ny; } }
+      if (far(t) > 1) { const [nx, ny] = this.landBeside(t); if (nx !== t.x || ny !== t.y) { att.x = nx; att.y = ny; } }
       att.face = [Math.sign(t.x - att.x), Math.sign(t.y - att.y) || 1]; att.atkT = G.time;
       this.shake = 0.4; this.flash = { e: att, t: 0.2, color: TYPE_COLORS[mv.type] }; sfx('confirm');
       this.msg(tr(`${att.mon.name}의 ${mv.name}! 가장 멀리 있는 ${t.mon.name}에게 날아든다! 피할 수 없다!`, `${att.mon.name}'s ${mv.name}! It flies at ${t.mon.name}, the farthest away! There is no dodging it!`), COL.red);
     }, 0.3);
-    this.resolve(att, t, mvId, true);
+    this.resolve(att, t, mvId, true, CHASE_CAP);
     return true;
   }
   // a plain attack (also by walking into a foe): it turns to its target, and one from afar (1.37: up to 3 tiles, a
@@ -945,7 +981,7 @@ export class Dungeon {
     this.step(() => { att.lunge = 0.18; att.atkT = G.time; if (way) this.beam = way; if (mvId === 'basic') this.msg(tr(`${att.mon.name}의 ${name}!`, `${att.mon.name} attacks!`)); }, 0.12);
     this.resolve(att, def, mvId, att.team === 'ally');
   }
-  resolve(att, def, mvId, sure) {
+  resolve(att, def, mvId, sure, cap = att.cap ?? att.def?.cap ?? 0.3) {
     const r = useMove(att.mon, def.mon, mvId, sure);
     const A = att.mon, D = def.mon;
     if (r.heal != null) {
@@ -977,7 +1013,7 @@ export class Dungeon {
     if (r.dmg > 0 && att.team === 'foe' && def.team === 'ally') r.dmg = Math.max(1, Math.round(r.dmg * mode().dmg)); // difficulty
     // a boss's ordinary hit is capped so the telegraphed blasts stay the real threat (dodging is the skill check)
     // (Arceus's, super effective on anyone, may go a share over it: overpower.cap, 1.52)
-    if (att.isBoss && def.team === 'ally') r.dmg = Math.min(r.dmg, Math.ceil(D.maxhp * (att.cap ?? att.def.cap ?? 0.3) * (r.over ? A.overpower.cap : 1)));
+    if (att.isBoss && def.team === 'ally') r.dmg = Math.min(r.dmg, Math.ceil(D.maxhp * cap * (r.over ? A.overpower.cap : 1)));
     // a place whose foes hit softer by its own rule (def.foeDmg: the second ending's legends a tenth, 1.47), after the
     // cap so that a capped hit is eased as well; their blasts and signature moves likewise (strike, hitNow, Roar of Time)
     if (r.dmg > 0 && att.team === 'foe' && def.team === 'ally' && this.def.foeDmg) r.dmg = Math.max(1, Math.round(r.dmg * this.def.foeDmg));
@@ -1017,7 +1053,7 @@ export class Dungeon {
     const revs = e.isBoss ? [].concat(e.def.revive || []) : [];
     if ((e.revives || 0) < revs.length) return this.reviveBoss(e, revs[e.revives || 0]);
     e.alive = false;
-    if (e.isBoss) { e.sigRun = e.sigRun2 = null; this.drops = this.drops.filter((d) => d.e !== e); } // nothing it let loose lands after it fell
+    if (e.isBoss) { e.sigRun = e.sigRun2 = null; this.drops = this.drops.filter((d) => d.e !== e); if (this.cut?.by === e) { this.cut = null; this.step(() => { this.cutView = null; }, 0); } } // nothing it let loose lands after it fell
     this.step(() => { this.msg(tr(`${e.mon.name}은(는) 쓰러졌다!`, `${e.mon.name} fainted!`), e.team === 'ally' ? COL.red : COL.ink2); sfx('faint'); e.fade = 1; }, 0.35);
     if (e.team === 'foe') {
       S.kills[e.mon.sp] = (S.kills[e.mon.sp] || 0) + 1;
@@ -1039,6 +1075,7 @@ export class Dungeon {
     else this.step(() => this.msg(tr(`${e.mon.name}이(가) 쓰러졌다… 남은 동료와 함께 나아가자.`, `${e.mon.name} is down... Press on with the rest of the team.`), COL.red), 0.2);
   }
   turnEffects() {
+    this.cutTurn();
     // Blue Flare's flames: whoever of the team ends a turn on them burns, and they die down in their own time
     if (this.flames.size) {
       for (const a of this.ents) {
@@ -1068,6 +1105,7 @@ export class Dungeon {
   // ---------------------------------------------------------------- AI
   bfs(from, goalFn, maxD = 14) {
     const prev = new Map(); const k = (x, y) => y * W + x;
+    const shut = this.cut && from.team === 'ally' && !this.inCut(from); // the team's way never leads into a half cut away or about to be (1.53)
     const q = [[from.x, from.y]]; prev.set(k(from.x, from.y), null);
     while (q.length) {
       const [x, y] = q.shift();
@@ -1078,7 +1116,7 @@ export class Dungeon {
       }
       for (const [dx, dy] of DIRS8) {
         const nx = x + dx, ny = y + dy;
-        if (prev.has(k(nx, ny)) || !this.canStep(x, y, dx, dy)) continue;
+        if (prev.has(k(nx, ny)) || !this.canStep(x, y, dx, dy) || (shut && this.cut.tiles.has(k(nx, ny)))) continue;
         if (Math.abs(nx - from.x) + Math.abs(ny - from.y) > maxD * 2) continue;
         const o = this.entAt(nx, ny);
         if (o && !goalFn(nx, ny)) continue;
@@ -1088,7 +1126,7 @@ export class Dungeon {
     return null;
   }
   tryMove(e, dx, dy) {
-    if (!this.canStep(e.x, e.y, dx, dy) || this.entAt(e.x + dx, e.y + dy)) return false;
+    if (!this.canStep(e.x, e.y, dx, dy) || this.entAt(e.x + dx, e.y + dy) || (e.team === 'ally' && this.gone(e.x + dx, e.y + dy))) return false;
     e.x += dx; e.y += dy; e.face = [dx, dy];
     return true;
   }
@@ -1155,7 +1193,10 @@ export class Dungeon {
     const sameRoom = this.roomOf[e.y][e.x] >= 0 && this.roomOf[e.y][e.x] === this.roomOf[near.a.y][near.a.x];
     if (near.d <= 4 + Math.round(curve() * 4) || (sameRoom && (e.alert || Math.random() < 0.5 + curve() / 2)) || e.isBoss) {
       e.alert = true;
+      const chase = this.chaseReady(e);
+      if (chase >= 0 && Math.random() < CHASE_ODDS) { this.useSkill(e, chase); return; }
       if (this.actWith(e, near.a)) return;
+      if (chase >= 0) { this.useSkill(e, chase); return; } // nobody stands in its lines: it flies at them rather than walk up
       const step = this.bfs(e, (x, y) => allies.some((a) => Math.max(Math.abs(a.x - x), Math.abs(a.y - y)) <= 1 && !this.entAt(x, y)), 12);
       if (step) { const fx = e.x, fy = e.y; if (this.tryMove(e, ...step)) this.moveAnim(e, fx, fy); }
     } else if (Math.random() < 0.6) {
@@ -1165,8 +1206,8 @@ export class Dungeon {
       if (this.tryMove(e, dx, dy)) this.moveAnim(e, fx, fy); else e.wdir = null;
     }
   }
-  danger(x, y) {
-    const k = y * W + x;
+  danger(x, y) { const k = y * W + x; return this.marked(k) || !!this.cut?.tiles.has(k); }
+  marked(k) { // burning, or about to be struck
     return this.flames.has(k) || this.drops.some((d) => !d.hit && d.tiles.has(k)) || this.bosses.some((b) => b.alive && (b.tele?.tiles.has(k) || b.sigRun?.tele?.tiles.has(k) || b.sigRun2?.tele?.tiles.has(k)));
   }
   // Teammates: out of a telegraphed blast first; then they fight what is near the team (a foe within their reach,
@@ -1177,16 +1218,17 @@ export class Dungeon {
     const m = e.mon;
     if (m.status === 'slp' || m.status === 'frz' || (m.status === 'par' && Math.random() < 0.25)) return this.statusSkip(e);
     const go = (step) => { const fx = e.x, fy = e.y; if (step && this.tryMove(e, ...step)) { this.moveAnim(e, fx, fy); return true; } return false; };
-    if (this.danger(e.x, e.y) && go(this.bfs(e, (x, y) => !this.danger(x, y) && !this.entAt(x, y), 6))) return;
+    const caught = this.inCut(e);
+    if (caught ? this.leaveCut(e) : this.danger(e.x, e.y) && go(this.bfs(e, (x, y) => !this.danger(x, y) && !this.entAt(x, y), 6))) return;
     const p = this.player, near = (a, x, y) => Math.max(Math.abs(a.x - x), Math.abs(a.y - y)), free = !!this.def.battle;
     const foes = this.ents.filter((f) => f.alive && f.team === 'foe' && !f.hidden && this.vis[f.y][f.x]);
     const closest = foes.map((f) => ({ f, d: near(e, f.x, f.y) })).sort((a, b) => a.d - b.d)[0];
     if (closest && (free || closest.d <= LINE_REACH)) {
-      if (this.actWith(e, closest.f)) return;
+      if (this.actWith(e, closest.f) || caught) return;
       const held = (x, y) => free || near(p, x, y) <= LEASH; // a teammate keeps to the leader
       if (held(e.x, e.y) && go(this.bfs(e, (x, y) => held(x, y) && foes.some((f) => held(f.x, f.y) && near(f, x, y) <= 1) && !this.entAt(x, y) && !this.danger(x, y), free ? 40 : 8))) return;
     }
-    if (!free) this.follow(e);
+    if (!free && !caught) this.follow(e);
   }
   // Following: to a free tile beside the leader or, where that can't be reached (a corridor), beside a teammate nearer
   // the leader than itself, so the team walks in a line; one already right behind such a teammate stays put. A
@@ -1244,7 +1286,7 @@ export class Dungeon {
       if (e.tele.turns <= 0) { this.unleash(e); return true; }
       const left = e.tele.turns; // read now: the blast may be gone by the time this line shows
       this.step(() => this.msg(tr(`${m.name}이(가) 힘을 모으고 있다… (${left}턴 뒤)`, `${m.name} is gathering power... (${left} turns)`), COL.red), 0.15);
-      return sweep || !e.def.relentless; // relentless bosses keep fighting while the blast charges
+      return sweep || !(e.def.relentless || e.rev?.relentless); // relentless bosses (a later form alone: 1950's Garchomp and Salamence, 1.53) keep fighting while the blast charges
     }
     // a pair takes turns with its big attacks: one blast or signature move on the field at a time
     // (1.46: two that have both risen again `together`, Yalta's giants in their second form, do not wait for each
@@ -1311,7 +1353,7 @@ export class Dungeon {
     if (c.heal || c.healMax || c.healTo) {
       const M = e.mon, n = c.healTo ? Math.max(0, Math.round(M.maxhp * c.healTo) - M.hp) : c.healMax ? Math.min(M.maxhp - M.hp, Math.round(M.maxhp * c.healMax)) : Math.round((M.maxhp - M.hp) * c.heal);
       e.mon.hp = Math.min(e.mon.maxhp, e.mon.hp + n);
-      this.step(() => { sfx('heal'); this.pop(e, `+${n}`, COL.green); this.msg(tr(`${e.mon.name}이(가) 자기재생으로 HP를 ${n} 회복했다!`, `${e.mon.name} used Recover and regained ${n} HP!`), COL.red); }, 0.5);
+      this.step(() => { sfx('heal'); this.pop(e, `+${n}`, COL.green); this.msg(tr(...(c.healed ? c.healed(M.name, n) : [`${M.name}이(가) 자기재생으로 HP를 ${n} 회복했다!`, `${M.name} used Recover and regained ${n} HP!`])), COL.red); }, 0.5); // (healed: in words of its own, Palkia's, 1.53)
     }
     // minions are weaker than the floor's regular foes; a phase without its own (summonSp) calls the dungeon's, and a
     // dungeon with none (the finale, the Boss Tower) has nobody to call
@@ -1332,7 +1374,7 @@ export class Dungeon {
     const aim = allies.slice().sort((a, c) => off(a) - off(c))[0], al = aim ? Math.hypot(aim.x - e.x, aim.y - e.y) : 0;
     const t = al ? [(aim.x - e.x) / al, (aim.y - e.y) / al] : [0, 1]; // the way to the nearest of the team (cone)
     // a boss's blasts reach BOSS_REACH tiles; Judgment's orbs (orbs) fall anywhere in the arena
-    const add = (x, y, any) => { if (x >= R.x && y >= R.y && x < R.x + R.w && y < R.y + R.h && !(x === e.x && y === e.y) && (any || Math.max(Math.abs(x - e.x), Math.abs(y - e.y)) <= BOSS_REACH)) set.add(y * W + x); };
+    const add = (x, y, any) => { if (x >= R.x && y >= R.y && x < R.x + R.w && y < R.y + R.h && !(x === e.x && y === e.y) && !this.gone(x, y) && (any || Math.max(Math.abs(x - e.x), Math.abs(y - e.y)) <= BOSS_REACH)) set.add(y * W + x); };
     for (const part of name.split('|')) {
       const P = PATTERNS[part];
       for (let y = R.y; y < R.y + R.h; y++) for (let x = R.x; x < R.x + R.w; x++) {
@@ -1376,7 +1418,7 @@ export class Dungeon {
       const next = [];
       for (const [x, y] of ring) for (const [dx, dy] of DIRS8) {
         const nx = x + dx, ny = y + dy, k = ny * W + nx;
-        if (seen.has(k) || !this.canStep(x, y, dx, dy) || boss(nx, ny)) continue;
+        if (seen.has(k) || !this.canStep(x, y, dx, dy) || boss(nx, ny) || this.gone(nx, ny)) continue;
         seen.add(k);
         if (!tiles.has(k)) return d;
         next.push([nx, ny]);
@@ -1386,13 +1428,14 @@ export class Dungeon {
     return 99;
   }
   charge(e) {
+    if (this.cut && this.ents.some((a) => a.alive && a.team === 'ally' && this.inCut(a))) return false; // nobody has to walk out of a half about to be cut away and off a blast as well (1.53)
     // a telegraph with a `mix` takes turns among several attacks (Giratina), each with its own name, type, shapes and power
     const P = this.teleConf(e), T = P.mix ? { ...P, ...P.mix[(e.mixN = (e.mixN ?? -1) + 1) % P.mix.length] } : P;
     const allies = this.ents.filter((a) => a.alive && a.team === 'ally'), beam = e.sigRun?.tele?.tiles;
     // the way off a blast must miss its partner's, charged in the same round (1.46), and the flames still burning: up
     // to 1.50 only a blast that leaves flames itself looked at those, and one in fifty charged over a fire left someone a
     // burning way out and no other (1.51). One who stands off the marks has nothing to walk out of
-    const lit = [], fire = [...this.flames.keys()];
+    const lit = [], fire = [...this.flames.keys(), ...(this.cut?.tiles || [])];
     for (const o of this.bosses) if (o.alive && o.tele && this.duo(e, o)) lit.push(...o.tele.tiles);
     const steps = (a, tiles, far) => {
       const hot = beam || lit.length ? new Set([...tiles, ...(beam || []), ...lit]) : tiles; // (nor may it cross Hyper Beam's band)
@@ -1515,8 +1558,8 @@ export class Dungeon {
     }
     if (sg.kind === 'sweep') { // its band is its own (sigRun.tele): the telegraphed blasts go on beside it (bossTurn)
       const k = Math.floor(Math.random() * 8);
-      e.sigRun = { sg, k, left: 8, tele: { tiles: this.beamTiles(e, k), turns: 1, name: sg.name, dmg: pow, color: TYPE_COLORS[sg.type], fx: sg.kind } };
-      return tell(`${m.name}의 ${sg.name}! 360도로 휘두르며 공격도 계속된다!`, `${m.name} swings ${sg.name} round, still attacking!`); // short enough for the log
+      e.sigRun = { sg, k, left: 8, tele: { tiles: this.beamTiles(e, k), turns: 1, name: sg.name, dmg: pow, color: TYPE_COLORS[sg.type], fx: sg.kind, status: sg.status, statusChance: sg.chance } };
+      return sg.tell ? tell(...sg.tell(m.name)) : tell(`${m.name}의 ${sg.name}! 360도로 휘두르며 공격도 계속된다!`, `${m.name} swings ${sg.name} round, still attacking!`); // short enough for the log
     }
     if (sg.kind === 'storm') { // lightning, fire or ice for several turns: each turn marks spots, the next turn they strike
       e[slot] = { sg, left: sg.turns || 3, tele: { tiles: this.stormTiles(e, sg, e.sigRun?.tele?.tiles), turns: 1, name: sg.name, dmg: pow, color: TYPE_COLORS[sg.type], fx: 'storm', status: sg.status, statusChance: sg.chance } };
@@ -1544,15 +1587,16 @@ export class Dungeon {
       blast(() => this.sigTiles(e, (add) => { for (const [ox, oy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) add(t.x + ox, t.y + oy); }), { at: [t.x, t.y] });
       return tell(`${m.name}의 ${sg.name}! 어둠 속으로 사라졌다… ${t.mon.name}의 그림자가 술렁인다!`, `${m.name}'s ${sg.name}! It vanished into the dark... ${t.mon.name}'s shadow stirs!`);
     }
-    if (sg.kind === 'rend') { // space tears: the arena closes in a ring, and long rifts open all over the floor
-      const closed = this.rendArena();
+    if (sg.kind === 'rend') { // space tears: the arena closes in, or half of it is cut away, and long rifts open all over the floor
+      const did = this.rendArena(e), q = this.cut;
       blast(() => this.escapable(allies(), () => this.sigTiles(e, (add, R) => {
-        for (let n = 0; n < (sg.rifts ?? 6 + (e.revives || 0) * 2); n++) { // (rifts: its last form's, three turns running, are fewer)
+        for (let n = 0; n < Math.round((sg.rifts ?? 6 + (e.revives || 0) * 2) * this.roomLeft()); n++) { // (rifts: its last form's, three turns running, are fewer)
           const cx = randInt(R.x + 1, R.x + R.w - 2), cy = randInt(R.y + 1, R.y + R.h - 2), [dx, dy] = choice(DIRS8);
           for (let i = -3; i <= 3; i++) add(cx + dx * i, cy + dy * i);
         }
       }), beside()));
-      return closed ? tell(`${m.name}의 ${sg.name}! 공간이 찢어지며 싸움터가 좁아졌다! 바닥에 벌어진 틈에서 벗어나라!`, `${m.name}'s ${sg.name}! Space tears and the arena closes in! Get away from the rifts in the floor!`)
+      if (did === 'half') return tell(`${m.name}의 ${sg.name}! ${q.left}턴 뒤 ${SIDE_KO[q.k]} 절반이 잘려 나간다! 보랏빛 칸에서 나가라!`, `${m.name}'s ${sg.name}! The ${SIDE_EN[q.k]} half is cut away in ${q.left} turns! Leave the violet tiles!`);
+      return did === 'ring' ? tell(`${m.name}의 ${sg.name}! 공간이 찢어지며 싸움터가 좁아졌다! 바닥에 벌어진 틈에서 벗어나라!`, `${m.name}'s ${sg.name}! Space tears and the arena closes in! Get away from the rifts in the floor!`)
         : tell(`${m.name}의 ${sg.name}! 바닥에 공간의 틈이 벌어졌다!`, `${m.name}'s ${sg.name}! Rifts in space open in the floor!`);
     }
     if (sg.kind === 'blades') { // fissures run out from it in four directions, stone blades about to burst along them
@@ -1590,7 +1634,8 @@ export class Dungeon {
       return;
     }
     if (sg.kind === 'pulse') { // waves in all eight directions, from the ring around it outward
-      blast(() => this.sigTiles(e, (add) => { for (const [dx, dy] of DIRS8) for (let i = 2; i < 16; i++) add(e.x + dx * i, e.y + dy * i); }));
+      const waves = () => this.sigTiles(e, (add) => { for (const [dx, dy] of DIRS8) for (let i = 2; i < 16; i++) add(e.x + dx * i, e.y + dy * i); });
+      blast(() => (this.cut || beside() ? this.escapable(allies(), waves, beside()) : waves())); // (beside another move, or a half cut away or about to be: a gap for whoever it would hold there, 1.53)
       return sg.tell ? tell(...sg.tell(m.name)) : tell(`${m.name}의 ${sg.name}! 여덟 방향으로 파동이 퍼져 나간다!`, `${m.name}'s ${sg.name}! Waves spread out in eight directions!`);
     }
     if (sg.kind === 'void') { // black holes open under the team and here and there; whoever stays falls asleep
@@ -1605,19 +1650,22 @@ export class Dungeon {
   // a signature move's tiles: inside the arena (a town battle: within SIG_REACH of the boss), never the boss's own
   sigTiles(e, fill, far = false) { // far: anywhere on the field (a storm), not only within the boss's reach
     const R = this.rooms[0], set = new Set(), reach = this.arena || far ? 99 : SIG_REACH;
-    fill((x, y) => { if (x >= R.x && y >= R.y && x < R.x + R.w && y < R.y + R.h && this.walk(x, y) && !(x === e.x && y === e.y) && Math.max(Math.abs(x - e.x), Math.abs(y - e.y)) <= reach) set.add(y * W + x); }, R);
+    fill((x, y) => { if (x >= R.x && y >= R.y && x < R.x + R.w && y < R.y + R.h && this.walk(x, y) && !this.gone(x, y) && !(x === e.x && y === e.y) && Math.max(Math.abs(x - e.x), Math.abs(y - e.y)) <= reach) set.add(y * W + x); }, R);
     return set;
   }
   // a shape drawn again until every one of the team can step off it in one turn, onto ground that is not burning (1.51).
   // When no try allows that, the last one opens for whoever is shut in: under its own feet, or where those burn, a tile
   // beside it (up to 1.50 it fell all the same)
   escapable(team, make, beside) { // beside: another signature move's marks, which the way out must miss too
-    const shut = new Set([...(beside || []), ...this.flames.keys()]), at = (a, dx = 0, dy = 0) => (a.y + dy) * W + a.x + dx;
-    const caught = (tiles) => { const hot = shut.size ? new Set([...tiles, ...shut]) : tiles; return team.filter((a) => (tiles.has(at(a)) || beside?.has(at(a))) && this.escapeSteps(a, hot) > 1); };
+    // (1.53: nor may it lead into a half cut away or about to be. Whoever stands in one about to be has to walk on out of
+    // it, so there a tile one step nearer its edge is left open)
+    const shut = new Set([...(beside || []), ...this.flames.keys(), ...(this.cut?.tiles || [])]), at = (a, dx = 0, dy = 0) => (a.y + dy) * W + a.x + dx;
+    const held = (k) => !!beside?.has(k) || this.flames.has(k), on = (a) => (tiles) => this.wayOut(a, (k) => tiles.has(k) || held(k));
+    const caught = (tiles) => { const hot = shut.size ? new Set([...tiles, ...shut]) : tiles; return team.filter((a) => (this.inCut(a) ? !on(a)(tiles) : (tiles.has(at(a)) || beside?.has(at(a))) && this.escapeSteps(a, hot) > 1)); };
     let tiles, left;
     for (let k = 0; k < 24; k++) { tiles = make(); left = caught(tiles); if (!left.length) return tiles; }
     for (const a of left) {
-      const way = [[0, 0], ...DIRS8].find(([dx, dy]) => !shut.has(at(a, dx, dy)) && ((!dx && !dy) || (this.canStep(a.x, a.y, dx, dy) && !this.bosses.some((b) => b.alive && b.x === a.x + dx && b.y === a.y + dy))));
+      const way = this.inCut(a) ? this.wayOut(a, held) : [[0, 0], ...DIRS8].find(([dx, dy]) => !shut.has(at(a, dx, dy)) && ((!dx && !dy) || (this.canStep(a.x, a.y, dx, dy) && !this.bosses.some((b) => b.alive && b.x === a.x + dx && b.y === a.y + dy))));
       tiles.delete(at(a, ...(way || [0, 0])));
     }
     return tiles;
@@ -1682,12 +1730,20 @@ export class Dungeon {
     }
     if (sg.kind === 'sweep') { // fire where it was aimed, then aim a step further clockwise; after a full circle, recharge
       const t = run.tele, k = run.k;
-      this.step(() => { this.beamFx = { x: e.x, y: e.y, k, t: 0.35 }; this.blast = { tiles: t.tiles, t: 0.3, color: '#fff2a8' }; this.shake = 0.3; sfx('super'); }, 0.3);
+      this.step(() => { this.beamFx = { x: e.x, y: e.y, k, t: 0.35, rgb: sg.rgb }; this.blast = { tiles: t.tiles, t: 0.3, color: sg.flash || '#fff2a8' }; this.shake = 0.3; sfx('super'); }, 0.3);
       this.strike(e, t);
-      if (--run.left > 0) { run.k = (run.k + 1) % 8; run.tele = { ...t, tiles: this.beamTiles(e, run.k) }; return true; }
+      if (--run.left > 0) {
+        run.k = (run.k + 1) % 8;
+        // the blast that comes down with the next beam (its count goes down after this, bossTurn): the beam leaves a gap for
+        // whoever could not step off both (1.53)
+        const by = e.tele?.turns === 2 ? e.tele.tiles : null, make = () => this.beamTiles(e, run.k);
+        run.tele = { ...t, tiles: by ? this.escapable(this.ents.filter((a) => a.alive && a.team === 'ally'), make, by) : make() };
+        return true;
+      }
       if (e.ult) { this.sigOver(e, slot); return true; } // a last form goes straight on to the next, with no opening (its stagger would never run down: ultTurn)
       e.sigRun = null; e.stagger = 2;
-      this.step(() => this.msg(tr(`${m.name}은(는) ${sg.name}의 반동으로 움직일 수 없다! 지금 공격하면 1.5배!`, `${m.name} must recharge after ${sg.name}! Attacks deal 1.5x now!`), COL.green), 0.2);
+      const [ko, en] = sg.spent ? sg.spent(m.name) : [`${m.name}은(는) ${sg.name}의 반동으로 움직일 수 없다! 지금 공격하면 1.5배!`, `${m.name} must recharge after ${sg.name}! Attacks deal 1.5x now!`]; // (spent: a breath of fire has no recoil, 1.53)
+      this.step(() => this.msg(tr(ko, en), COL.green), 0.2);
       return true;
     }
     if (sg.kind === 'storm') { // the marked tiles are struck, and the next ones marked while turns are left
@@ -1814,7 +1870,7 @@ export class Dungeon {
     if (sg.leave?.wait && this.flames.size) beside = new Set([...(beside || []), ...this.flames.keys()]); // Sacred Fire: the way out misses the flames still burning
     return this.escapable(team, () => this.sigTiles(e, (add, R) => {
       for (const a of team.filter((x) => !x.army)) { add(a.x, a.y); for (const [ox, oy] of shuffle(DIRS8.slice()).slice(0, 3)) add(a.x + ox, a.y + oy); }
-      for (let k = 0; k < (sg.spots || 10) + (e.revives || 0) * 4; k++) {
+      for (let k = 0, n = Math.round(((sg.spots || 10) + (e.revives || 0) * 4) * this.roomLeft()); k < n; k++) {
         const x = randInt(R.x, R.x + R.w - 1), y = randInt(R.y, R.y + R.h - 1);
         add(x, y);
         if (Math.random() < 0.5) add(x + choice([-1, 1]), y); else add(x, y + choice([-1, 1]));
@@ -1833,19 +1889,110 @@ export class Dungeon {
     e.x = e.vx = nx; e.y = e.vy = ny; e.hidden = false; e.reviveT = 0.6;
     e.face = [0, 1];
   }
-  // Spacial Rend tears away the arena's outer ring (twice at most); whoever stood there is thrown inward
-  rendArena() {
+  // Spacial Rend tears the arena's edge away (RINGS); whoever stood there is thrown inward. With no more to tear it cuts
+  // away half of what is left (rendHalf). What it did: 'ring', 'half' or nothing
+  rendArena(e) {
     const R = this.rooms[0];
-    if (!this.arena || (this.rent?.n || 0) >= 2) return false;
+    if (!this.arena) return null;
     this.rent ||= { n: 0, tiles: new Set() };
-    this.rent.n++;
+    if (this.rent.n >= RINGS.length) return this.rendHalf(e);
+    const [rx, ry] = RINGS[this.rent.n++], n = this.rent.n, off = [], cx = (R.x + R.w / 2) * TILE, cy = (R.y + R.h / 2) * TILE, far = Math.hypot(R.w, R.h);
+    const dir = [R.w / far, (n % 2 ? -R.h : R.h) / far];
     for (let y = R.y; y < R.y + R.h; y++) for (let x = R.x; x < R.x + R.w; x++) {
-      if (x > R.x && x < R.x + R.w - 1 && y > R.y && y < R.y + R.h - 1) continue;
-      this.grid[y][x] = 0; this.rent.tiles.add(y * W + x);
+      if (x >= R.x + rx && x < R.x + R.w - rx && y >= R.y + ry && y < R.y + R.h - ry) continue;
+      this.grid[y][x] = 0; off.push([x, y]);
     }
-    Object.assign(R, { x: R.x + 1, y: R.y + 1, w: R.w - 2, h: R.h - 2 });
+    Object.assign(R, { x: R.x + rx, y: R.y + ry, w: R.w - 2 * rx, h: R.h - 2 * ry });
     for (const a of this.ents) if (a.alive && !this.walk(a.x, a.y)) [a.x, a.y] = this.nearestOpen(a.x, a.y);
-    return true;
+    this.step(() => { // seen when its words are read
+      for (const [x, y] of off) this.rent?.tiles.add(y * W + x);
+      this.ringFx = { t: 0.9, tiles: off, cx, cy }; this.slashFx = { t: 0.9, x: cx, y: cy, dir };
+    }, 0);
+    return 'ring';
+  }
+  // the share of blasts the arena still has room for: as thick on the ground as at 1.52's smallest, 16x7
+  roomLeft() { const R = this.rooms[0]; return this.rent ? Math.min(1, (R.w * R.h) / 112) : 1; }
+  // Spacial Rend's halves (1.53, the user's word): with the arena at its smallest each one cuts half of it away, the left,
+  // the upper, the right and the lower half in turn, round one way or the other. The half is marked first, for as many
+  // turns as whoever of the team stands deepest in it needs to walk out and one to spare, two at least (turns lost to
+  // sleep, ice or paralysis there do not count). Then it is gone, and whoever of the team is in it or sets foot in it
+  // falls on the spot. The next one joins it up again; one that comes while a half is still only marked opens its rifts
+  // and no more.
+  rendHalf(e) {
+    if (this.cut && !this.cut.on) return null;
+    const R = this.rooms[0], way = this.cut?.way ?? choice([1, 3]), k = this.cut ? (this.cut.k + way) % 4 : randInt(0, 3), [dx, dy] = HALVES[k];
+    const w = dx ? Math.floor(R.w / 2) : R.w, h = dy ? Math.floor(R.h / 2) : R.h, x = dx > 0 ? R.x + R.w - w : R.x, y = dy > 0 ? R.y + R.h - h : R.y, tiles = new Set();
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) tiles.add((y + j) * W + x + i);
+    const q = this.cut = { k, way, dx, dy, x, y, w, h, tiles, by: e, on: false, fresh: true, left: 2 };
+    const need = this.ents.filter((a) => a.alive && a.team === 'ally' && this.inCut(a)).map((a) => this.escapeSteps(a, tiles, 12));
+    q.left = clamp(Math.max(0, ...need) + 1, 2, 9);
+    this.step(() => { this.cutView = { ...q, gone: false }; }, 0);
+    return 'half';
+  }
+  // a tile cut away, one of the team in a half about to be, and the step from there to a tile nearer its edge that `shut`
+  // does not name (null: there is none)
+  gone(x, y) { return !!this.cut?.on && this.cut.tiles.has(y * W + x); }
+  inCut(a) { return !!this.cut && !this.cut.on && this.cut.tiles.has(a.y * W + a.x); }
+  cutDepth(x, y) { const q = this.cut; return q.dx < 0 ? q.x + q.w - x : q.dx > 0 ? x - q.x + 1 : q.dy < 0 ? q.y + q.h - y : y - q.y + 1; } // the steps out of it
+  wayOut(a, shut) {
+    const d = this.cutDepth(a.x, a.y);
+    return shuffle(DIRS8.slice()).find(([dx, dy]) => {
+      const x = a.x + dx, y = a.y + dy;
+      return this.cutDepth(x, y) < d && this.canStep(a.x, a.y, dx, dy) && !this.bosses.some((b) => b.alive && b.x === x && b.y === y) && !shut(y * W + x, x, y);
+    }) || null;
+  }
+  // a teammate leaves a half about to be cut away: over a tile nothing is falling on, squeezing past its own side where
+  // they stand in the way, and round a foe while there are turns to spare. With a turn to spare and nothing falling on it
+  // it fights on where it is rather than turn back (false); with none it goes whatever falls there
+  leaveCut(e) {
+    const d = this.cutDepth(e.x, e.y), spare = d < this.cut.left;
+    for (const falls of [(k) => this.marked(k), () => false]) {
+      const free = (k, x, y) => falls(k) || this.entAt(x, y);
+      let to = this.wayOut(e, free);
+      if (!to) for (const [dx, dy] of DIRS8) {
+        const x = e.x + dx, y = e.y + dy, o = this.entAt(x, y), n = this.cutDepth(x, y);
+        if (!this.canStep(e.x, e.y, dx, dy)) continue;
+        const on = o?.team === 'ally' && n < d && this.wayOut(o, free);
+        if (on) { to = [dx + on[0], dy + on[1]]; break; }
+        if (spare && n === d && !free(y * W + x, x, y) && this.wayOut({ x, y }, free)) to = [dx, dy];
+      }
+      if (to) { this.moveAnim(e, e.x, e.y); e.x += to[0]; e.y += to[1]; e.face = to.map(Math.sign); return true; }
+      if (spare && !this.marked(e.y * W + e.x)) return false;
+    }
+    return false;
+  }
+  // the end of a turn: a marked half comes a turn nearer, or is cut away
+  cutTurn() {
+    const q = this.cut, caught = () => { for (const a of this.ents.slice()) if (a.alive && a.team === 'ally' && this.gone(a.x, a.y)) this.swallow(a); };
+    if (!q) return;
+    if (q.on) return caught(); // (nobody is ever put there: whoever steps in has fallen already)
+    if (q.fresh || q.held) { q.fresh = q.held = false; return; } // marked this very turn, or one of the team in it lost its turn to sleep, ice or paralysis (statusSkip)
+    if (--q.left > 0) {
+      const left = q.left;
+      this.step(() => {
+        if (this.cutView) this.cutView.left = left;
+        if (left === 1) { sfx('buff'); this.msg(tr(`곧 ${SIDE_KO[q.k]} 절반이 잘려 나간다! 이번 턴에 나가야 한다!`, `The ${SIDE_EN[q.k]} half is about to go! Get out this turn!`), COL.red); }
+      }, left === 1 ? 0.2 : 0);
+      return;
+    }
+    q.on = true;
+    for (const b of this.bosses) for (const t of [b.tele, b.sigRun?.tele, b.sigRun2?.tele]) for (const k of q.tiles) t?.tiles.delete(k); // nothing is left there to strike
+    this.step(() => {
+      this.cutView = { ...q, gone: true };
+      this.slashFx = { t: 1.1, x: (q.dx < 0 ? q.x + q.w : q.dx > 0 ? q.x : q.x + q.w / 2) * TILE, y: (q.dy < 0 ? q.y + q.h : q.dy > 0 ? q.y : q.y + q.h / 2) * TILE, dir: q.dx ? [0, 1] : [1, 0] };
+      this.shake = 0.5; sfx('super');
+      this.msg(tr(`${SIDE_KO[q.k]} 절반이 잘려 나갔다! 그 안에 들어가면 바로 쓰러진다!`, `The ${SIDE_EN[q.k]} half is cut away! Step in there and you faint at once!`), COL.red);
+    }, 0.6);
+    caught();
+  }
+  // one of the team in a half that is cut away: it falls at once, whatever its HP
+  swallow(a) {
+    a.mon.hp = 0;
+    this.step(() => {
+      a.hurt = 0.5; this.shake = 0.4; sfx('super'); this.flash = { e: a, t: 0.4, of: 0.4, color: '#ff9ad8' };
+      this.pop(a, tr('즉사', 'GONE'), '#ff9ad8'); this.msg(tr(`${a.mon.name}은(는) 잘려 나간 공간에 삼켜졌다!`, `${a.mon.name} was swallowed by the severed space!`), COL.red);
+    }, 0.4);
+    this.faint(a, this.cut?.by);
   }
 
   // "second page": the boss gets back up with a share of its HP (2/3 by default), hits harder and switches to its own,
@@ -1992,7 +2139,7 @@ export class Dungeon {
       if (where === 'full') return toast(tr('동료 명부가 가득 찼다.', 'The companion roster is full.'), COL.red);
       if (LEGENDS.has(mon.sp)) S.flags['got_' + mon.sp] = true; // a legend that joined never comes back as a missed one
       jingle('fanfa4');
-      if (where === 'party' && !this.done) { const [x, y] = this.freeNear(this.player.x, this.player.y); this.mates.push(this.addEnt(m, x, y, 'ally')); }
+      if (where === 'party' && !this.done) { const [x, y] = this.placeBy(this.player.x, this.player.y); this.mates.push(this.addEnt(m, x, y, 'ally')); }
       toast(where === 'party' ? tr(`${name}이(가) 동료가 되어 함께 간다!`, `${name} joined and travels with you!`) : where === 'home' ? tr(`${name}이(가) 동료가 되었다! (뭍의 팀에서 기다린다)`, `${name} joined! (waiting with the team ashore)`) : tr(`${name}이(가) 동료가 되었다! (마을의 동료 명부로)`, `${name} joined! (waiting in the town roster)`), COL.blue);
     } }], res));
   }
@@ -2089,7 +2236,7 @@ export class Dungeon {
     m.hp = Math.max(1, Math.floor(m.maxhp * pct)); m.status = null; m.stages = {};
     this.mates = this.mates.filter((a) => a.mon !== m);
     this.ents = this.ents.filter((a) => a.mon !== m);
-    const [x, y] = this.freeNear(this.player.x, this.player.y);
+    const [x, y] = this.placeBy(this.player.x, this.player.y);
     this.mates.push(this.addEnt(m, x, y, 'ally'));
     this.revivedN = (this.revivedN || 0) + 1;
     this.msg(tr(`${m.name}이(가) 기운을 되찾고 일어났다!`, `${m.name} got back on its feet!`), COL.green);
@@ -2129,6 +2276,8 @@ export class Dungeon {
     if (this.timeFx) { this.timeFx.t -= dt; if (this.timeFx.t <= 0) this.timeFx = null; }
     if (this.lightFx) { this.lightFx.t -= dt; if (this.lightFx.t <= 0) this.lightFx = null; }
     if (this.shake) this.shake = Math.max(0, this.shake - dt);
+    if (this.slashFx) { this.slashFx.t -= dt; if (this.slashFx.t <= 0) this.slashFx = null; }
+    if (this.ringFx) { this.ringFx.t -= dt; if (this.ringFx.t <= 0) this.ringFx = null; }
     if (!this.done && !held() && !this.waitGuest) this.updateFire(G.rdt ?? dt); // the guide, co-op, a phone's menu panel or its turn-sideways notice holds it too, and a co-op guest's turn being waited for (nobody can move until it is played)
     // X/C/M/J/Tab/P pressed while a turn plays out wait for it instead of being dropped; so do an arrow or A tapped
     // then, however briefly (the step or the rest follows once the turn is over)
@@ -2195,7 +2344,7 @@ export class Dungeon {
       if (!this.stepped) this.tapDir = [dx, dy];
       if (!(dx && dy) && G.real - this.dirSince < 0.045) return;
       if (input.isDown('shift')) { this.player.face = [dx, dy]; this.stepped = true; this.tapDir = null; return; }
-      if (this.stepped && G.real - this.dirSince < 0.22) return;
+      if (this.stepped && (G.real - this.dirSince < 0.22 || this.gone(this.player.x + dx, this.player.y + dy))) return; // (a held arrow stops at the edge of a half cut away: only a fresh press steps in, 1.53)
       if (this.nextMoveAt && G.time < this.nextMoveAt) return;
       this.nextMoveAt = G.time + 0.13; this.stepped = true; this.tapDir = null;
       return this.playerAct('move', [dx, dy]);
@@ -2258,6 +2407,8 @@ export class Dungeon {
     if (this.altar && !this.lit) this.drawAltar(c, this.altar[0] * TILE + 12, this.altar[1] * TILE + 12);
     // telegraphed danger tiles (brighter on the last turn) and the blast flash
     if (this.rent) for (const k of this.rent.tiles) this.drawRent(c, k % W, Math.floor(k / W));
+    if (this.ringFx) this.drawRing(c);
+    if (this.cutView) this.drawHalf(c);
     if (this.flames.size) this.drawFlames(c, x0, y0, x1, y1);
     for (const d of this.drops) if (!d.hit) this.drawDropMark(c, d);
     for (const boss of this.bosses) for (const tele of boss.alive ? [boss.tele, boss.sigRun?.tele, boss.sigRun2?.tele] : []) { // a blast, Hyper Beam's band, a storm's marks
@@ -2275,6 +2426,7 @@ export class Dungeon {
       }
       if (tele.fx === 'shadow' && boss.hidden) this.drawShadow(c, tele.at[0] * TILE + 12, tele.at[1] * TILE + 16);
     }
+    if (this.cutView) this.drawHalfWords(c);
     if (this.blast) {
       const b = this.blast, f = 1 - b.t / 0.45;
       c.globalAlpha = Math.min(0.85, b.t * 2) * (b.orbs ? Math.min(1, f * 1.6) : 1);
@@ -2287,10 +2439,10 @@ export class Dungeon {
         c.fillStyle = g; c.fillRect(x - 9, y - 9, 18, 18);
       }
     }
-    if (this.beamFx) { // Hyper Beam: a thick bright line from the boss to the arena's edge
+    if (this.beamFx) { // Hyper Beam: a thick bright line from the boss to the arena's edge (rgb: another's colour, Salamence's fire, 1.53)
       const b = this.beamFx, [dx, dy] = DIRS8[b.k], x = b.x * TILE + 12, y = b.y * TILE + 8, a = Math.min(1, b.t * 4);
       c.lineCap = 'round';
-      c.strokeStyle = `rgba(255,214,90,${0.6 * a})`; c.lineWidth = 22; c.beginPath(); c.moveTo(x, y); c.lineTo(x + dx * 900, y + dy * 900); c.stroke();
+      c.strokeStyle = `rgba(${b.rgb || '255,214,90'},${0.6 * a})`; c.lineWidth = 22; c.beginPath(); c.moveTo(x, y); c.lineTo(x + dx * 900, y + dy * 900); c.stroke();
       c.strokeStyle = `rgba(255,255,240,${a})`; c.lineWidth = 8; c.beginPath(); c.moveTo(x, y); c.lineTo(x + dx * 900, y + dy * 900); c.stroke();
       c.lineCap = 'butt';
     }
@@ -2334,6 +2486,7 @@ export class Dungeon {
       c.strokeStyle = `rgba(200,225,255,${t.t})`; c.lineWidth = 2;
       for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(x, y, (1 - t.t) * 260 + i * 26, 0, Math.PI * 2); c.stroke(); }
     }
+    if (this.slashFx) this.drawSlash(c, camX, camY);
     this.camX = camX; this.camY = camY;
   }
   // a battlefield's building or prop, at its place in the town (shifted by the battle window)
@@ -2489,6 +2642,94 @@ export class Dungeon {
     c.fillStyle = '#140a1e'; c.fillRect(px, py, TILE, TILE);
     c.fillStyle = `rgba(255,154,216,${a})`;
     c.fillRect(px + 3 + h * 2, py + 4, 1, 8); c.fillRect(px + 4 + h * 2, py + 11, 5, 1); c.fillRect(px + 15 - h, py + 15, 1, 6);
+  }
+  // the edge Spacial Rend has just torn off (rendArena): its tiles drift out into the void, turning and shrinking
+  drawRing(c) {
+    const r = this.ringFx, f = 1 - r.t / 0.9, size = TILE * (1 - f * 0.55);
+    c.strokeStyle = 'rgba(255,170,230,0.8)'; c.lineWidth = 1;
+    for (const [x, y] of r.tiles) {
+      const px = x * TILE + 12, py = y * TILE + 12, dx = px - r.cx, dy = py - r.cy, n = Math.hypot(dx, dy) || 1, go = f * f * 26 * (0.6 + ((x * 7 + y * 5) % 5) / 6);
+      c.save(); c.globalAlpha = Math.max(0, 1 - f * 1.05);
+      c.translate(px + (dx / n) * go, py + (dy / n) * go); c.rotate(((x * 3 + y) % 5 - 2) * f * 0.35);
+      if (this.bg) c.drawImage(this.bg, x * TILE, y * TILE, TILE, TILE, -size / 2, -size / 2, size, size);
+      c.strokeRect(-size / 2, -size / 2, size, size); c.restore();
+    }
+  }
+  // a half of the arena about to be cut away (striped, faster on its last turn, its turns written on it) or gone (the dark
+  // between spaces under slanting slices, a slash on every tile), its edge towards the rest of the arena alight
+  drawHalf(c) {
+    const q = this.cutView, t = G.time, X = q.x * TILE, Y = q.y * TILE, w = q.w * TILE, h = q.h * TILE, last = !q.gone && q.left <= 1, beat = Math.sin(t * (last ? 16 : 8));
+    c.save(); c.beginPath(); c.rect(X, Y, w, h); c.clip();
+    if (q.gone) {
+      const g = c.createLinearGradient(X, Y, X + w, Y + h);
+      g.addColorStop(0, 'rgba(12,4,30,0.92)'); g.addColorStop(0.55, 'rgba(38,8,70,0.88)'); g.addColorStop(1, 'rgba(8,2,22,0.94)');
+      c.fillStyle = g; c.fillRect(X, Y, w, h);
+      for (let i = -h * 2, n = 0; i < w + h; i += 13, n++) {
+        const x = X + i + ((t * 9) % 13);
+        c.strokeStyle = `rgba(255,150,224,${0.16 + 0.16 * Math.sin(t * 2.6 + n * 1.7)})`; c.lineWidth = n % 3 ? 1 : 2;
+        c.beginPath(); c.moveTo(x, Y + h); c.lineTo(x + h * 1.35, Y); c.stroke();
+      }
+      for (let n = 0; n < 30; n++) { c.fillStyle = `rgba(255,230,255,${0.25 + 0.5 * Math.abs(Math.sin(t * 2 + n))})`; c.fillRect(Math.round(X + ((n * 71 + t * (6 + (n % 5) * 3)) % w)), Math.round(Y + ((n * 43 + n * n) % h)), 1, 1); }
+    } else {
+      c.fillStyle = `rgba(52,6,104,${0.5 + 0.1 * beat})`; c.fillRect(X, Y, w, h);
+      c.strokeStyle = `rgba(${last ? '255,150,190' : '255,190,248'},${(last ? 0.62 : 0.46) + 0.16 * beat})`; c.lineWidth = 7;
+      for (let i = -h - 24 + ((t * (last ? 40 : 18)) % 24); i < w + h; i += 24) { c.beginPath(); c.moveTo(X + i, Y + h + 4); c.lineTo(X + i + h + 8, Y - 4); c.stroke(); }
+    }
+    c.restore();
+    for (const k of q.tiles) {
+      const x = (k % W) * TILE, y = Math.floor(k / W) * TILE, a = q.gone ? 0.55 + 0.35 * Math.sin(t * 5 + x / TILE + y / TILE) : 0.6 + 0.3 * beat;
+      c.strokeStyle = `rgba(255,120,210,${0.22 + a * 0.2})`; c.lineWidth = 1; c.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+      if (q.gone) for (const [col, lw, d] of [[`rgba(255,90,200,${a * 0.75})`, 3, 7], [`rgba(255,244,255,${a})`, 1, 6]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(x + d, y + TILE - d); c.lineTo(x + TILE - d, y + d); c.stroke(); }
+    }
+    // the edge it is cut along
+    const at = q.dx ? [q.dx < 0 ? X + w : X, Y, 0, TILE, q.h] : [X, q.dy < 0 ? Y + h : Y, TILE, 0, q.w], jag = () => (q.gone ? (Math.random() - 0.5) * 2.6 : 0);
+    for (const [col, lw] of q.gone ? [['rgba(255,80,200,0.6)', 6], ['rgba(255,240,255,0.95)', 2]] : [[`rgba(255,90,210,${0.55 + 0.35 * beat})`, 4], [`rgba(255,255,255,${0.7 + 0.3 * beat})`, 1.5]]) {
+      c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(at[0], at[1]);
+      for (let n = 1; n <= at[4] * 2; n++) c.lineTo(at[0] + (at[2] * n) / 2 + (at[2] ? 0 : jag()), at[1] + (at[3] * n) / 2 + (at[3] ? 0 : jag()));
+      c.stroke();
+    }
+  }
+  // what it is and what it does, written on it (over the red marks) where nobody stands in front of it
+  drawHalfWords(c) {
+    const q = this.cutView, last = !q.gone && q.left <= 1;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    const spot = (n) => (q.dx ? [q.x + q.w / 2, q.y + (q.h * n) / 6] : [q.x + (q.w * n) / 6, q.y + q.h / 2]);
+    const clear = (n) => { const [a, b] = spot(n); return !this.ents.some((e) => e.alive && Math.abs(e.x + 0.5 - a) < 2.7 && Math.abs(e.y + 0.5 - b) < 1.4); };
+    if (!q.at || !clear(q.at)) q.at = [3, 1, 5].find(clear) ?? q.at ?? 3;
+    const [x, y] = spot(q.at).map((v) => Math.round(v * TILE)), words = q.gone ? [tr('공간절단', 'SEVERED'), tr('들어가면 즉사', 'enter and faint')] : [tr(`공간절단 ${q.left}턴 뒤`, `Severed in ${q.left}`), tr('남아 있으면 즉사', 'stay and faint')];
+    const fonts = ['11px Galmuri11B', '9px Galmuri9'], tw = Math.round(Math.max(...words.map((t, n) => { c.font = fonts[n]; return c.measureText(t).width; }))) + 12;
+    c.fillStyle = 'rgba(20,4,34,0.88)'; c.fillRect(x - Math.round(tw / 2), y - 14, tw, 28);
+    words.forEach((t, n) => { c.font = fonts[n]; c.fillStyle = n ? '#ffb0b8' : q.gone ? '#ffd8f6' : last ? '#ff8a7a' : '#ffe27a'; c.fillText(t, x, y + (n ? 7 : -5)); });
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  }
+  // the cut itself (rendArena, cutTurn): a line of light runs along it, the picture's two sides slip past each other and
+  // join again, splinters flying off
+  drawSlash(c, camX, camY) {
+    const s = this.slashFx, of = 1, f = clamp(1 - s.t / of, 0, 1), cx = s.x - camX, cy = s.y - camY, [vx, vy] = s.dir, nx = -vy, ny = vx, far = 900, { width, height } = c.canvas;
+    const slip = f < 0.14 ? 0 : f < 0.28 ? (f - 0.14) / 0.14 : f < 0.6 ? 1 : Math.max(0, 1 - (f - 0.6) / 0.3);
+    if (slip > 0) {
+      const T = (this.slashBuf ||= document.createElement('canvas'));
+      if (T.width !== width || T.height !== height) { T.width = width; T.height = height; }
+      const tc = T.getContext('2d'); tc.globalCompositeOperation = 'copy'; tc.drawImage(c.canvas, 0, 0);
+      c.fillStyle = '#1a0630'; c.fillRect(0, 0, width, height);
+      for (const g of [1, -1]) {
+        const ox = (vx * 7 + nx * 2.5) * slip * g, oy = (vy * 7 + ny * 2.5) * slip * g, p = (a, b) => [cx + vx * a + nx * b * g + (b ? 0 : ox), cy + vy * a + ny * b * g + (b ? 0 : oy)];
+        c.save(); c.beginPath(); c.moveTo(...p(-far, 0)); c.lineTo(...p(far, 0)); c.lineTo(...p(far, far)); c.lineTo(...p(-far, far)); c.closePath(); c.clip();
+        c.drawImage(T, ox, oy); c.restore();
+      }
+    }
+    const a = f < 0.6 ? 1 : Math.max(0, 1 - (f - 0.6) / 0.4), run = Math.min(1, f / 0.14) * 2 * 460;
+    c.lineCap = 'round';
+    for (const [col, lw] of [[`rgba(255,70,190,${0.35 * a})`, 13], [`rgba(255,150,230,${0.7 * a})`, 5], [`rgba(255,255,255,${a})`, 1.6]]) {
+      c.strokeStyle = col; c.lineWidth = lw * (1 - 0.4 * f);
+      c.beginPath(); c.moveTo(cx - vx * 460, cy - vy * 460); c.lineTo(cx + vx * (run - 460), cy + vy * (run - 460)); c.stroke();
+    }
+    c.lineCap = 'butt';
+    if (f > 0.12) for (let n = 0; n < 26; n++) {
+      const p = (((n * 37) % 100) / 100 * 2 - 1) * 190, r = f * (14 + (n * 13) % 30) * (n % 2 ? 1 : -1), x = cx + vx * p + nx * r, y = cy + vy * p + ny * r, z = (1 - f) * (2 + (n % 3));
+      c.fillStyle = n % 3 ? `rgba(255,170,235,${a})` : `rgba(255,255,255,${a})`;
+      c.beginPath(); c.moveTo(x, y - z); c.lineTo(x + z, y + z * 0.4); c.lineTo(x - z * 0.7, y + z); c.fill();
+    }
   }
   // where Shadow Force will burst out: a dark pool swirling under its mark
   drawShadow(c, x, y) {

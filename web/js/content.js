@@ -2,7 +2,7 @@
 // The Joseon-era chapters (1392-1945) live here; earlier eras are in content_ancient.js, the war in content_war.js.
 // NPC species ids come from the ROM's national dex; names are read from dex.json at runtime.
 
-import { K, EN_EXTRA, CELEBI, RIFT_CELEBI, T, SIG, SIG_AT1, SIG_AT2, SACRED_LEAVE, storm, paired } from './content_k.js';
+import { K, EN_EXTRA, CELEBI, RIFT_CELEBI, T, SIG, SIG_AT1, SIG_AT2, SACRED_LEAVE, storm, paired, UP2, second } from './content_k.js';
 import { ANCIENT, ANCIENT_QITEMS } from './content_ancient.js';
 import { WAR, WAR_QITEMS, FACTIONS, FACTION_TALK, FACTION_PICK } from './content_war.js';
 import { ERA_1905, ERA_YALTA, ERA_POTSDAM, ERA_1979, ERA_1988, ERA_1997, MODERN_QITEMS, addPostWar, addSkyLine, addFinale, spyLog } from './content_modern.js';
@@ -28,7 +28,8 @@ function origin(aura, msg, name, type, pats, use) {
 
 // Palkia (1.36). Its telegraphed blasts take turns among its moves (dungeon.js charge: mix; k: a later form's harder
 // hits). It rises twice: the Origin Forme, whose blasts are Spacial Rend's and the same moves, and a last form that
-// does nothing but Spacial Rend with a second move beside it, two at once (ult, dungeon.js ultTurn).
+// does nothing but Spacial Rend with a second move beside it, two at once (ult, dungeon.js ultTurn). Each Spacial Rend
+// tears the arena in, and from the fifth on cuts half of what is left away for good (1.53, dungeon.js rendHalf).
 const REND = K('공간절단', 'Spacial Rend'), REND_PATS = ['cross|ring', 'quad', 'star', 'rows|x', 'checker|near'];
 const palkiaMix = (k, first = []) => [...first,
   { name: K('하이드로펌프', 'Hydro Pump'), type: 11, dmg: 0.36 * k, pats: ['slash', 'quad', 'rows', 'rings'] },
@@ -47,7 +48,10 @@ const PALKIA_ORIGIN = { hp: 2 / 3, atk: 1.3, cap: 0.42, form: K('오리진폼', 
 const PALKIA_LAST = { hp: 0.6, atk: 1.1, def: 1.2, cap: 0.44, aura: '#ffe6f6', form: K('공간의 지배자', 'Ruler of Space'),
   msg: K('펄기아가 또다시 일어선다! 3페이즈, 겹쳐진 공간 사이로 공간절단과 또 하나의 기술이 한꺼번에 쏟아진다!', 'Palkia rises yet again! Phase three: through the overlapping spaces, Spacial Rend and a second move come down at once!'),
   line: [{ who: 484, name: K('펄기아', 'Palkia'), text: K('…공간은 하나가 아니다. 겹쳐진 두 공간의 힘을 한꺼번에 받아 보아라!', '...Space is not one. Take the power of two overlapping spaces at once!') }],
-  ult: { use: [[SIG.rend3, SIG.spouts], [SIG.aura, SIG.rend3], [SIG.rend3, SIG.meteor3]] } };
+  // (1.53, the user's word: down to a fifth of its HP it mends itself, once, back up to three fifths; dungeon.js bossPhase)
+  tele: [{}, { at: 0.2, healTo: 0.6, msg: K('펄기아가 찢어진 공간을 끌어모은다!', 'Palkia draws the torn space back to itself!'),
+    healed: (m, n) => [`${m}이(가) 이어 붙인 공간으로 상처를 메워 HP를 ${n} 회복했다!`, `${m} closed its wounds with mended space and regained ${n} HP!`] }],
+  ult: { use: [[SIG.rend3, SIG.spouts], [SIG.rend3, SIG.aura], [SIG.rend3, SIG.meteor3]] } }; // (Spacial Rend first: the other is drawn on the floor it leaves, 1.53)
 
 export const QITEMS = {
   timber: { name: '궁궐 목재', desc: '경복궁을 지을 튼튼한 소나무 목재.' },
@@ -69,14 +73,6 @@ export const QITEMS = {
   herb: { name: K('약초', 'Herb'), desc: K('궁궐 공사로 다친 일꾼들에게 달여 줄 북악산 약초.', 'A medicinal herb from Mt. Bugak, to brew for the workers hurt building the palace.') },
 };
 
-// Second forms (1.52, the user's word) for the lake guardians, Gardevoir and Metagross: each rises once more with every
-// stat and its HP a fifth over its first form's (buff, as the Forces of Nature's Therian Forme: content_wkit.js), and its
-// blasts, signature moves and the cap on its ordinary hits a fifth harder with them. Made to be hard to dodge: a blast
-// every other turn, two shapes at once with one of them on the team itself (its ground marked half the time), and at four
-// marks of its HP a signature move, one of them a blow no one can step away from. Its stronger moves are for the fight:
-// whoever joins comes with the first form's (joinMoves).
-const UP2 = 1.2, UP2_AT = [0.88, 0.64, 0.4, 0.18];
-const second = (o) => ({ hp: 1, atk: 1, buff: UP2, ...o, sig: { use: o.use, at: UP2_AT } });
 // a volley that follows its target and cannot miss, let go from where the boss stands (shot; dungeon.js sigStart 'chase').
 // Swift is after the whole team at once (all), as it hits every foe in the games
 const SWIFT = { kind: 'chase', shot: true, all: true, name: K('스피드스타', 'Swift'), type: 0, dmg: 0.14, flash: '#ffe87a',
@@ -899,6 +895,7 @@ const JOSEON = [
             { who: 484, text: '그오오오오…!! 뒤틀린 공간 한가운데, 펄기아가 포효한다!' },
             { who: CELEBI, name: '세레비', text: '시대를 넘나든 시간이 공간까지 비틀어 버렸어! 펄기아를 진정시켜 줘!' },
             { who: CELEBI, name: '세레비', text: K('펄기아는 두 번 다시 일어설 거야! 마지막에는 공간절단과 다른 기술을 한꺼번에 쓰니까, 붉은 칸을 끝까지 잘 봐!', 'Palkia will rise twice! At the last it uses Spacial Rend and another move at once, so watch the red tiles to the end!') },
+            { who: CELEBI, name: '세레비', text: K('공간절단을 쓸수록 싸움터가 좁아지고, 다 좁아지면 절반을 통째로 잘라 내! 보랏빛 줄무늬가 보이면 그 절반에서 꼭 나와. 잘린 곳에 들어가면 바로 쓰러져!', 'Each Spacial Rend tears the arena in, and at its smallest half of it is cut away! When you see violet stripes, get out of that half. Step into what is cut away and you faint at once!') },
             { who: 'partner', text: '1392년부터 여기까지 왔어. 끝까지 함께야!' }],
           after: [
             { who: 484, text: '…………. 공간을 비튼 것은 내가 아니다. 더 깊은 곳… 모든 것을 만든 자가 눈을 떴다.' },

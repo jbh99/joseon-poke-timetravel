@@ -1,7 +1,7 @@
 // The last era: the Korean War (1950-1953). The player picks the side whose people they stay with;
 // both routes follow the real course of the war and end at the armistice. Town, NPCs and the main
 // quest come from the chosen side (S.faction); dungeons and the finale are shared.
-import { K, T, CELEBI, RIFT_CELEBI, SIG } from './content_k.js';
+import { K, T, CELEBI, RIFT_CELEBI, SIG, UP2, second, storm } from './content_k.js';
 import { S } from './game.js';
 import { tr } from './i18n.js'; // runtime lines (they read a name) must follow the language live; K() is for fixed story text
 
@@ -176,6 +176,40 @@ SOUTH.main.unshift(...BATTLE_STEPS);
 NORTH.main.unshift(...BATTLE_STEPS);
 const side = () => (S.faction === 'north' ? NORTH : SOUTH);
 
+// The second forms of 1950's Garchomp and Salamence (1.53, the user's word: strong ones), built as 1.52's (content_k.js second):
+// Mega Garchomp, whose wings turn to scythes with more power than it can hold, and Mega Salamence, whose two wings join
+// into one crescent (no sprites exist for them here: aura + name, as for Gardevoir and Metagross). Half as much HP again as
+// those have, they go on attacking while a blast charges (relentless) and fly at whoever stands farthest in their ordinary
+// turns too (chaseMoves): without that a team of 1950's level was done with one in twenty turns. Garchomp's Dragon Rush could
+// be dodged in its first form and cannot be now; Salamence breathes fire round a full circle while its blasts go on
+const MACH = { kind: 'chase', name: K('드래곤다이브', 'Dragon Rush'), type: 16, dmg: 0.29,
+  tell: (name, who) => [`${name}의 드래곤다이브! 마하의 속도로 가장 멀리 있는 ${who}에게 덮쳐든다! 피할 수 없다!`, `${name}'s Dragon Rush! At Mach speed it dives at ${who}, the farthest away! There is no dodging it!`] };
+const EDGES = { kind: 'blades', name: K('스톤에지', 'Stone Edge'), type: 5, dmg: 0.44,
+  tell: (name) => [`${name}의 스톤에지! 낫이 땅을 가르자 날카로운 바위가 솟아오르려 한다!`, `${name}'s Stone Edge! Its scythes split the ground and sharp stones are about to rise!`] };
+const ROCKS = storm('스톤샤워', 'Rock Slide', 5, '#e8d0a0', '바위', 'rocks', { dmg: 0.38, spots: 14 });
+const GARCHOMP2 = second({ hp: 1.5, cap: 0.44, relentless: true, form: K('메가', 'Mega'), aura: '#ff9a5a', moves: [200, 89, 444, 407], chaseMoves: [407], use: [MACH, ROCKS, EDGES, MACH],
+  msg: K('한카리아스가 쓰러지지 않는다! 넘쳐흐르는 힘에 두 날개가 거대한 낫으로 바뀌며 메가진화했다!', 'Garchomp will not fall! More power than it can hold turns its wings to great scythes, and it Mega Evolves!'),
+  line: [{ who: 445, name: K('한카리아스', 'Garchomp'), text: K('…멈춰, 멈춰, 멈춰!! 저 소리가 들리지 않을 때까지, 내가 더 크게 울부짖겠다!', '...Stop, stop, STOP!! I will roar louder still, until I cannot hear that noise!') }],
+  tele: [
+    { name: K('역린', 'Outrage'), every: 2, dmg: 0.46, stagger: 1, first: 2, pats: ['cone|target', 'cross|scope', 'slash|target', 'pinwheel|ring', 'rows|target'], type: 16 },
+    { at: 0.5, name: K('지진', 'Earthquake'), every: 2, dmg: 0.52, stagger: 1, pats: ['rings|target', 'lattice', 'checker|target', 'bombs|scope', 'star|target'], type: 4,
+      msg: K('메가한카리아스가 두 낫을 땅에 내리꽂는다! 온 땅이 뒤흔들리며 공격이 더욱 거세진다!', 'Mega Garchomp drives both scythes into the ground! The whole earth shakes and its attacks grow fiercer still!') },
+  ] });
+const RETURN = { kind: 'chase', name: K('제비반환', 'Aerial Ace'), type: 2, dmg: 0.29,
+  tell: (name, who) => [`${name}의 제비반환! 초승달 날개가 가장 멀리 있는 ${who}을(를) 노리고 날아든다! 피할 수 없다!`, `${name}'s Aerial Ace! Its crescent wing sweeps down on ${who}, the farthest away! There is no dodging it!`] };
+const STARS = storm('용성군', 'Draco Meteor', 16, '#ffd0a0', '유성', 'meteors', { dmg: 0.38, spots: 14 });
+const BREATH = { ...SIG.beam, name: K('화염방사', 'Flamethrower'), type: 10, dmg: SIG.beam.dmg * UP2, status: 'brn', chance: 0.3, rgb: '255,120,40', flash: '#ffb070',
+  tell: (name) => [`${name}의 화염방사! 360도로 불길을 내뿜으며 공격도 계속된다!`, `${name}'s Flamethrower! It breathes fire in a full circle, still attacking!`],
+  spent: (name) => [`${name}은(는) 불길을 모두 내뿜고 숨을 고르고 있다! 지금 공격하면 1.5배!`, `${name} has breathed out all its fire and must catch its breath! Attacks deal 1.5x now!`] };
+const SALAMENCE2 = second({ hp: 1.5, cap: 0.44, relentless: true, form: K('메가', 'Mega'), aura: '#ff6a7a', moves: [200, 542, 126, 332], chaseMoves: [332], use: [RETURN, STARS, BREATH, RETURN],
+  msg: K('보만다가 쓰러지지 않는다! 두 날개가 초승달처럼 하나로 이어지며 메가진화했다!', 'Salamence will not fall! Its two wings join into one like a crescent moon, and it Mega Evolves!'),
+  line: [{ who: 373, name: K('보만다', 'Salamence'), text: K('…아직이다! 이 하늘을 얼마나 오래 꿈꿔 왔는지, 너희는 모른다!', '...Not yet! You cannot know how long I have dreamed of this sky!') }],
+  tele: [
+    { name: K('하이퍼보이스', 'Hyper Voice'), every: 2, dmg: 0.46, stagger: 1, first: 2, pats: ['rings|target', 'ring|scope', 'frame|target', 'cols|target', 'bowtie|target'], type: 0 },
+    { at: 0.5, name: K('이판사판태클', 'Double-Edge'), every: 2, dmg: 0.52, stagger: 1, pats: ['slash|target', 'star|target', 'x|scope', 'checker|target', 'rows|cross'], type: 2,
+      msg: K('메가보만다가 갈라진 하늘 높이 날아올랐다! 공격이 더욱 거세진다!', 'Mega Salamence soars high into the torn sky! Its attacks grow fiercer still!') },
+  ] });
+
 export const WAR = [
   {
     year: 1950, years: '1950 – 1953', title: K('한국 전쟁', 'The Korean War'), sub: K('갈라진 땅, 이어지는 마음', 'A land divided, hearts still joined'),
@@ -198,7 +232,8 @@ export const WAR = [
         sides: [SEOUL_S, SEOUL_N, GROUDON_CMD, KYOGRE_CMD] }, // the getters return one side: this lets the translation binder see both
       nakdong: { name: K('낙동강 전선', 'Nakdong Front'), tiles: T.flat, floors: 4, lv: [56, 60], mons: [262, 229, 112, 76, 26, 82, 135, 335, 336, 357], bgm: 'd_agito',
         field: [{ sp: 383, mul: 1.2, msg: (n) => tr(`낙동강 전선의 뜨거운 여름 볕에 ${n}의 힘이 끓어오른다! (능력 +20%)`, `The blazing summer sun over the Nakdong front makes ${n}'s power boil over! (stats +20%)`) }],
-        boss: { sp: 445, lv: 64, lvMin: 58, lvUp: 4, hp: 2.2, atk: 0.95, cap: 0.35, bgm: 'ba_chanp', moves: [407, 89, 242, 337], // 600-class tier (dungeon.js bossTier) scales these
+        boss: { sp: 445, lv: 64, lvMin: 58, lvUp: 4, hp: 2.2, atk: 0.95, cap: 0.35, bgm: 'ba_chanp', moves: [407, 89, 242, 337], joinMoves: [407, 89, 242, 337], // 600-class tier (dungeon.js bossTier) scales these
+          revive: GARCHOMP2,
           tele: [
             { name: K('지진', 'Earthquake'), every: 3, dmg: 0.38, stagger: 1, pats: ['near', 'rings', 'lattice', 'cols'], type: 4, first: 2 },
             { at: 0.5, name: K('드래곤다이브', 'Dragon Rush'), every: 2, dmg: 0.42, stagger: 1, pats: ['target', 'blocks', 'cone', 'star', 'quad'], type: 16,
@@ -208,7 +243,7 @@ export const WAR = [
           say: [
             { who: 'narr', text: K('포탄이 떨어지는 강가 모래밭이 갈라지며, 상어를 닮은 용이 솟구쳤다!', 'The sandbank under the shellfire splits open, and a shark-like dragon bursts out!') },
             { who: 445, name: K('한카리아스', 'Garchomp'), text: K('그르르르… 쾅, 쾅, 쾅… 시끄러워… 모두 사라져라!!', 'Grrrr... boom, boom, boom... so loud... everything, vanish!!') },
-            { who: 'partner', text: K('한카리아스는 정말 빨라! 붉은 칸을 피하는 데만 집중하고, 빈틈이 생기면 그때 공격하자!', 'Garchomp is incredibly fast! Focus on dodging the red tiles and strike only when it leaves an opening!') }],
+            { who: 'partner', text: K('한카리아스는 정말 빨라! 쓰러져도 메가진화해서 더 강하게 일어설 거야. 붉은 칸을 피하는 데만 집중하고, 빈틈이 생기면 그때 공격하자!', 'Garchomp is incredibly fast! Even beaten it will Mega Evolve and rise again, stronger. Focus on dodging the red tiles and strike only when it leaves an opening!') }],
           after: [{ who: 445, name: K('한카리아스', 'Garchomp'), text: K('…헉, 헉. 그 소리가 무서웠을 뿐이야. 너희는… 다친 사람들을 지키러 왔구나.', '...Huff, huff. I was only scared of the noise. You... came to protect the wounded.') }],
           join: K('한카리아스가 지느러미를 접고 고개를 숙였다. 함께 가고 싶어 한다!', 'Garchomp folds its fins and lowers its head. It wants to come along!') } },
       incheon: { name: K('인천 앞바다', 'Off Incheon'), tiles: T.deepsea, floors: 3, lv: [57, 61], water: true, mons: [73, 91, 99, 117, 119, 121, 130, 131, 224, 226, 319, 365], bgm: 'naminori',
@@ -240,11 +275,12 @@ export const WAR = [
           join: K('마기라스가 묵직한 발걸음으로 다가왔다. 함께 가고 싶어 한다!', 'Tyranitar comes closer with heavy steps. It wants to come along!') } },
       panmun: { name: K('판문점 · 시간의 틈', 'Panmunjom · Rift'), tiles: T.rift, floors: 4, lv: [60, 64], mons: [443, 444, 359, 197, 229, 247, 281, 429, 477, 356], rare: RIFT_CELEBI, bgm: 'd_mount2',
         // the rift's keeper: Salamence, stirred up by the torn sky (Arceus waits at the very end of the journey, in 1979)
-        boss: { sp: 373, lv: 66, lvUp: 3, hp: 2.2, atk: 0.95, cap: 0.33, bgm: 'ba_dpoke1', moves: [337, 53, 242, 89], // 600-class tier (dungeon.js bossTier) scales these
+        boss: { sp: 373, lv: 66, lvUp: 3, hp: 2.2, atk: 0.95, cap: 0.33, bgm: 'ba_dpoke1', moves: [337, 53, 242, 89], joinMoves: [337, 53, 242, 89], // 600-class tier (dungeon.js bossTier) scales these
+          revive: SALAMENCE2,
           tele: { name: K('용성군', 'Draco Meteor'), every: 3, dmg: 0.38, stagger: 1, pats: ['random', 'bars', 'frame', 'far'], type: 16 },
           say: [
             { who: 373, name: K('보만다', 'Salamence'), text: K('크오오오! 하늘을 나는 것이 꿈이었던 나다. 이 갈라진 하늘을 날게 두지 않겠다면, 힘으로 증명해 봐라!', 'Kroooh! I who dreamed of flight! If you would keep me from this torn sky, prove it with strength!') },
-            { who: CELEBI, name: '세레비', text: K('시간의 틈 때문에 보만다가 흥분했어! 별이 떨어지는 칸을 피해!', 'The rift has Salamence riled up! Dodge where the stars fall!') }],
+            { who: CELEBI, name: '세레비', text: K('시간의 틈 때문에 보만다가 흥분했어! 쓰러져도 메가진화해서 다시 날아오를 거야. 별이 떨어지는 칸을 피해!', 'The rift has Salamence riled up! Even beaten it will Mega Evolve and take off again. Dodge where the stars fall!') }],
           after: [
             { who: 373, name: K('보만다', 'Salamence'), text: K('…좋다. 이 하늘 끝에 무엇이 있는지, 함께 보러 가자.', '...Good. Let\'s go and see what lies at the end of this sky, together.') },
             { who: CELEBI, name: '세레비', text: K('틈이 닫히고 있어… 그런데 그 너머에서 누군가 우리를 지켜보고 있었어. 모든 것을 만든 그 포켓몬일까?', 'The rift is closing... but someone was watching us from beyond it. Could it be the one who made everything?') }],

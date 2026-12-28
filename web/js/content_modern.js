@@ -229,7 +229,7 @@ export function addFinale(bossOf) {
     say: [
       { who: 'narr', text: K('천관산을 오르는 길, 공간이 일그러지며 길이 끊겼다. 찢어진 공간 한가운데서 펄기아가 포효한다!', 'On the way up Mt. Coronet, space warps and the path breaks off. In the middle of the torn space, Palkia roars!') },
       { who: 484, name: K('펄기아', 'Palkia'), text: K('그오오오…! 시작의 방으로 가려는 자들이여. 공간을 다스리는 이 힘을 넘어서 보아라!', 'Grooooh...! You who would reach the Hall of Origin. Get past the power that rules space!') },
-      { who: 'partner', text: K('예전보다 훨씬 강해졌어! 공간절단도 더 자주 날아오고, 두 번 다시 일어설 거야. 마지막에는 기술 두 개가 한꺼번에 오니까 붉은 칸을 잘 보자!', 'It\'s far stronger than before! Spacial Rend will come more often, and it will rise twice. At the last two moves come at once, so watch the red tiles!') }],
+      { who: 'partner', text: K('예전보다 훨씬 강해졌어! 공간절단도 더 자주 날아오고, 두 번 다시 일어설 거야. 마지막에는 기술 두 개가 한꺼번에 오니까 붉은 칸을 잘 보고, 보랏빛 줄무늬가 진 절반에서는 꼭 빠져나오자!', 'It\'s far stronger than before! Spacial Rend will come more often, and it will rise twice. At the last two moves come at once, so watch the red tiles, and get out of any half striped in violet!') }],
     after: [{ who: 484, name: K('펄기아', 'Palkia'), text: K('…좋다. 공간은 너희에게 길을 열겠다. 이제 시간의 주인에게 가거라.', '...Very well. Space opens the way for you. Now go to the master of time.') }],
     join: K('펄기아가 진주처럼 빛나는 몸을 낮추었다. 함께 가고 싶어 한다!', 'Palkia lowers its pearl-bright body. It wants to come along!') });
   const dialga = bossOf(483);
@@ -567,6 +567,12 @@ export const ERA_POTSDAM = {
 // Rayquaza (1.25): three forms and every stat 35% over 1.24's. Its own moves; Mega Rayquaza (no sprite exists for it: aura +
 // name, as for Mewtwo); and last nothing but its great moves one after the other, every other one Dragon Ascent's walls of
 // wind (content_k.js SIG.ascent).
+// 1.53, the user's words: its second and third forms have 1.6 times the HP they had (a form's hp is a share of the form
+// before it, so the second's alone raises both), and both really use Extreme Speed. Up to 1.52 the second only had it among
+// its moves, where the AI, which goes by power, never picked it, and the third came to it after a whole Dragon Ascent, once or
+// twice a fight. Now it is the second's signature move at two marks of its HP, the first of them early, and one of its
+// ordinary turns in three (dungeon.js CHASE_ODDS), and the third opens with it and comes back to it after every two of the
+// great moves
 const RAYQUAZA = { sp: 384, lv: 72, lvMin: 66, lvUp: 4, hp: 2.0, atk: 0.8, cap: 0.34, buff: 1.35, retry: true, noWander: true, bgm: 'ba_secret2', moves: [200, 406, 245, 89], joinMoves: [200, 406, 245, 89],
   tele: { name: K('용의파동', 'Dragon Pulse'), every: 3, dmg: 0.36, pats: ['diamond', 'scope', 'cols', 'far'], type: 16,
     mix: [
@@ -576,10 +582,10 @@ const RAYQUAZA = { sp: 384, lv: 72, lvMin: 66, lvUp: 4, hp: 2.0, atk: 0.8, cap: 
     ] },
   sig: { use: [SIG.meteor], at: SIG_AT1 },
   revive: [
-    { hp: 0.6, atk: 1.1, cap: 0.4, form: K('메가', 'Mega'), aura: '#7cffb0', moves: [200, 434, 245, 542], chaseMoves: [245], // (1.49: its Extreme Speed chases and cannot miss, dungeon.js chaseMove)
+    { hp: 0.6 * 1.6, atk: 1.1, cap: 0.4, form: K('메가', 'Mega'), aura: '#7cffb0', moves: [200, 434, 245, 542], chaseMoves: [245], // (1.49: its Extreme Speed chases and cannot miss, dungeon.js chaseMove)
       msg: K('레쿠쟈가 쓰러지지 않는다! 하늘의 힘을 모아 메가진화했다!', 'Rayquaza will not fall! It gathers the power of the sky and Mega Evolves!'),
       line: [{ who: 384, name: K('레쿠쟈', 'Rayquaza'), text: K('……하늘이 내게 힘을 빌려준다. 끝까지 보여 다오!', '......The sky lends me its strength. Show me everything you have!') }],
-      sig: { use: [SIG.gale, SIG.beam], at: SIG_AT2 },
+      sig: { use: [XSPEED, SIG.gale, XSPEED, SIG.beam], at: [0.9, 0.68, 0.45, 0.22] },
       tele: [
         { name: K('역린', 'Outrage'), every: 2, dmg: 0.4, stagger: 1, pats: ['cone|cols', 'star', 'outer|rows', 'blocks'], type: 16, first: 2 },
         { at: 0.5, name: K('용성군', 'Draco Meteor'), every: 2, dmg: 0.44, stagger: 1, pats: ['random', 'quad|target', 'pinwheel|stripes', 'checker'], type: 16,
@@ -588,7 +594,7 @@ const RAYQUAZA = { sp: 384, lv: 72, lvMin: 66, lvUp: 4, hp: 2.0, atk: 0.8, cap: 
     { hp: 0.7 * 1.15, atk: 1.1, def: 1.15, cap: 0.44, hold: 0.25, delta: true, form: K('화룡점정', 'Dragon Ascent'), aura: '#d8ffe8', // (1.49, the user's word: this form's HP 15% up (30% at first, then the user's second word))
       msg: K('메가레쿠쟈가 구름 위로 솟구쳤다! 델타스트림의 난기류가 비행 타입의 약점을 지운다! 화룡점정이 하늘을 가른다!', 'Mega Rayquaza soars above the clouds! Delta Stream\'s strong winds take away the weaknesses of its Flying type! Dragon Ascent splits the sky!'),
       line: [{ who: 384, name: K('레쿠쟈', 'Rayquaza'), text: K('……하늘 끝에서 내려오는 바람을 피할 수 있겠느냐!', '......Can you dodge the wind that comes down from the edge of the sky?') }],
-      ult: { use: [SIG.ascent, XSPEED, SIG.meteor, SIG.ascent, XSPEED, SIG.gale, SIG.ascent, SIG.beam] } }, // (1.49: Extreme Speed among them, as Arceus's)
+      ult: { use: [XSPEED, SIG.ascent, SIG.meteor, XSPEED, SIG.ascent, SIG.gale, XSPEED, SIG.ascent, SIG.beam] } }, // (1.49: Extreme Speed among them, as Arceus's; 1.53: first, and after every two of them)
   ],
   say: [
     { who: 'narr', text: K('구름보다 높은 하늘기둥 꼭대기. 온 세계가 서울에 모인 날부터, 초록빛 용이 하늘을 맴돌고 있었다.', 'The top of the Sky Pillar, above the clouds. Ever since the whole world gathered in Seoul, a green dragon has been circling the sky.') },

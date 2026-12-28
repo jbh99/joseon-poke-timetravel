@@ -90,6 +90,16 @@ export const PLATES = {
   7: ['원령플레이트', 'Spooky Plate'], 16: ['용의플레이트', 'Draco Plate'], 17: ['공포플레이트', 'Dread Plate'], 8: ['강철플레이트', 'Iron Plate'],
 };
 
+// Second forms (1.52, the user's word) for the lake guardians, Gardevoir and Metagross (content.js), and since 1.53 for the
+// Garchomp and Salamence of 1950 (content_war.js): each rises once more with every stat and its HP a fifth over its first
+// form's (buff, as the Forces of Nature's Therian Forme: content_wkit.js), and its blasts, signature moves and the cap on
+// its ordinary hits a fifth harder with them. Made to be hard to dodge: a blast every other turn, two shapes at once with
+// one of them on the team itself (its ground marked half the time), and at four marks of its HP a signature move, one of
+// them a blow no one can step away from. Its stronger moves are for the fight: whoever joins comes with the first form's
+// (joinMoves).
+export const UP2 = 1.2, UP2_AT = [0.88, 0.64, 0.4, 0.18];
+export const second = (o) => ({ hp: 1, atk: 1, buff: UP2, ...o, sig: { use: o.use, at: UP2_AT } });
+
 // A lake guardian fought beside another (1.52: 1636's Azelf and Uxie, the Boss Tower's Mesprit and Azelf): it rises again with
 // three fifths of its first form's HP, not a fifth more than it, and lets go half as many signature moves. Two whole second
 // forms side by side were too much: a team that won 60 fights of 60 in 1.51 won 17

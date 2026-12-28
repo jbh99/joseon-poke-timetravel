@@ -41,7 +41,9 @@ export function initNetUI() {
   // pad one step ever, so the whole game stood waiting for the guest's next press.
   let held = new Set(), fresh = new Set(), timer = null, walk = null, walkDir = null;
   const dirOf = (keys) => { let dx = 0, dy = 0; for (const k of keys) { dx += DIRK[k][0]; dy += DIRK[k][1]; } return [Math.sign(dx), Math.sign(dy)]; };
-  const step = (dx, dy) => { if (dx || dy) NET.send({ t: 'cmd', kind: 'move', arg: [dx, dy] }); };
+  // (on: a direction turned while one is held already, no press of its own: it stops at the edge of a half Spacial Rend
+  // cut away, as the leader's held arrow does, 1.53)
+  const step = (dx, dy) => { if (dx || dy) NET.send({ t: 'cmd', kind: 'move', arg: [dx, dy], on: !!walk }); };
   const hold = (dx, dy) => {
     if (!dx && !dy) { if (walk) { clearInterval(walk); walk = null; walkDir = null; NET.send({ t: 'cmd', kind: 'stop' }); } return; }
     walkDir = [dx, dy];
