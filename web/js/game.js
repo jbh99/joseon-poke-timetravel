@@ -37,10 +37,11 @@ export async function initData() {
   // its half of the foe's HP.
   for (const m of DEX.moves) if (m && m.cat !== 2 && m.power === 1 && m.effect !== HALF_HP) m.power = Math.max(50, 135 - 3 * m.pp);
   DEX.types_ko = DEX.types;
-  setNames([...DEX.species, ...DEX.moves].filter(Boolean).map((o) => [o.ko, o.en]).concat(DEX.types_ko.map((t, i) => [t, DEX.types_en[i]])));
+  setNames([...DEX.species, ...DEX.moves].filter(Boolean).map((o) => [o.ko, o.en]).concat(DEX.types_ko.map((t, i) => [t, DEX.types_en[i]]), ITEM_NAMES));
   applyDexLang();
-  onLang(applyDexLang);
 }
+// (told of a switch before the scene on screen is, main.js: up to 1.53 a town named its people anew first, from the old names)
+onLang(() => { if (DEX) applyDexLang(); });
 function applyDexLang() {
   for (const s of DEX.species) if (s) s.name = EN && s.en ? s.en : s.ko;
   for (const m of DEX.moves) if (m) m.name = EN && m.en ? m.en : m.ko;
@@ -48,7 +49,8 @@ function applyDexLang() {
 }
 // {key: [korean, english]} -> object whose values follow the current language
 // item name/desc getters (object spread would freeze them, so they are defined on the item itself)
-const withText = (name, desc, o) => Object.defineProperties(o, { name: { get: () => tr(...name), enumerable: true }, desc: { get: () => tr(...desc), enumerable: true } });
+const ITEM_NAMES = []; // [[korean, english], ...] for a sentence already built with one in it (i18n.js swapText)
+const withText = (name, desc, o) => (ITEM_NAMES.push(name), Object.defineProperties(o, { name: { get: () => tr(...name), enumerable: true }, desc: { get: () => tr(...desc), enumerable: true } }));
 const bilingual = (o) => Object.defineProperties({}, Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { get: () => tr(v[0], v[1]), enumerable: true }])));
 
 // Gen 4 type chart, attacker -> defender (indices as in the ROM; 9 = ???)
@@ -81,8 +83,11 @@ const HIT_STAT = { 68: ['atk', -1], 69: ['def', -1], 70: ['spe', -1], 71: ['spa'
 const HIT_STATUS = { 2: 'psn', 4: 'brn', 5: 'frz', 6: 'par' };
 const STATUS_MOVE = { 1: 'slp', 33: 'psn', 66: 'psn', 67: 'par' };
 export const HEAL_MOVE = { 32: 0.5, 37: 1 };
-export const STATUS_NAME = bilingual({ psn: ['독', 'poisoned'], brn: ['화상', 'burned'], par: ['마비', 'paralyzed'], slp: ['잠듦', 'asleep'], frz: ['얼음', 'frozen'] });
-export const STAT_NAME = bilingual({ atk: ['공격', 'Attack'], def: ['방어', 'Defense'], spa: ['특수공격', 'Sp. Atk'], spd: ['특수방어', 'Sp. Def'], spe: ['스피드', 'Speed'], acc: ['명중률', 'accuracy'], eva: ['회피율', 'evasiveness'] });
+// (STATUS, STATS: [korean, english], for a sentence that needs each in its own language's half: a Korean word left in the
+// English half is taken for the move or the type of that name when the language is switched: 방어 Protect, 독 Poison, 1.54)
+export const STATUS = { psn: ['독', 'poisoned'], brn: ['화상', 'burned'], par: ['마비', 'paralyzed'], slp: ['잠듦', 'asleep'], frz: ['얼음', 'frozen'] };
+export const STATS = { atk: ['공격', 'Attack'], def: ['방어', 'Defense'], spa: ['특수공격', 'Sp. Atk'], spd: ['특수방어', 'Sp. Def'], spe: ['스피드', 'Speed'], acc: ['명중률', 'accuracy'], eva: ['회피율', 'evasiveness'] };
+export const STATUS_NAME = bilingual(STATUS);
 
 export const HALF_HP = 40; // Super Fang's effect: half of the HP its target has left
 export function moveUsable(m) {
@@ -326,7 +331,7 @@ export function useMove(att, def, moveId, sure = false) {
   // a draining move: its user takes back half of what the hit really takes, once the caps and the foe's last HP are
   // counted (dungeon.js resolve, 1.33; up to 1.32 half of this number, so Absorb on a foe at 1 HP restored 18)
   if (mv.effect === 3 || mv.effect === 8) out.drain = true;
-  if (mv.effect === 48 || mv.effect === 198) out.recoil = Math.max(1, Math.floor(dmg / 4));
+  if (mv.effect === 48 || mv.effect === 198) out.recoil = Math.max(1, Math.floor(dmg / 4)); // (a boss's; anyone else's by what the hit really takes, dungeon.js resolve)
   const chance = mv.chance || 100;
   if (HIT_STATUS[mv.effect] && !def.status && Math.random() * 100 < chance) out.status = HIT_STATUS[mv.effect];
   if (HIT_STAT[mv.effect] && Math.random() * 100 < chance) { const [k, d] = HIT_STAT[mv.effect]; out.stat = { k, d, target: 'foe' }; }
@@ -720,7 +725,11 @@ export function keepJourney(slot, evict = false) {
   if (!o || !Array.isArray(o.party) || o.over) return true;
   const list = keptSaves().filter((k) => k.slot === slot), at = o.savedAt || 0; // newest first
   if (!list.some((k) => (k.o.jid || '') === (o.jid || '') && (k.o.savedAt || 0) === at)) {
-    made = `${KEPT}${slot}-${Date.now()}`;
+    // (the time in its key tells the list's order, oldest let go first: it is always later than the newest one's, as the
+    // device's clock may stand behind it. 1.54: up to 1.53 a journey kept after the clock was set back counted as the
+    // oldest, and a full list let that one go at the next new journey. Any of the hundred seconds after it, so that two
+    // devices of an account behind the same journey's time do not give two journeys one key)
+    made = `${KEPT}${slot}-${Math.max(Date.now(), (list[0]?.at || 0) + 1 + Math.floor(Math.random() * 1e5))}`;
     try { localStorage.setItem(made, text); } catch (e) { return false; }
     if (evict && list.length >= KEPT_MAX) localStorage.removeItem(list[list.length - 1].key);
   }

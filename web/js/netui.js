@@ -1,6 +1,6 @@
 // Multiplayer panel (HTML, beside the canvas) and the guest's view: the host's streamed screen plus
 // keyboard / touch controls that are sent to the host as dungeon commands.
-import { G, APP, input, touchUI, prefs, repause, toast, COL } from './core.js';
+import { G, APP, input, touchUI, prefs, repause, keysHeld, toast, COL } from './core.js';
 import { tr, onLang } from './i18n.js';
 import { NET } from './net.js';
 import { unlockAudio, stopBgm, setMuted } from './audio.js';
@@ -56,8 +56,8 @@ export function initNetUI() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
   addEventListener('keydown', (e) => {
     // (not with the guide open over the game, 1.40: Enter on its Close attacked and an arrow walked a tile on the host's
-    // side, an outside report; nor while a bug report is typed)
-    if (NET.role !== 'guest' || e.target === chat || e.target === $('mp-code') || !$('guide').hidden || !$('report').hidden) return;
+    // side, an outside report; nor while a bug report is typed; nor with the cloud panel or the Hall of Fame open, 1.54)
+    if (NET.role !== 'guest' || e.target === chat || e.target === $('mp-code') || keysHeld()) return;
     const d = DIRK[e.code];
     if (d) {
       e.preventDefault();
@@ -90,9 +90,10 @@ export function initNetUI() {
   let stick = '0,0';
   G.onGamepad = (now, was) => {
     if (NET.role !== 'guest') { stick = '0,0'; return false; }
-    const dx = now.has('right') - now.has('left'), dy = now.has('down') - now.has('up');
+    const on = !keysHeld(); // (a panel open over the picture takes no key to the host, and no gamepad button either, 1.54)
+    const dx = on ? now.has('right') - now.has('left') : 0, dy = on ? now.has('down') - now.has('up') : 0;
     if (`${dx},${dy}` !== stick) { stick = `${dx},${dy}`; step(dx, dy); hold(dx, dy); }
-    for (const k of now) if (!was.has(k)) G.onPadKey(k);
+    if (on) for (const k of now) if (!was.has(k)) G.onPadKey(k);
     return true;
   };
   const vid = $('mp-video');

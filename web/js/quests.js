@@ -246,7 +246,7 @@ export const spyDue = () => spyActive() && spyState().year >= SPY_END;
 // the year on show (the town's header and menu, the world map, the quest list, a journey on the title's list): the
 // era's, but the hunt moves time on through the 1920s and the era ends in the year the spy was caught (S.spy stays as a
 // record of that year). Until 1.16 the header stayed on 1920 while the hunt's own lines counted the years.
-export const yearOf = (o = S) => (o.spy?.era === o.era ? o.spy.year : ERAS[o.era]?.year);
+export const yearOf = (o = S) => (o.spy && o.spy.era === o.era ? o.spy.year : ERAS[o.era]?.year);
 export const shownYear = () => (spyActive() ? spyState().year : yearOf());
 async function spyInformant(npc) {
   const s = spyState(), tn = DEX.types[s.type];
@@ -384,7 +384,7 @@ export function boardMenu() {
   const qs = era().side;
   const label = (q) => (tr({ open: '새 의뢰', active: '진행 중', ready: '완료!', done: '끝남' }, { open: 'New', active: 'Active', ready: 'Done!', done: 'Closed' }))[sideState(q)];
   openMenu(qs.map((q) => ({
-    label: q.title, right: label(q), desc: tr(`${q.desc}  [보상 ${pay(q)}냥${q.reward.items ? ' + 도구' : ''}] ${sideState(q) === 'active' ? '진행: ' + sideProgress(q) : ''}`, `${q.desc}  [Reward ${pay(q)} nyang${q.reward.items ? ' + items' : ''}] ${sideState(q) === 'active' ? 'Progress: ' + sideProgress(q) : ''}`),
+    label: () => q.title, right: () => label(q), desc: () => tr(`${q.desc}  [보상 ${pay(q)}냥${q.reward.items ? ' + 도구' : ''}] ${sideState(q) === 'active' ? '진행: ' + sideProgress(q) : ''}`, `${q.desc}  [Reward ${pay(q)} nyang${q.reward.items ? ' + items' : ''}] ${sideState(q) === 'active' ? 'Progress: ' + sideProgress(q) : ''}`),
     fn: () => pickQuest(q),
   })), { title: tr(`방(榜) · ${shownYear()}년 의뢰`, `Notice board · ${shownYear()} requests`), desc: true, x: 110, y: 40, w: 260 });
 }
@@ -404,7 +404,7 @@ async function pickQuest(q) {
     S.money += pay(q);
     for (const [id, n] of Object.entries(q.reward.items || {})) addItem(id, n);
     jingle('fanfa4');
-    await say([{ who: 441, name: CRIER(), text: tr(`의뢰 완료! 보상으로 ${pay(q)}냥${q.reward.items ? '과 도구' : ''}를 받았다.`, `Request complete! You received ${pay(q)} nyang${q.reward.items ? ' and items' : ''}.`) }]);
+    await say([{ who: 441, name: CRIER(), text: tr(`의뢰 완료! 보상으로 ${pay(q)}냥${q.reward.items ? '과 도구를' : '을'} 받았다.`, `Request complete! You received ${pay(q)} nyang${q.reward.items ? ' and items' : ''}.`) }]);
     await G.gainAll?.(q.reward.exp || 0, tr('의뢰 보상', 'Request reward'));
   } else if (st === 'active') say([{ who: 441, name: CRIER(), text: tr(`진행 상황: ${sideProgress(q)}. ${q.d ? dungeonName(q.d) + '(으)로 가 보시오.' : ''}`, `Progress: ${sideProgress(q)}. ${q.d ? 'Head to ' + dungeonName(q.d) + '.' : ''}`) }]);
   else say([{ who: 441, name: CRIER(), text: tr('이미 끝난 의뢰라오. 고맙소!', 'That request is already done. Thank you!') }]);
@@ -459,24 +459,24 @@ async function evolvedMoves(mon, lv0, log, ask) {
 // a level-up move that finds four moves already: forget one for it, as in the main games, or let it go
 // (a move let go stays learnable from the team screen in town)
 function offerMove(mon, move, log) {
-  const name = DEX.moves[move].name;
-  return new Promise((res) => say([{ who: mon.sp, shiny: mon.shiny, name: mon.name, text: tr(`${mon.name}은(는) 새 기술 ${name}을(를) 배우려 한다! 하지만 기술은 4개까지만 쓸 수 있다. 다른 기술을 잊게 할까?`, `${mon.name} wants to learn ${name}! But it can't use more than four moves. Should it forget one?`), choices: tr(['기술을 잊게 한다', '배우지 않는다'], ['Forget a move', 'Skip it']), onChoice: (i) => {
+  const name = () => DEX.moves[move].name; // (read as each line is written: the language may be switched with a window open)
+  return new Promise((res) => say([{ who: mon.sp, shiny: mon.shiny, name: mon.name, text: tr(`${mon.name}은(는) 새 기술 ${name()}을(를) 배우려 한다! 하지만 기술은 4개까지만 쓸 수 있다. 다른 기술을 잊게 할까?`, `${mon.name} wants to learn ${name()}! But it can't use more than four moves. Should it forget one?`), choices: tr(['기술을 잊게 한다', '배우지 않는다'], ['Forget a move', 'Skip it']), onChoice: (i) => {
     if (!i) return forgetMenu(mon, move, log, () => res());
-    log?.(tr(`${mon.name}은(는) ${name}을(를) 배우지 않았다.`, `${mon.name} did not learn ${name}.`));
+    log?.(tr(`${mon.name}은(는) ${name()}을(를) 배우지 않았다.`, `${mon.name} did not learn ${name()}.`));
     res();
   } }]));
 }
 export const moveInfo = (id) => `${moveDesc(id)} · ${tr('명중', 'Acc.')} ${DEX.moves[id].acc || '—'} · PP ${teamPP(id)}`;
 // which move gives its slot to `move` (the new one heads the list); done(learned) runs however it ends
 export function forgetMenu(mon, move, log, done) {
-  const name = DEX.moves[move].name;
-  const skip = () => { log?.(tr(`${mon.name}은(는) ${name}을(를) 배우지 않았다.`, `${mon.name} did not learn ${name}.`)); done(false); };
+  const name = () => DEX.moves[move].name;
+  const skip = () => { log?.(tr(`${mon.name}은(는) ${name()}을(를) 배우지 않았다.`, `${mon.name} did not learn ${name()}.`)); done(false); };
   openMenu([
-    { label: tr(`새 기술: ${name}`, `New: ${name}`), right: DEX.types[DEX.moves[move].type], desc: moveInfo(move), disabled: true },
-    ...mon.moves.map((mv, k) => ({ label: `${'QWER'[k]}. ${DEX.moves[mv.id].name}`, right: DEX.types[DEX.moves[mv.id].type], desc: moveInfo(mv.id), fn: () => {
+    { label: () => tr(`새 기술: ${name()}`, `New: ${name()}`), right: () => DEX.types[DEX.moves[move].type], desc: () => moveInfo(move), disabled: true },
+    ...mon.moves.map((mv, k) => ({ label: () => `${'QWER'[k]}. ${DEX.moves[mv.id].name}`, right: () => DEX.types[DEX.moves[mv.id].type], desc: () => moveInfo(mv.id), fn: () => {
       const old = DEX.moves[mv.id].name;
       mon.learn(move, k);
-      log?.(tr(`${mon.name}은(는) ${old}을(를) 잊고 ${name}을(를) 배웠다!`, `${mon.name} forgot ${old} and learned ${name}!`), COL.green);
+      log?.(tr(`${mon.name}은(는) ${old}을(를) 잊고 ${name()}을(를) 배웠다!`, `${mon.name} forgot ${old} and learned ${name()}!`), COL.green);
       done(true);
     } })),
     { label: tr('배우지 않는다', 'Skip it'), fn: skip },
@@ -489,7 +489,7 @@ function learnMenu(mon) {
   if (!list.length) return toast(tr(`${mon.name}은(는) 레벨로 배우는 기술을 모두 알고 있다.`, `${mon.name} already knows every move it learns by level.`));
   openMenu(list.map(({ move, lv }) => {
     const later = lv > mon.lv, d = DEX.moves[move];
-    return { label: d.name, right: later ? `Lv.${lv}` : DEX.types[d.type], disabled: later, desc: moveInfo(move) + (later ? tr(` · Lv.${lv}에 배운다`, ` · learned at Lv.${lv}`) : ''), fn: () => {
+    return { label: () => d.name, right: () => (later ? `Lv.${lv}` : DEX.types[d.type]), disabled: later, desc: () => moveInfo(move) + (later ? tr(` · Lv.${lv}에 배운다`, ` · learned at Lv.${lv}`) : ''), fn: () => {
       if (mon.moves.length >= 4) return forgetMenu(mon, move, toast, () => {});
       mon.learn(move);
       toast(tr(`${mon.name}은(는) ${d.name}을(를) 배웠다!`, `${mon.name} learned ${d.name}!`), COL.green);
@@ -682,8 +682,8 @@ function rosterView() {
   else if (view.sort === 'name') list.sort(byName);
   return list;
 }
-const monRow = (m) => ({ label: `${m.name} Lv.${m.lv}${m.shiny ? ' ★' : ''}`, right: m.types.map((t) => DEX.types[t]).join('/'),
-  desc: `HP ${m.hp}/${m.maxhp} · ${tr('기술', 'Moves')}: ${m.moves.map((mv) => DEX.moves[mv.id].name).join(', ')}` });
+const monRow = (m) => ({ label: () => `${m.name} Lv.${m.lv}${m.shiny ? ' ★' : ''}`, right: () => m.types.map((t) => DEX.types[t]).join('/'),
+  desc: () => `HP ${m.hp}/${m.maxhp} · ${tr('기술', 'Moves')}: ${m.moves.map((mv) => DEX.moves[mv.id].name).join(', ')}` });
 export function rosterMenu(sel = 0) {
   const sortName = tr({ joined: '들어온 순', level: '레벨 높은 순', dex: '도감 번호 순', name: '가나다 순' }, { joined: 'Joined', level: 'Level', dex: 'Dex no.', name: 'A–Z' });
   const list = rosterView();
@@ -694,12 +694,12 @@ export function rosterMenu(sel = 0) {
     { label: tr('정렬', 'Sort'), right: sortName[view.sort], desc: tr('명부를 늘어놓는 순서를 바꾼다.', 'Change the order of the roster.'), fn: () => { view.sort = SORTS[(SORTS.indexOf(view.sort) + 1) % SORTS.length]; rosterMenu(view.q ? 2 : 1); } },
   ];
   const top = items.length;
-  S.party.forEach((m, i) => items.push({ ...monRow(m), label: `[${ROLE()[i]}] ${m.name} Lv.${m.lv}${m.shiny ? ' ★' : ''}`, fn: () => teamPick(i, top + i) }));
+  S.party.forEach((m, i) => items.push({ ...monRow(m), label: () => `[${ROLE()[i]}] ${m.name} Lv.${m.lv}${m.shiny ? ' ★' : ''}`, fn: () => teamPick(i, top + i) }));
   list.forEach((m, k) => items.push({ ...monRow(m), fn: () => rosterPick(m, top + S.party.length + k) }));
   if (!list.length) items.push({ label: S.roster.length ? tr('찾는 동료가 없다', 'No match') : tr('명부가 비어 있다', 'The roster is empty'), disabled: true,
     desc: S.roster.length ? tr('다른 말로 찾아보자.', 'Try another search.') : tr('보스나 전설의 포켓몬을 이기면, 또는 야생 포켓몬이 가끔 동료가 되고 싶어 한다.', 'Defeated bosses and legendary Pokémon want to join you, and sometimes wild Pokémon do too.') });
-  const found = view.q ? tr(` · 찾음 ${list.length}`, ` · ${list.length} found`) : '';
-  openMenu(items, { title: tr(`동료 명부 (${S.roster.length}/${ROSTER_MAX})${found}`, `Companions (${S.roster.length}/${ROSTER_MAX})${found}`), desc: true, x: 70, y: 30, w: 340, toggle: 'party', sel: Math.min(sel, items.length - 1) });
+  const found = () => (view.q ? tr(` · 찾음 ${list.length}`, ` · ${list.length} found`) : '');
+  openMenu(items, { title: () => tr(`동료 명부 (${S.roster.length}/${ROSTER_MAX})${found()}`, `Companions (${S.roster.length}/${ROSTER_MAX})${found()}`), desc: true, x: 70, y: 30, w: 340, toggle: 'party', sel: Math.min(sel, items.length - 1) });
 }
 // a team member: swap places with another, or rest in the roster (the team keeps at least two)
 function teamPick(i, row) {
@@ -755,7 +755,7 @@ function crewRows(picked, top, again, changed) {
       fn: () => { crewView.sort = CREW_SORTS[(CREW_SORTS.indexOf(crewView.sort) + 1) % CREW_SORTS.length]; again(top); } },
     ...water.map((m, k) => {
       const n = picked.indexOf(m);
-      return { ...monRow(m), label: `${n >= 0 ? `[${n + 1}]` : '[  ]'} ${m.name} Lv.${m.lv}${m.shiny ? ' ★' : ''}`, right: `${m.types.map((t) => DEX.types[t]).join('/')}${team.has(m) ? tr(' · 팀', ' · team') : ''}`,
+      return { ...monRow(m), label: () => `${n >= 0 ? `[${n + 1}]` : '[  ]'} ${m.name} Lv.${m.lv}${m.shiny ? ' ★' : ''}`, right: () => `${m.types.map((t) => DEX.types[t]).join('/')}${team.has(m) ? tr(' · 팀', ' · team') : ''}`,
         fn: () => {
           if (n >= 0) picked.splice(n, 1);
           else if (picked.length >= 3) toast(tr('배에는 세 마리까지 탈 수 있다.', 'Only three can go aboard.'), COL.red);
@@ -778,7 +778,7 @@ export function crewMenu(what, go, picked = null, sel = 0) {
   const none = () => { toast(tr('배에 태울 포켓몬을 한 마리 이상 골라야 한다.', 'Pick at least one Pokémon to go aboard.'), COL.red); again(0); };
   const items = [
     { label: tr('출발!', 'Set out!'), right: tr(`${picked.length}/3마리`, `${picked.length}/3`),
-      desc: tr(`${what(picked)}에 나선다. 고른 순서대로 배에 오르고 첫 번째가 앞장선다.${picked.length < 2 ? ' 모자란 자리는 수군이 빌려준다.' : ''}`,
+      desc: () => tr(`${what(picked)}에 나선다. 고른 순서대로 배에 오르고 첫 번째가 앞장선다.${picked.length < 2 ? ' 모자란 자리는 수군이 빌려준다.' : ''}`,
         `Set out for ${what(picked)}. They board in the order picked, the first leading.${picked.length < 2 ? ' The navy lends the rest.' : ''}`),
       fn: () => (picked.length ? go(picked) : none()) },
     { label: tr('이 대형으로 고정하고 출발!', 'Fix this crew and set out!'),
@@ -836,7 +836,7 @@ export function settingsMenu(sel = 0) {
     { label: tr('소리 크기 ◀ ▶', 'Volume ◀ ▶'), right: () => `${volume()}%`, adj: (d) => setVolume(volume() + d * 10), fn: () => { setVolume(volume() >= 100 ? 0 : volume() + 10); again(1)(); } },
     { label: tr('게임 속도', 'Game speed'), right: tr(`${G.speed}배`, `${G.speed}x`), fn: () => { G.setSpeed?.(G.speed % 3 + 1); again(2)(); } },
     // Easy / Normal / Hard can be switched until the liberation (modeLocked)
-    { label: tr('난이도', 'Difficulty'), right: (MODE_NAMES()[S.mode] || MODE_NAMES().normal) + (modeLocked() ? tr(' (고정)', ' (fixed)') : ''), fn: () => {
+    { label: tr('난이도', 'Difficulty'), right: () => (MODE_NAMES()[S.mode] || MODE_NAMES().normal) + (modeLocked() ? tr(' (고정)', ' (fixed)') : ''), fn: () => {
       if (modeLocked()) { toast(tr('광복(1945) 이후에는 난이도를 바꿀 수 없어요.', 'The difficulty cannot be changed from the liberation (1945) on.'), COL.red, 3); return again(3)(); }
       const order = ['easy', 'normal', 'hard'];
       S.mode = order[(order.indexOf(S.mode) + 1) % 3]; again(3)();
@@ -867,13 +867,18 @@ export function itemMenu(dungeon) {
   if (!ids.length) return toast(tr('가진 도구가 없다.', 'You have no items.'));
   openMenu(ids.map((id) => {
     const d = itemDef(id, QITEMS);
-    return { label: `${d.name} ×${countItem(id)}`, desc: d.desc, fn: () => useItem(id, dungeon) };
+    return { label: () => `${d.name} ×${countItem(id)}`, desc: () => d.desc, fn: () => useItem(id, dungeon) };
   }), { title: tr('도구', 'Items'), desc: true, x: 120, y: 30, w: 240 });
 }
 function useItem(id, dungeon) {
   const d = ITEMS[id];
   if (!d) return toast(tr('지금은 쓸 수 없다.', 'You can\'t use that now.'));
-  if (d.escape) { if (!dungeon) return toast(tr('던전에서만 쓸 수 있다.', 'Only usable in dungeons.')); takeItem(id); return dungeon.escape(); }
+  if (d.escape) {
+    if (!dungeon) return toast(tr('던전에서만 쓸 수 있다.', 'Only usable in dungeons.'));
+    // (a fight with constables is not left by its menu either; 1.54: up to 1.53 the charm got out of it)
+    if (dungeon.def.police) return toast(tr('싸우는 중에는 쓸 수 없다.', 'You can\'t use it mid-fight.'), COL.red);
+    takeItem(id); return dungeon.escape();
+  }
   if (d.throw) { if (!dungeon) return toast(tr('던전에서만 쓸 수 있다.', 'Only usable in dungeons.')); return dungeon.throwStone(d.throw, () => takeItem(id)); }
   if (d.flute) { // never used up: it is played at the Spear Pillar's altar (Dungeon.playFlute)
     if (dungeon?.altar && !dungeon.lit) return dungeon.playFlute();
@@ -899,27 +904,28 @@ function useItem(id, dungeon) {
   const helps = (m) => !down(m) && ((d.pp && m.moves.some((mv) => mv.pp < m.maxPP(mv.id))) || ((d.heal || d.healPct) && m.hp < m.maxhp) || (d.cure && !!m.status));
   if (!S.party.some(helps)) return toast(d.pp ? tr('모든 기술의 PP가 가득 차 있다.', 'Every move already has full PP.') : tr('지금은 회복할 포켓몬이 없다.', 'No one needs healing right now.'));
   const pick = (m) => {
+    const numb = !!dungeon && ['slp', 'frz'].includes(dungeon.player.mon.status); // (before the item cures it)
     if (d.pp) m.restorePP();
     if (d.heal || d.healPct) m.hp = Math.min(m.maxhp, m.hp + (d.heal || Math.round(m.maxhp * d.healPct)));
     if (d.cure) m.status = null;
     takeItem(id); sfx('heal'); toast(tr(`${m.name}에게 ${d.name}을(를) 썼다.`, `Used ${d.name} on ${m.name}.`));
-    dungeon?.afterItem();
+    dungeon?.afterItem(numb);
   };
-  openMenu(S.party.map((m) => ({ label: `${m.name}  HP ${m.hp}/${m.maxhp}`, right: down(m) ? tr('쓰러짐', 'Fainted') : helps(m) ? '' : tr('효과 없음', 'No effect'), disabled: !helps(m), fn: () => pick(m) })),
+  openMenu(S.party.map((m) => ({ label: () => `${m.name}  HP ${m.hp}/${m.maxhp}`, right: down(m) ? tr('쓰러짐', 'Fainted') : helps(m) ? '' : tr('효과 없음', 'No effect'), disabled: !helps(m), fn: () => pick(m) })),
     { title: tr('누구에게?', 'On whom?'), x: 150, y: 80, sel: S.party.findIndex(helps) });
 }
 
 export function questMenu() {
   const out = [];
   const st = mainStep();
-  const head = st?.final && !eraComplete() ? tr('[★ 최종]', '[★ Final]') : tr('[메인]', '[Main]');
-  out.push({ label: `${head} ${eraComplete() ? tr('시대 완료 — 시간의 문으로!', 'Era complete — to the Time Gate!') : st?.log}` });
+  const head = () => (st?.final && !eraComplete() ? tr('[★ 최종]', '[★ Final]') : tr('[메인]', '[Main]'));
+  out.push({ label: () => `${head()} ${eraComplete() ? tr('시대 완료 — 시간의 문으로!', 'Era complete — to the Time Gate!') : st?.log}` });
   for (const q of era().side) {
     const s = sideState(q);
     if (s === 'open') continue;
-    out.push({ label: tr(`[의뢰] ${q.title}`, `[Request] ${q.title}`), right: s === 'done' ? tr('끝남', 'Closed') : s === 'ready' ? tr('보고하기', 'Report') : sideProgress(q), desc: q.desc });
+    out.push({ label: () => tr(`[의뢰] ${q.title}`, `[Request] ${q.title}`), right: () => (s === 'done' ? tr('끝남', 'Closed') : s === 'ready' ? tr('보고하기', 'Report') : sideProgress(q)), desc: () => q.desc });
   }
   if (out.length === 1) out.push({ label: tr('맡은 의뢰가 없다. 광장의 방(榜)을 확인하자.', 'No requests taken. Check the notice board in the square.') });
   if (eraComplete() && (S.era === KOREA_LAST || S.era === ERAS.length - 1)) out.push(...secondList()); // the second ending's years (1.46)
-  openMenu(out, { title: tr(`${shownYear()}년 · ${era().title}`, `${shownYear()} · ${era().title}`), desc: true, x: 20, y: 30, w: 440, toggle: 'quest' });
+  openMenu(out, { title: () => tr(`${shownYear()}년 · ${era().title}`, `${shownYear()} · ${era().title}`), desc: true, x: 20, y: 30, w: 440, toggle: 'quest' });
 }

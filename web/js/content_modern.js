@@ -320,7 +320,7 @@ export const MODERN_QITEMS = {
 // These legends can be fought again until they join and never move on to later eras.
 const got = (sp) => !!S.flags['got_' + sp];
 const REGI = (sp, name, moves, tele, extra = {}) => ({ sp, lv: 60, lvMin: 54, lvUp: 4, hp: 1.9, atk: 0.85, cap: 0.34, bgm: 'ba_secret2', moves, tele, retry: true, noWander: true, ...extra });
-const REGISTEEL = REGI(379, K('레지스틸', 'Registeel'), [442, 309, 334, 89], { name: K('러스트캐논', 'Flash Cannon'), every: 3, dmg: 0.34, pats: ['lattice', 'rings', 'rows', 'cols'], type: 8 }, {
+const REGISTEEL = REGI(379, K('레지스틸', 'Registeel'), [442, 309, 334, 89], { name: K('러스터캐논', 'Flash Cannon'), every: 3, dmg: 0.34, pats: ['lattice', 'rings', 'rows', 'cols'], type: 8 }, {
   say: [
     { who: 'narr', text: K('점자가 새겨진 강철 거인이 삐걱이며 몸을 일으켰다. 몸속 깊은 곳에서 기계 소리 같은 울림이 난다.', 'The steel colossus carved with braille creaks to its feet. A machine-like hum rises from deep inside it.') },
     { who: 379, name: K('레지스틸', 'Registeel'), text: K('…삐… 삐빗… 강철… 시대… 깨어남…', '...Bee... bee-beep... steel... era... awakening...') }],

@@ -1,7 +1,7 @@
 // Core: canvas, input, assets, UI drawing, dialogue, scene stack.
 export const VW = 480, VH = 270, TILE = 24;
 // the game's version (a bug report would name it, report.js): goes up with versionName in mobile/android/app/build.gradle
-export const VERSION = '1.53';
+export const VERSION = '1.54';
 // G.W: how wide the world is drawn, in game pixels. VW everywhere but on a touch screen wider than 16:9, where the
 // field runs on under the button column to the screen's edge (1.28; fit below). The UI keeps to the left VW of it.
 export const G = { S: 2, W: VW, time: 0, real: 0, dt: 0, speed: 1, scene: null, overlays: [], touchL: 0 };
@@ -170,7 +170,11 @@ addEventListener('blur', () => { input.down.clear(); input.repeatAt = {}; });
 // wrote G.paused itself, and a guest closing the guide or the cloud panel set its own game going under the host's
 // picture, every press played twice)
 const PANELS = ['guide', 'mp', 'cloud', 'report', 'ask', 'hof'];
-export function repause() { G.paused = !!G.guest || PANELS.some((id) => { const el = document.getElementById(id); return !!el && !el.hidden; }); }
+const panelOpen = (id) => { const el = document.getElementById(id); return !!el && !el.hidden; };
+export function repause() { G.paused = !!G.guest || PANELS.some(panelOpen); }
+// a panel that keeps the keys to itself is open: a co-op guest's go nowhere then (netui.js). The co-op panel is not one
+// of them: it stands beside the picture with the keys' list and the chat, and a guest may well play with it open
+export const keysHeld = () => PANELS.some((id) => id !== 'mp' && panelOpen(id));
 const press = (k) => { if (G.paused || G.menuOpen) return; if (!input.down.has(k)) input.pressed.add(k); input.down.add(k); }; // the guide, the search box or a phone's Menu panel is open
 // keeps a finger's pointer on the control it started on; capture can be refused (the pointer already ended), which is harmless
 const capture = (el, id) => { try { el.setPointerCapture(id); } catch (e) { /* pointer gone */ } };
@@ -489,8 +493,11 @@ export class Dialog {
   update(dt) {
     const L = this.line;
     if (!L) return;
-    const full = this.pageRows(L).join('').length;
+    const full = this.pageRows(L).join('').length, was = this.chars;
     this.chars = Math.min(full, this.chars + dt * 48 * (input.isDown('ok') ? 3 : 1));
+    // a press or a tap in the very frame the last letter came out was meant to hurry the text: the question comes up now
+    // and takes the next one (1.54: up to 1.53 that press picked the first answer, which had not been on the screen yet)
+    if (L.choices && was < full && this.chars >= full && this.lastPage(L)) { input.click = null; input.hit('ok'); input.hit('cancel'); return; }
     if (L.choices && this.chars >= full && this.lastPage(L)) {
       if (input.repeat('up') || input.repeat('left')) { this.sel = (this.sel + L.choices.length - 1) % L.choices.length; G.sfx?.('cursor'); }
       if (input.repeat('down') || input.repeat('right')) { this.sel = (this.sel + 1) % L.choices.length; G.sfx?.('cursor'); }
@@ -557,8 +564,10 @@ export function say(lines, onDone) {
   });
 }
 
-// generic vertical menu overlay. A title or a row's desc may be a function, read each time it is drawn, for text that
-// changes while the menu stays open (the market's money after a purchase, the count of an item in the bag)
+// generic vertical menu overlay. A title, a row's label, right side or desc may be a function, read each time it is drawn,
+// for text that changes while the menu stays open (the market's money after a purchase, the count of an item in the bag)
+// or that is put together out of several pieces (a move's type, power and range): a switch of the language finds only
+// whole texts again (i18n.js swapText)
 const shown = (v) => (typeof v === 'function' ? v() : v);
 export class Menu {
   constructor(items, o = {}) {
@@ -566,7 +575,7 @@ export class Menu {
   }
   relang(sw) {
     const keep = (v) => (typeof v === 'function' ? v : sw(v)); // a function follows the language by itself
-    for (const it of this.items) { it.label = sw(it.label); it.right = keep(it.right); it.desc = keep(it.desc); }
+    for (const it of this.items) { it.label = keep(it.label); it.right = keep(it.right); it.desc = keep(it.desc); }
     if (this.o.title) this.o.title = keep(this.o.title);
   }
   update() {
@@ -605,7 +614,7 @@ export class Menu {
     const o = this.o, title = o.title && ui.fit(shown(o.title), VW - 22, 11, true), tw = title ? ui.measure(title, 11, true) + 14 : 0;
     // a menu sized by its rows grows to its title (a dungeon's long English name) and to the text on both sides of its
     // rows (until 1.16 only the left: the Revive's HP column ran over the names) as far as the screen allows
-    const w = o.w || Math.min(VW - 16, Math.max(90, tw, ...this.items.map((i) => { const r = shown(i.right); return ui.measure(i.label) + 34 + (r ? ui.measure(r) + 8 : 0); })));
+    const w = o.w || Math.min(VW - 16, Math.max(90, tw, ...this.items.map((i) => { const r = shown(i.right); return ui.measure(shown(i.label)) + 34 + (r ? ui.measure(r) + 8 : 0); })));
     const x = Math.max(8, Math.min(o.x ?? VW - w - 8, VW - w - 8)), y = o.y ?? (o.title ? 24 : 8); // a title tab sits above the list, so keep it on screen
     // long lists (roster, items) scroll so they never run off the screen
     const n = this.items.length, rows = Math.min(n, Math.max(3, Math.floor((VH - y - (o.desc ? 50 : 14) - 12) / 16)));
@@ -617,7 +626,7 @@ export class Menu {
     this.items.slice(top, top + rows).forEach((it, j) => {
       // a row too long for a fixed-width menu is cut short rather than run into its right-hand text
       const k = top + j, right = shown(it.right), room = w - 16 - (right ? ui.measure(right) + 8 : 0);
-      ui.text(ui.fit((k === this.sel ? '▶ ' : '   ') + it.label, room), x + 8, y + 8 + j * 16, { color: it.disabled ? '#9a8a76' : COL.ink });
+      ui.text(ui.fit((k === this.sel ? '▶ ' : '   ') + shown(it.label), room), x + 8, y + 8 + j * 16, { color: it.disabled ? '#9a8a76' : COL.ink });
       if (right) ui.text(right, x + w - 8, y + 8 + j * 16, { align: 'right', color: COL.ink2 });
     });
     if (top > 0) ui.text('▲', x + w - 12, y - 1, { size: 9, color: COL.red });

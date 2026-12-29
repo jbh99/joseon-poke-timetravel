@@ -1,12 +1,12 @@
 // Mystery-dungeon style floors: random rooms & corridors, turn-based 8-way movement and moves.
 import { G, VW, VH, TILE, img, ready, drawSeen, input, ui, COL, say, openMenu, toast, fadeTo, clamp, randInt, choice, shuffle, touchUI, held } from './core.js';
 import { playBgm, sfx, cry, jingle } from './audio.js';
-import { S, DEX, Mon, useMove, moveEff, moveType, expGain, typeMult, addItem, ITEMS, STATUS_NAME, STAT_NAME, TYPE_COLORS, recruit, ROSTER_MAX, LEGENDS, PSEUDO, mode, save, moveDesc, moveReach, dexMark, PHYS_REACH, LINE_REACH, BASIC_REACH, isArea, HEAL_MOVE, statOf, roomLeft } from './game.js';
+import { S, DEX, Mon, useMove, moveEff, moveType, expGain, typeMult, addItem, ITEMS, STATUS, STATS, TYPE_COLORS, recruit, ROSTER_MAX, LEGENDS, PSEUDO, mode, save, moveDesc, moveReach, dexMark, PHYS_REACH, LINE_REACH, BASIC_REACH, isArea, HEAL_MOVE, statOf, roomLeft } from './game.js';
 import { QITEMS, TELE_TUT, ERAS, KOREA_LAST } from './content.js';
 import { SP_SIG, SP_BGM, PLATES } from './content_k.js';
 import { era, mainStep, activeSides, noteKill, lines, gainExpFor, shareExp, itemMenu, partyMenu, questMenu, settingsMenu, quitItem, wanderBoss, foeLevels, crewLevel, lairDone, spyTick, midWaiting, waits } from './quests.js';
 import { drawMon, monHead, Town, PEARL, objInView } from './town.js';
-import { tr, iga } from './i18n.js';
+import { EN, tr, iga } from './i18n.js';
 import { openPokedex } from './pokedex.js';
 import { tileSet, paintTerrain, hasPmdSprite, spriteReady } from './pmd.js';
 import { NET } from './net.js';
@@ -15,6 +15,9 @@ import { NET } from './net.js';
 let W = 44, H = 32;
 const DIRS8 = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
 const DIR_OF = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+const turnsEn = (n) => `${n} turn${n === 1 ? '' : 's'}`;
+const gotStatus = (m, st) => tr(`${m.name}은(는) ${STATUS[st][0]} 상태가 되었다!`, `${m.name} is ${STATUS[st][1]}!`);
+const statMoved = (m, k, up) => tr(`${m.name}의 ${STATS[k][0]}이(가) ${up ? '올라갔다' : '떨어졌다'}!`, `${m.name}'s ${STATS[k][1]} ${up ? 'rose' : 'fell'}!`);
 const faceName = (d) => (d[0] > 0 ? 'right' : d[0] < 0 ? 'left' : null);
 const RECRUIT_RATE = 0.35; // wild Pokémon asking to join after fainting (shiny: 70%; legendaries: always)
 // Boss tiers. Legends (birds, lake trio, Lugia, the Sinnoh legends...) are a tier above: +3 levels, 3.2x HP, harder hits,
@@ -216,7 +219,21 @@ export class Dungeon {
     }
   }
   exit() { G.dialogSpeaker = null; NET.cmds = {}; }
-  relang(sw) { for (const m of this.msgs) m.text = sw(m.text); }
+  // The log, and what the run keeps to say later (1.54): a blast on its way, a boss's phases to come, the words of a legend
+  // missed in an earlier era and a whole quest of the second ending are put together as they begin, in the language of that
+  // moment (the story's own texts have been switched by now: i18n.js applyStory)
+  relang(sw) {
+    for (const m of this.msgs) m.text = sw(m.text);
+    const seen = new Set(), flip = (o) => {
+      if (!o || typeof o !== 'object' || seen.has(o)) return;
+      seen.add(o);
+      for (const k of ['name', 'orbName', 'form', 'what', 'msg', 'text', 'join']) if (Object.getOwnPropertyDescriptor(o, k)?.writable && typeof o[k] === 'string' && /[가-힣]/.test(o[k]) === EN) o[k] = sw(o[k]);
+      for (const k of ['stages', 'bosses', 'boss', 'mid', 'next', 'revive', 'tele', 'mix', 'sig', 'ult', 'use', 'line', 'say', 'after', 'afterAlone']) [].concat(o[k] || []).forEach(flip);
+    };
+    flip(this.def); flip(this.wander);
+    for (const b of this.bosses) [b.def, b.sig, b.sigRun, b.sigRun2, b.tele].concat(b.teleSet).forEach(flip);
+    this.flames.forEach(flip);
+  }
   // the bosses waiting on this floor: a stage's own (one, or a pair in the Boss Tower; a guardian once beaten stays
   // beaten), a legend's lair, a returning legend, the story boss on the last floor of the story run, or a story
   // dungeon's mid-boss on a visit after that run (midWaiting): every run meets one boss
@@ -731,7 +748,14 @@ export class Dungeon {
     this.player.isPlayer = false; e.isPlayer = true;
     this.player = e; this.leadMon = e.mon;
     this.mates = order.filter((a) => a !== e);
-    this.dirSince = 0; this.nextMoveAt = 0; this.restT = 0;
+    // A direction still held as the lead changes hands (Tab, or the leader fell) was pressed for the one who led before:
+    // the new leader walks on with it as a held one, and so stops at the edge of a half cut away; a tap not yet played
+    // that would lead in there is dropped (1.54: up to 1.53 it counted as a fresh press, and whoever took over at that
+    // edge walked in and fainted at once)
+    const d = input.dir(), tap = this.tapDir;
+    this.stepped = !!(d.dx || d.dy); this.dirSince = this.stepped ? G.real : 0;
+    if (tap && this.gone(e.x + tap[0], e.y + tap[1])) this.tapDir = null;
+    this.nextMoveAt = 0; this.restT = 0;
     this.updateVis();
   }
   tag() {
@@ -996,7 +1020,7 @@ export class Dungeon {
       const m = who.mon;
       const cur = m.stages[r.stat.k] || 0, nv = clamp(cur + r.stat.d, -6, 6);
       m.stages[r.stat.k] = nv;
-      this.step(() => { this.msg(nv === cur ? tr(`${m.name}의 ${STAT_NAME[r.stat.k]}은(는) 더 이상 변하지 않는다!`, `${m.name}'s ${STAT_NAME[r.stat.k]} won't go any further!`) : tr(`${m.name}의 ${STAT_NAME[r.stat.k]}이(가) ${r.stat.d > 0 ? '올라갔다' : '떨어졌다'}!`, `${m.name}'s ${STAT_NAME[r.stat.k]} ${r.stat.d > 0 ? 'rose' : 'fell'}!`), r.stat.d > 0 ? COL.green : COL.red); sfx('buff'); }, 0.22);
+      this.step(() => { this.msg(nv === cur ? tr(`${m.name}의 ${STATS[r.stat.k][0]}은(는) 더 이상 변하지 않는다!`, `${m.name}'s ${STATS[r.stat.k][1]} won't go any further!`) : statMoved(m, r.stat.k, r.stat.d > 0), r.stat.d > 0 ? COL.green : COL.red); sfx('buff'); }, 0.22);
       return;
     }
     if (r.status && statusProof(D, r.status)) {
@@ -1005,7 +1029,7 @@ export class Dungeon {
     }
     if (r.status && r.dmg == null) {
       D.status = r.status; if (r.status === 'slp') def.sleepT = randInt(2, 4);
-      this.step(() => this.msg(tr(`${D.name}은(는) ${STATUS_NAME[r.status]} 상태가 되었다!`, `${D.name} is ${STATUS_NAME[r.status]}!`), COL.red), 0.22);
+      this.step(() => this.msg(gotStatus(D, r.status), COL.red), 0.22);
       return;
     }
     if (r.dmg == null) { this.step(() => this.msg(tr('그러나 아무 일도 일어나지 않았다.', 'But nothing happened.')), 0.15); return; }
@@ -1042,9 +1066,12 @@ export class Dungeon {
     // a draining move takes back half of that (1.33; up to 1.32 half its damage before the caps, the difficulty and the
     // foe's last HP: Absorb on a foe at 1 HP restored 18, a boss's Giga Drain more than it took)
     if (r.drain && A.hp > 0 && dealt > 0) { const h = Math.min(A.maxhp - A.hp, Math.max(1, Math.floor(dealt / 2))); A.hp += h; this.step(() => this.pop(att, `+${h}`, COL.green), 0.1); }
-    if (r.recoil) { A.hp = Math.max(0, A.hp - r.recoil); this.step(() => this.msg(tr(`${A.name}은(는) 반동을 받았다!`, `${A.name} is hit by recoil!`)), 0.1); }
-    if (D.hp > 0 && r.status) { D.status = r.status; if (r.status === 'slp') def.sleepT = 3; this.step(() => this.msg(tr(`${D.name}은(는) ${STATUS_NAME[r.status]} 상태가 되었다!`, `${D.name} is ${STATUS_NAME[r.status]}!`), COL.red), 0.15); }
-    if (D.hp > 0 && r.stat) { D.stages[r.stat.k] = clamp((D.stages[r.stat.k] || 0) + r.stat.d, -6, 6); this.step(() => this.msg(tr(`${D.name}의 ${STAT_NAME[r.stat.k]}이(가) 떨어졌다!`, `${D.name}'s ${STAT_NAME[r.stat.k]} fell!`)), 0.12); }
+    // recoil likewise: a quarter of that (1.54; up to 1.53 a quarter of its damage whatever was left to take, so finishing a
+    // weak foe off with Double-Edge could cost its user 40% of its HP). A boss goes on paying for the whole force of its
+    // blow, before the cap its damage is held to: its fight was made with that
+    if (r.recoil && dealt > 0) { A.hp = Math.max(0, A.hp - (att.isBoss ? r.recoil : Math.max(1, Math.floor(dealt / 4)))); this.step(() => this.msg(tr(`${A.name}은(는) 반동을 받았다!`, `${A.name} is hit by recoil!`)), 0.1); }
+    if (D.hp > 0 && r.status) { D.status = r.status; if (r.status === 'slp') def.sleepT = 3; this.step(() => this.msg(gotStatus(D, r.status), COL.red), 0.15); }
+    if (D.hp > 0 && r.stat) { D.stages[r.stat.k] = clamp((D.stages[r.stat.k] || 0) + r.stat.d, -6, 6); this.step(() => this.msg(statMoved(D, r.stat.k, false)), 0.12); }
     if (D.hp <= 0) this.faint(def, att);
     if (A.hp <= 0) this.faint(att, def);
   }
@@ -1255,7 +1282,7 @@ export class Dungeon {
   slowWake(e) {
     e.slowHold = false;
     const m = e.mon, n = m.slowT;
-    if (n > 0) this.step(() => this.msg(tr(`${m.name}이(가) 공격을 받고 깨어나기 시작했다! ${n}턴 뒤 본래의 힘이 돌아온다!`, `${m.name} stirs under the blow! Its true power returns in ${n} turns!`), COL.red), 0.15);
+    if (n > 0) this.step(() => this.msg(tr(`${m.name}이(가) 공격을 받고 깨어나기 시작했다! ${n}턴 뒤 본래의 힘이 돌아온다!`, `${m.name} stirs under the blow! Its true power returns in ${turnsEn(n)}!`), COL.red), 0.15);
   }
   // lowest HP a boss can drop to for now: a phased boss stops at its next phase's mark until that phase starts (so
   // bossPhase fires), and any boss at its next signature move's mark until the move has gone off (sigTurn)
@@ -1285,7 +1312,7 @@ export class Dungeon {
       e.tele.turns--;
       if (e.tele.turns <= 0) { this.unleash(e); return true; }
       const left = e.tele.turns; // read now: the blast may be gone by the time this line shows
-      this.step(() => this.msg(tr(`${m.name}이(가) 힘을 모으고 있다… (${left}턴 뒤)`, `${m.name} is gathering power... (${left} turns)`), COL.red), 0.15);
+      this.step(() => this.msg(tr(`${m.name}이(가) 힘을 모으고 있다… (${left}턴 뒤)`, `${m.name} is gathering power... (${turnsEn(left)})`), COL.red), 0.15);
       return sweep || !(e.def.relentless || e.rev?.relentless); // relentless bosses (a later form alone: 1950's Garchomp and Salamence, 1.53) keep fighting while the blast charges
     }
     // a pair takes turns with its big attacks: one blast or signature move on the field at a time
@@ -1503,7 +1530,7 @@ export class Dungeon {
         // share of max HP whatever the types, and as much as a hit that can be dodged should: it stays as it was)
         if (e.mon.overpower && a === hits[0]) this.msg(tr('효과가 굉장했다!', 'It\'s super effective!'));
         if (sleep) this.msg(tr(`${a.mon.name}은(는) 깊은 잠에 빠졌다!`, `${a.mon.name} fell into a deep sleep!`), COL.red);
-        if (status) this.msg(tr(`${a.mon.name}은(는) ${STATUS_NAME[status]} 상태가 되었다!`, `${a.mon.name} is ${STATUS_NAME[status]}!`), COL.red);
+        if (status) this.msg(gotStatus(a.mon, status), COL.red);
       }, 0.2);
       if (a.mon.hp <= 0) this.faint(a, e);
     }
@@ -1595,7 +1622,7 @@ export class Dungeon {
           for (let i = -3; i <= 3; i++) add(cx + dx * i, cy + dy * i);
         }
       }), beside()));
-      if (did === 'half') return tell(`${m.name}의 ${sg.name}! ${q.left}턴 뒤 ${SIDE_KO[q.k]} 절반이 잘려 나간다! 보랏빛 칸에서 나가라!`, `${m.name}'s ${sg.name}! The ${SIDE_EN[q.k]} half is cut away in ${q.left} turns! Leave the violet tiles!`);
+      if (did === 'half') return tell(`${m.name}의 ${sg.name}! ${q.left}턴 뒤 ${SIDE_KO[q.k]} 절반이 잘려 나간다! 보랏빛 칸에서 나가라!`, `${m.name}'s ${sg.name}! The ${SIDE_EN[q.k]} half is cut away in ${turnsEn(q.left)}! Leave the violet tiles!`);
       return did === 'ring' ? tell(`${m.name}의 ${sg.name}! 공간이 찢어지며 싸움터가 좁아졌다! 바닥에 벌어진 틈에서 벗어나라!`, `${m.name}'s ${sg.name}! Space tears and the arena closes in! Get away from the rifts in the floor!`)
         : tell(`${m.name}의 ${sg.name}! 바닥에 공간의 틈이 벌어졌다!`, `${m.name}'s ${sg.name}! Rifts in space open in the floor!`);
     }
@@ -1860,7 +1887,7 @@ export class Dungeon {
     m.hp = Math.max(0, m.hp - n);
     a.hurt = 0.4; this.pop(a, String(n), color); sfx('hit');
     this.msg(tr(`${m.name}은(는) ${name}에 휘말렸다! ${n} 데미지!`, `${m.name} was caught in ${name}! ${n} damage!`), COL.red);
-    if (status && m.hp > 0 && !m.status && !statusProof(m, status) && Math.random() < (chance ?? 0.3)) { m.status = status; if (status === 'slp') a.sleepT = 2; this.msg(tr(`${m.name}은(는) ${STATUS_NAME[status]} 상태가 되었다!`, `${m.name} is ${STATUS_NAME[status]}!`), COL.red); }
+    if (status && m.hp > 0 && !m.status && !statusProof(m, status) && Math.random() < (chance ?? 0.3)) { m.status = status; if (status === 'slp') a.sleepT = 2; this.msg(gotStatus(m, status), COL.red); }
     if (m.hp <= 0) this.faint(a, e);
   }
   // a storm's spots: each of the team's own tile and three around it, and spots strewn over the arena (more in a
@@ -2228,7 +2255,13 @@ export class Dungeon {
       }
     });
   }
-  afterItem() { this.endTurn(() => {}); }
+  // numb: the leader was asleep or frozen as the item was used. Woken by it, it still could not have walked this turn, and
+  // such a turn does not count towards the fall of a marked half it stands in, as one slept through does not (statusSkip;
+  // 1.54: up to 1.53 a berry on the half's last turn left no turn to walk out, where sleeping on did)
+  afterItem(numb) {
+    if (numb && this.inCut(this.player)) this.cut.held = true;
+    this.endTurn(() => {});
+  }
   // a Revive (quests.js useItem): the fallen teammate gets back up beside the leader; one a run
   // how many Revives a run here takes (quests.js useItem): one, two against Kyurem and in the second ending's fights (def.revives), any number in the Boss Tower (1.28)
   get reviveCap() { return this.def.tower ? Infinity : this.def.revives || 1; }
@@ -2365,7 +2398,7 @@ export class Dungeon {
   moveList() { const n = this.player.mon.moves.length, { w, row, top, bottom } = HUD_LIST, h = n * row + top + bottom; return { n, row, w, h, x: VW - 4 - w, y: VH - 8 - h }; }
   menu() {
     openMenu([
-      { label: tr('기술', 'Moves'), fn: () => openMenu(this.player.mon.moves.map((mv, k) => { const d = DEX.moves[mv.id]; return { label: `${'QWER'[k]}. ${d.name}`, right: `PP ${mv.pp}/${this.player.mon.maxPP(mv.id)}`, desc: moveDesc(mv.id), fn: () => this.playerAct('move-skill', k) }; }), { title: tr('기술', 'Moves'), desc: true, x: 140, y: 40, w: 220 }) },
+      { label: tr('기술', 'Moves'), fn: () => openMenu(this.player.mon.moves.map((mv, k) => { const d = DEX.moves[mv.id]; return { label: () => `${'QWER'[k]}. ${d.name}`, right: `PP ${mv.pp}/${this.player.mon.maxPP(mv.id)}`, desc: () => moveDesc(mv.id), fn: () => this.playerAct('move-skill', k) }; }), { title: tr('기술', 'Moves'), desc: true, x: 140, y: 40, w: 220 }) },
       { label: tr('도구', 'Items'), fn: () => itemMenu(this) },
       { label: tr('포켓몬', 'Pokémon'), fn: () => partyMenu({ dungeon: true }) },
       { label: tr('퀘스트', 'Quests'), fn: questMenu },
@@ -2375,7 +2408,7 @@ export class Dungeon {
       { label: tr('설정', 'Settings'), fn: () => settingsMenu() },
       quitItem(true, () => this.restoreCrew()),
       { label: tr('닫기', 'Close') },
-    ], { title: this.stage?.name ? this.title : tr(`${this.def.name} ${this.floor}층`, `${this.def.name} F${this.floor}`) });
+    ], { title: () => (this.stage?.name ? this.title : tr(`${this.def.name} ${this.floor}층`, `${this.def.name} F${this.floor}`)) });
   }
   draw(c) {
     const p = this.player;
@@ -2907,15 +2940,17 @@ export class Dungeon {
       : roar ? [tr(`[!] ${roar.name} — 다음 턴, 모두 HP ${Math.round(roar.cut * 100)}% 감소`, `[!] ${roar.name} — next turn, everyone loses ${Math.round(roar.cut * 100)}% HP`), '#8ab4ff']
         : rain?.sg.kind === 'wave' ? [tr(`[!] ${names} — 벽의 빈틈으로! ${Math.max(1, Math.ceil(rain.left))}초`, `[!] ${names} — to the gap! ${Math.max(1, Math.ceil(rain.left))}s`), '#7cffb0']
         : rain ? [tr(`[!] ${names} — 멈추지 말고 움직여라! ${Math.max(1, Math.ceil(rain.left))}초`, `[!] ${names} — keep moving! ${Math.max(1, Math.ceil(rain.left))}s`), '#ff8a3a']
-          : hidden ? [tr(`[!] ${names} — ${hidden.sg.what}의 절반은 보이지 않는다! ${hidden.left}턴`, `[!] ${names} — half of it is unseen! ${hidden.left} turn(s)`), '#ffe24a']
+          : hidden ? [tr(`[!] ${names} — ${hidden.sg.what}의 절반은 보이지 않는다! ${hidden.left}턴`, `[!] ${names} — half of it is unseen! ${turnsEn(hidden.left)}`), '#ffe24a']
             : runs.length > 1 ? [tr(`[!] ${names} — 붉은 칸 밖으로!`, `[!] ${names} — leave the red tiles!`), '#ff5a3a']
         : b.tele && beam ? [tr(`[!] ${beam.name} + ${b.tele.name} — 붉은 칸 밖으로!`, `[!] ${beam.name} + ${b.tele.name} — leave the red tiles!`), '#ff5a3a']
-          : tele ? [tr(`[!] ${tele.name} — 붉은 칸 밖으로! ${tele.turns}턴 뒤`, `[!] ${tele.name} — leave the red tiles! ${tele.turns} turn(s)`), tele.turns <= 1 ? '#ff5a3a' : '#ffb070']
+          : tele ? [tr(`[!] ${tele.name} — 붉은 칸 밖으로! ${tele.turns}턴 뒤`, `[!] ${tele.name} — leave the red tiles! ${turnsEn(tele.turns)}`), tele.turns <= 1 ? '#ff5a3a' : '#ffb070']
           : b.stagger > 0 ? [tr(`빈틈! 받는 피해 1.5배 (${b.stagger}턴)`, `Opening! Takes 1.5x damage (${b.stagger})`), '#8ff0a0']
-            : m.slowT > 0 ? [b.slowHold ? tr(`아직 제 힘을 내지 못한다 (공격을 받으면 ${m.slowT}턴)`, `Not at full power yet (${m.slowT} turns once it is hit)`) : tr(`아직 제 힘을 내지 못한다 (${m.slowT}턴)`, `Not at full power yet (${m.slowT})`), '#c8d8ff'] : null;
+            : m.slowT > 0 ? [b.slowHold ? tr(`아직 제 힘을 내지 못한다 (공격을 받으면 ${m.slowT}턴)`, `Not at full power yet (${turnsEn(m.slowT)} once it is hit)`) : tr(`아직 제 힘을 내지 못한다 (${m.slowT}턴)`, `Not at full power yet (${m.slowT})`), '#c8d8ff'] : null;
     if (!note) return;
-    const tw = ui.measure(note[0], 9) + 16, nx = clamp(bx + w / 2, 186 + tw / 2, VW - 6 - tw / 2); // clear of the party panel
+    // (measured bold, as it is drawn, and a long one a size smaller: up to 1.53 most of the English ones ran over the box's edge)
+    const pt = [9, 8].find((s) => ui.measure(note[0], s, true) + 16 <= VW - 192) || 7, tw = ui.measure(note[0], pt, true) + 16;
+    const nx = clamp(bx + w / 2, 186 + tw / 2, VW - 6 - tw / 2); // clear of the party panel
     ui.panel(nx - tw / 2, ny, tw, 16, { accent: false, fill: '#2a1414' });
-    ui.text(note[0], nx, ny + 3, { size: 9, align: 'center', color: note[1], bold: true });
+    ui.text(note[0], nx, ny + 3 + (9 - pt) / 2, { size: pt, align: 'center', color: note[1], bold: true });
   }
 }

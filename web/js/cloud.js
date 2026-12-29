@@ -33,7 +33,7 @@ const $ = (id) => document.getElementById(id);
 // of the session when it ends. Work still waiting on Google when the player signs out belongs to a session that is over:
 // its requests are cut, and whatever answer still arrives changes nothing on this device (live). Up to 1.28 a save on its
 // way down replaced this device's after the sign-out and wrote the link again.
-const st = { token: null, exp: 0, email: null, files: undefined, kept: {}, keptBad: new Set(), keptLate: false, choice: null, pending: false, busy: false, again: false, msg: '', session: 0, op: 0, cut: new AbortController() };
+const st = { token: null, exp: 0, email: null, files: undefined, kept: {}, keptBad: new Set(), keptLate: false, choice: null, pending: false, busy: false, again: false, shut: false, msg: '', session: 0, op: 0, cut: new AbortController() };
 const stale = () => st.op !== st.session;
 const live = (v) => { if (stale()) throw new Error('signed out'); return v; };
 
@@ -278,11 +278,12 @@ function took(list) {
 // auto: not asked for, so the journey in play is never taken away
 // held: the journey of a question still standing (autoSync, 1.40): the question stays as it is and that journey waits
 // for the player's answer, while the other journeys go on
+const ONE = /^(not a save|saved meanwhile|no room)$/; // what keeps one journey's copy from being taken, and no other's
 async function sync(auto, held = null) {
   await find();
   await shareKept(); // first: a save once taken must not wait on anything before the game restarts on it (took)
   const link = linked() || {}, was = link.synced || {}, p = playing(), got = [];
-  let sent = 0;
+  let sent = 0, bad = null;
   st.choice = held && st.choice?.slot === held ? st.choice : null;
   const waits = st.choice ? held : null;
   if (!st.keptLate) setDropped(droppedKept().filter((d) => SLOTS.some((slot) => heldBack(d, slot))));
@@ -314,12 +315,15 @@ async function sync(auto, held = null) {
         const lost = local && link.mine?.[slot] && fromOf(cloud) !== w;
         if (lost) st.choice ||= { slot, local: meta(local, slot), cloud };
         else if (auto && slot === p) st.choice ||= { slot, cloud, newer: true };
-        else got.push(await pull(slot));
+        // (a copy that cannot be taken, damaged or from a newer version, is told once the other journeys had their turn.
+        // 1.54: up to 1.53 it ended the sync there, and the difficulties after it were never brought in line by themselves)
+        else try { got.push(await pull(slot)); } catch (e) { if (!ONE.test(e.message)) throw e; bad ||= Object.assign(e, { slot }); }
         continue;
       }
       st.choice ||= { slot, local: meta(local, slot), cloud };
     }
-  } catch (e) { // a later journey failed: the saves already taken still count (the game in memory must not write over them)
+    if (bad) throw bad;
+  } catch (e) { // a journey failed: the saves already taken still count (the game in memory must not write over them)
     if (got.length) took(got);
     throw e;
   }
@@ -350,6 +354,7 @@ const ahead = (a, b) => eraOf(a) - eraOf(b) || +a.playtime - +b.playtime;
 function say(msg) { st.msg = msg; }
 function explain(e) {
   const m = String(e?.message || e);
+  if (e?.slot && journeys() > 1) return `${MODE_NAMES()[e.slot]} · ${explain(m)}`; // (one of several journeys, by the sync: which one)
   if (m === 'not a save') return tr('클라우드의 세이브가 손상됐거나 더 새로운 버전의 것이라 받지 않았어요. 이 기기의 세이브는 그대로예요.', "The cloud save is damaged or from a newer version, so it wasn't taken. The save on this device is untouched.");
   if (m === 'changed meanwhile') return tr('받는 사이에 클라우드의 세이브가 또 바뀌어서 받지 않았어요. 이 기기의 세이브는 그대로예요. 한 번 더 눌러 주세요.', 'The cloud save changed again while it came down, so it was not taken. The save on this device is untouched. Press once more.');
   if (m === 'saved meanwhile') return tr('받는 사이에 이 기기에서 저장해서 바꾸지 않았어요. 이 기기의 세이브는 그대로예요.', 'This device saved while the cloud save came down, so nothing was replaced. The save on this device is untouched.');
@@ -368,7 +373,7 @@ function explain(e) {
 async function run(fn) {
   if (st.busy) return;
   st.busy = true; st.op = st.session; st.msg = ''; render();
-  try { await fn(); } catch (e) { if (!stale()) st.msg = explain(e); } finally { st.busy = false; render(); }
+  try { await fn(); } catch (e) { if (!stale()) st.msg = explain(e); } finally { st.busy = st.shut = false; render(); }
   syncAgain();
 }
 // a save made while the cloud was busy goes up once it is free (up to 1.18 it waited for the next save, or never went)
@@ -386,8 +391,13 @@ async function autoSync() {
     await getToken(false);
     await sync(true, asked);
   } catch (e) {
-    if (!stale()) st.pending = true;
-  } finally { st.busy = false; render(); }
+    // (what went wrong stands in the panel, unless a question does; up to 1.53 the "up to date" of the sync before stayed)
+    if (!stale()) { st.pending = true; if (!asked) st.msg = explain(e); }
+  } finally {
+    st.busy = false;
+    if (st.shut && st.choice?.pressed && $('cloud').hidden) { st.choice = null; st.msg = ''; st.again = true; } // (closed meanwhile: initCloud close)
+    st.shut = false; render();
+  }
   syncAgain();
   if (st.choice && st.choice.slot !== asked) { openPanel(); toast(st.choice.newer ? tr('다른 기기에서 더 진행한 세이브가 있어요', 'Another device went further') : tr('이 기기와 클라우드의 세이브가 달라요', 'This device and the cloud differ'), COL.blue, 4); }
 }
@@ -442,6 +452,17 @@ const download = () => run(async () => {
   if (movedSince(base, now) && (newer || (local && !sameSave(local, now)))) {
     st.choice = newer ? { slot, cloud: now, newer: true } : { slot, local: meta(local, slot), cloud: now };
     return say(tr('그 사이 클라우드의 세이브가 바뀌었어요. 아무것도 받지 않았고 이 기기의 세이브는 그대로예요. 바뀐 내용을 보고 다시 골라 주세요.', 'The save in the cloud changed meanwhile. Nothing was taken and the save on this device is untouched. Look at what changed and choose again.'));
+  }
+  // This device went on since the two were last the same (played offline, say), and the cloud never had that play: both
+  // saves are shown with their era and time for the player to choose between, and the press on the one wanted goes
+  // through (1.54: up to 1.53 "Load from the cloud" put the older copy in its place without a word), unless another
+  // window of this device has saved the journey since: that save the question never named, so it is put again. Closing
+  // the panel answers it with neither (initCloud close), and this device's play goes up by itself as ever
+  const asked = st.choice?.slot === slot ? st.choice : null;
+  if (local && !sameSave(local, now) && !(asked?.local ? sameSave(local, asked.local) : String(local.savedAt) === linked()?.synced?.[slot])) {
+    st.choice = { slot, local: meta(local, slot), cloud: now, pressed: asked ? asked.pressed : true };
+    if ($('cloud').hidden) openPanel(); // (closed while Google answered: the question the press led to is shown all the same)
+    return say(tr('이 기기에 클라우드에 없는 진행이 있어요. 아직 아무것도 바꾸지 않았어요. 이어 갈 세이브를 골라 주세요.', 'This device holds play that is not in the cloud. Nothing was changed yet. Choose the save to go on with.'));
   }
   await shareKept();
   const m = await pull(slot, before, now);
@@ -498,7 +519,7 @@ function render() {
 function heldSave() {
   const c = st.choice, local = c.slot === S.slot && readSave(c.slot);
   if (!local) return;
-  st.choice = { slot: c.slot, local: meta(local, c.slot), cloud: c.cloud };
+  st.choice = { slot: c.slot, local: meta(local, c.slot), cloud: c.cloud, pressed: c.pressed };
   if (c.newer) toast(tr('이 기기에서도 진행했어요 · 클라우드 버튼에서 이어 갈 세이브를 골라 주세요', 'This device went on too · pick the save to keep under Cloud'), COL.blue, 5);
   render();
 }
@@ -506,7 +527,9 @@ let openPanel = () => {};
 export function initCloud() {
   const panel = $('cloud');
   openPanel = () => { panel.hidden = false; repause(); input.down.clear(); input.pressed.clear(); if (!APP) loadGis().catch(() => {}); render(); };
-  const close = () => { panel.hidden = true; repause(); };
+  // download's own question (pressed) is over with the panel closed; while the cloud is at work, once that is done: a sync
+  // nobody asked for lets it go then (autoSync), an answer on its way keeps it should it fail (run)
+  const close = () => { panel.hidden = true; repause(); if (!st.choice?.pressed) return; if (st.busy) st.shut = true; else { st.choice = null; st.msg = ''; render(); } };
   $('btn-cloud').addEventListener('click', (e) => { e.currentTarget.blur(); if (panel.hidden) openPanel(); else close(); });
   panel.querySelector('[data-close]').addEventListener('click', close);
   onLang(render);
@@ -541,7 +564,9 @@ export function initCloud() {
       const first = () => { removeEventListener('keydown', first, true); removeEventListener('pointerup', first, true); if (!st.token) autoSync(); };
       addEventListener('keydown', first, true); addEventListener('pointerup', first, true);
     }
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && (APP || st.token)) autoSync(); });
   }
+  // (whoever signs in later too, 1.54: up to 1.53 only a page loaded signed in looked again on coming back, so the
+  // session of a first sign-in never saw what another device had sent meanwhile)
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && (APP || st.token)) autoSync(); });
   render();
 }

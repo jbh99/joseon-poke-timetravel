@@ -1263,19 +1263,19 @@ export class Town {
       TMS5().map((move, i) => ({ move, no: `TM${TMS.length + 1 + i}` }))];
     const learns = (m, move) => tmFits(m, move) && !m.moves.some((x) => x.id === move);
     const teach = (move, no) => {
-      const price = tmPrice(move), name = DEX.moves[move].name;
+      const price = tmPrice(move), tm = DEX.moves[move];
       if (S.money < price) { toast(tr('엽전이 모자라다.', 'Not enough coins.'), COL.red); sfx('cancel'); return; }
       openMenu(S.party.map((m) => {
         const knows = m.moves.some((x) => x.id === move);
         return { label: m.name, right: knows ? tr('이미 앎', 'Knows it') : learns(m, move) ? tr('배울 수 있다', 'Can learn') : tr('배울 수 없다', 'Can\'t learn'), disabled: !learns(m, move), fn: () => {
-          const pay = () => { S.money -= price; jingle('fanfa1'); toast(tr(`${price}냥을 내고 ${m.name}에게 ${name}을(를) 가르쳤다! (남은 돈 ${S.money}냥)`, `Paid ${price} nyang: ${m.name} learned ${name}! (${S.money} nyang left)`), COL.green); };
+          const pay = () => { S.money -= price; jingle('fanfa1'); toast(tr(`${price}냥을 내고 ${m.name}에게 ${tm.name}을(를) 가르쳤다! (남은 돈 ${S.money}냥)`, `Paid ${price} nyang: ${m.name} learned ${tm.name}! (${S.money} nyang left)`), COL.green); };
           if (m.moves.length < 4) { m.learn(move); pay(); } else forgetMenu(m, move, toast, (ok) => ok && pay());
         } };
-      }), { title: tr(`${no} ${name} · 누구에게?`, `${no} ${name} · Teach whom?`), x: 150, y: 70, w: 210 });
+      }), { title: tr(`${no} ${tm.name} · 누구에게?`, `${no} ${tm.name} · Teach whom?`), x: 150, y: 70, w: 210 });
     };
     const shelf = (k) => openMenu(shelves[k].map(({ move, no }) => {
       const d = DEX.moves[move], can = () => S.party.filter((m) => learns(m, move)).map((m) => m.name); // who still can, after each lesson
-      return { label: `${no} ${d.name}`, right: tr(`${tmPrice(move)}냥`, `${tmPrice(move)} ny`), fn: () => teach(move, no),
+      return { label: () => `${no} ${d.name}`, right: tr(`${tmPrice(move)}냥`, `${tmPrice(move)} ny`), fn: () => teach(move, no),
         desc: () => `${moveInfo(move)} · ${can().length ? tr(`배울 수 있다: ${can().join(', ')}`, `Can learn: ${can().join(', ')}`) : tr('파티에 배울 수 있는 포켓몬이 없다', 'No one in the team can learn it')}` };
     }), { title: () => tr(`${k ? '5세대 기술' : '기술머신'} · ${S.money}냥`, `${k ? 'Gen 5 moves' : 'TMs'} · ${S.money} nyang`), desc: true, keep: true, x: 110, y: 30, w: 260 }); // the money on show follows each purchase
     say([{ who: npc.sp, name: npc.name, text: tr('기술머신 보고 가세요! 사는 자리에서 바로 가르쳐 드려요. 센 기술은 15000냥, 나머지는 10000냥이에요. 5세대 기술도 들여왔어요!', 'TMs for sale! I teach the move right where you buy it. Strong moves are 15000 nyang, the rest 10000. Gen 5 moves are in, too!'),
@@ -1307,7 +1307,7 @@ export class Town {
       const allN = ids.reduce((s, id) => s + countItem(id), 0), allWorth = ids.reduce((s, id) => s + worth(id, countItem(id)), 0);
       openMenu([
         { label: tr('한 번에 파는 개수', 'Sell at a time'), right: qtyName, desc: tr('누를 때마다 1개씩, 10개씩, 가진 것 전부로 바뀐다.', 'Press to switch between one, ten and all you have.'), fn: () => sell((q + 1) % SELL_QTY.length, 0) },
-        ...ids.map((id, k) => ({ label: `${ITEMS[id].name} ×${countItem(id)}`, right: () => ny(worth(id, howMany(id))), desc: () => ITEMS[id].desc, fn: () => {
+        ...ids.map((id, k) => ({ label: () => `${ITEMS[id].name} ×${countItem(id)}`, right: () => ny(worth(id, howMany(id))), desc: () => ITEMS[id].desc, fn: () => {
           const n = howMany(id), got = worth(id, n);
           takeItem(id, n); S.money += got; sfx('pick');
           toast(n > 1 ? tr(`${ITEMS[id].name} ${n}개를 팔았다. (+${got}냥, ${S.money}냥)`, `Sold ${n} × ${ITEMS[id].name}. (+${got}, ${S.money} nyang)`) : tr(`${ITEMS[id].name}을(를) 팔았다. (+${got}냥, ${S.money}냥)`, `Sold ${ITEMS[id].name}. (+${got}, ${S.money} nyang)`));

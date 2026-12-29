@@ -129,7 +129,7 @@ const primal = (o) => ({ hp: 0.7, atk: 1.25, cap: 0.4, aura: o.aura, rename: o.r
 // the enemy legend: 25% stronger in HP and every stat (buff)
 const COMMANDER = { lv: 60, lvMin: 54, lvUp: 3, hp: 1.5, atk: 0.85, cap: 0.32, buff: 1.25, noJoin: true, noWander: true, bgm: 'ba_dpoke1' };
 const GROUDON_CMD = { ...COMMANDER, sp: 383, moves: [89, 53, 157, 444],
-  tele: { name: K('대지의 힘', 'Earth Power'), every: 3, dmg: 0.32, pats: ['near', 'rows', 'stripes', 'bars'], type: 4 },
+  tele: { name: K('대지의힘', 'Earth Power'), every: 3, dmg: 0.32, pats: ['near', 'rows', 'stripes', 'bars'], type: 4 },
   sig: { use: [SIG.blades], at: CMD_SIG_AT },
   revive: primal({ aura: '#ff6a2a', rename: K('원시 그란돈', 'Primal Groudon'), name: K('분화', 'Eruption'), type: 10, pats: ['near', 'rows', 'frame', 'ring', 'diamond'], use: [SIG.blades, SIG.eruption],
     msg: K('그란돈이 쓰러지지 않는다! 땅속 깊은 곳의 힘을 끌어올려 원시회귀했다!', "Groudon won't go down! Drawing power from deep in the earth, it undergoes Primal Reversion!"),

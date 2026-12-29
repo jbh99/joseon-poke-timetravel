@@ -54,6 +54,8 @@ def main():
     species_names = text_file(357)
     move_file = find_file(468, 33, "몸통박치기")
     move_names = text_file(move_file)
+    if len(move_names) > 323:
+        move_names[323] = "해수스파우팅"  # Water Spout: Pearl says 바지락조개, a clam (the later games put it right)
     type_names = ["노말", "격투", "비행", "독", "땅", "바위", "벌레", "고스트", "강철", "???",
                   "불꽃", "물", "풀", "전기", "에스퍼", "얼음", "드래곤", "악"]
 

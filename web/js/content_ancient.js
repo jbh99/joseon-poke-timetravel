@@ -155,7 +155,7 @@ export const ANCIENT = [
       { id: 'kanga660', sp: 115, name: K('사비성 아낙 캥카', 'Sabi Mother Kangaskhan'), x: 9, y: 16, say: [{ text: K('아이들만은 꼭 지켜야 해요…', 'Whatever happens, the children must be safe...') }] },
       { id: 'scholar660', sp: 65, name: K('박사 후딘', 'Scholar Alakazam'), x: 27, y: 12, say: [{ text: K('백제는 바다 건너 왜, 중국 남조와 활발히 오갔지. 칠지도라는 칼을 왜에 보냈다고도 전한다네.', 'Baekje traded busily across the sea with Wa and southern China. It is said we even sent the Seven-Branched Sword to Wa.') }] },
       { id: 'skitty660', sp: 300, name: K('에나비', 'Skitty'), x: 14, y: 21, wander: 3, say: [{ text: K('백제 사람들이 만든 금동 향로는 산이랑 동물이 잔뜩 새겨져 있대. 정말 섬세하대!', 'Baekje\'s gilt-bronze censers are covered in mountains and animals. They say the detail is amazing!') }] },
-      { id: 'pelipper660', sp: 279, name: K('펠리퍼', 'Pelipper'), x: 31, y: 19, wander: 2, say: [{ text: K('펠리! 백강 쪽 바다에 커다란 배들이 잔뜩 몰려오고 있어!', 'Peli! Huge ships are crowding toward the Baekgang!') }] },
+      { id: 'pelipper660', sp: 279, name: K('패리퍼', 'Pelipper'), x: 31, y: 19, wander: 2, say: [{ text: K('패리! 백강 쪽 바다에 커다란 배들이 잔뜩 몰려오고 있어!', 'Peli! Huge ships are crowding toward the Baekgang!') }] },
     ],
     main: [
       { do: 'talk', npc: 'heracross660', log: K('결사대 헤라크로스와 이야기하자', 'Talk to Vanguard Heracross'), say: [
@@ -174,9 +174,9 @@ export const ANCIENT = [
       { do: 'scene', say: [
         { who: 'narr', text: K('663년, 백제를 되살리려던 부흥군이 백강 전투에서 꺾였다. 665년에는 고구려를 이끌던 연개소문이 세상을 떠났고, 그의 아들들이 권력을 두고 다투었다.', 'In 663 the army trying to revive Baekje was crushed at the Baekgang. In 665 Yeon Gaesomun, who had led Goguryeo, died, and his sons fought over power.') },
         { who: 'narr', text: K('668년, 신라와 당의 연합군이 고구려의 도읍 평양성을 에워쌌다. 칠백 년 고구려의 마지막 싸움이었다.', 'In 668 the Silla-Tang alliance surrounded Pyongyang, Goguryeo\'s capital. It was the last battle of seven-hundred-year Goguryeo.') }] },
-      { do: 'talk', npc: 'pelipper660', log: K('펠리퍼에게 평양성 소식을 듣자', 'Hear the news from Pyongyang from Pelipper'), say: [
-        { who: 279, name: K('펠리퍼', 'Pelipper'), text: K('펠리! 북쪽 평양성에서 날아왔어! 한 달 넘게 포위된 성 안에 사람들이 갇혀 있어.', 'Peli! I flew down from Pyongyang in the north! People are trapped in the city after more than a month of siege.') },
-        { who: 279, name: K('펠리퍼', 'Pelipper'), text: K('성벽을 지키던 보스로라가 지쳐서 정신을 잃어 가고 있대. 사람들이 빠져나갈 길을 열어 줘!', 'The Aggron guarding the walls is so exhausted it is losing its mind. Open a way out for the people!') }] },
+      { do: 'talk', npc: 'pelipper660', log: K('패리퍼에게 평양성 소식을 듣자', 'Hear the news from Pyongyang from Pelipper'), say: [
+        { who: 279, name: K('패리퍼', 'Pelipper'), text: K('패리! 북쪽 평양성에서 날아왔어! 한 달 넘게 포위된 성 안에 사람들이 갇혀 있어.', 'Peli! I flew down from Pyongyang in the north! People are trapped in the city after more than a month of siege.') },
+        { who: 279, name: K('패리퍼', 'Pelipper'), text: K('성벽을 지키던 보스로라가 지쳐서 정신을 잃어 가고 있대. 사람들이 빠져나갈 길을 열어 줘!', 'The Aggron guarding the walls is so exhausted it is losing its mind. Open a way out for the people!') }] },
       { do: 'dungeon', d: 'pyongyang', log: K('평양성으로! 고구려의 마지막 싸움', 'To Pyongyang! Goguryeo\'s last battle') },
     ],
     outro: [
@@ -206,7 +206,7 @@ export const ANCIENT = [
       houses: ['choga', 'choga', 'hanok', 'choga'], props: ['logs', 'crates', 'jars', 'maple'], ships: ['boat'],
       npcs: [
         { id: 'corsola676', sp: 222, name: K('코산호', 'Corsola'), x: 22, y: 15, say: [{ text: K('저 앞바다 바위에서 가끔 커다란 그림자가 보여. 바다를 지키는 누군가가 있는 걸까?', 'Sometimes a huge shadow appears by the rocks offshore. Is someone guarding the sea?') }] },
-        { id: 'fisher676', sp: 279, name: K('어부 펠리퍼', 'Fisher Pelipper'), x: 30, y: 12, say: [{ text: K('펠리! 신라 배들은 바닷길에 밝아. 바람과 물때를 잘 읽지.', 'Peli! Silla\'s ships know the sea lanes. They read wind and tide well.') }] },
+        { id: 'fisher676', sp: 279, name: K('어부 패리퍼', 'Fisher Pelipper'), x: 30, y: 12, say: [{ text: K('패리! 신라 배들은 바닷길에 밝아. 바람과 물때를 잘 읽지.', 'Peli! Silla\'s ships know the sea lanes. They read wind and tide well.') }] },
       ],
     },
     world: 'road_f',
